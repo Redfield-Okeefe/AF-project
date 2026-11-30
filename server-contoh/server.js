@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { authConfig, serverConfig } from './config/env.js';
+import { protectRegistration } from './config/deployment.js';
 import { getPool, verifyDatabase, closePool } from './config/database.js';
 import { createUserRepository } from './repositories/user.repository.js';
 import { createAuthService } from './services/auth.service.js';
@@ -19,15 +20,22 @@ import { mountAccountSecurity } from './routes/account-security.routes.js';
 import { mountCoachRegistration } from './routes/coach-registration.routes.js';
 
 try {
-  const { port, host, origins } = serverConfig();
+  const { port, host, origins, trustProxy, publicRegistration, render } = serverConfig();
   const pool = getPool();
   const config = authConfig();
   await verifyDatabase(pool);
+  if (render) {
+    const { rows } = await pool.query("SELECT count(*)::int AS total FROM public.public_media WHERE file_name IS NULL OR file_name NOT LIKE 'cloudinary:%'");
+    if (rows[0].total > 0) throw new Error('Media lokal masih tercatat di Neon; migrasikan media sebelum deployment.');
+  }
   const auth = createAuthService({ repo:createUserRepository(pool),config });
   const authenticate = authenticateWith(auth);
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', trustProxy);
+  app.use((_req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');next();});
   app.use(cors({origin:origins}));
+  protectRegistration(app, publicRegistration);
   app.get('/api/v1/health',async(req,res)=>{
     try { await verifyDatabase(pool); res.json({ok:true,database:'bnr_academy',status:'ready'}); }
     catch { res.status(503).json({ok:false,status:'database_unavailable'}); }

@@ -34,13 +34,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build main frontend (demo)
+      - name: Build main frontend (API if configured)
         working-directory: main-source
         env:
           GITHUB_PAGES: 'true'
-          VITE_API_URL: ''
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_DESIGN_PREVIEW: 'false'
-        run: npm ci --no-audit --no-fund && npm run build
+        run: |
+          node --input-type=module -e "const v=process.env.VITE_API_URL;if(v){const u=new URL(v);if(u.protocol!=='https:'||u.origin!==v)throw Error('VITE_API_URL must be an HTTPS origin without trailing slash')}"
+          npm ci --no-audit --no-fund && npm run build
       - name: Build frontend-design (isolated preview)
         working-directory: design-source
         env:

@@ -87,3 +87,7 @@ Galeri dan beranda mendukung MEDIA_MODE=cloudinary melalui signed REST API SHA25
 
 ### Persiapan role staging (manual)
 `server-contoh/setup/staging-role.sql` hanya untuk Neon direct connection bnr_academy sebagai neondb_owner, membuat bnr_app tanpa password, grants DML tabel aplikasi, audit hanya INSERT, tidak memberi hak administratif. Gagal jika role telah ada atau hak terlalu luas. Tetapkan password memakai psql `\\password bnr_app` secara privat; jangan simpan dalam repo. Uji koneksi bnr_app secara terpisah. Belum dijalankan pada Neon pengguna; bootstrap Owner dan pembukaan akses cloud masih tahap berikutnya.
+
+
+## Fase 11 — Full Stack Internal Beta (roadmap revisi)
+Gunakan Neon yang sudah ada sebagai beta non-operasional; tanpa data pribadi pemain sungguhan dan pembayaran nyata. Backup sebelum deploy. Tidak ada migrasi/reseed. Render memakai host 0.0.0.0, PORT platform, role bnr_app Neon SSL, FRONTEND_URL origin HTTPS, MEDIA_MODE=cloudinary dan trust proxy satu hop. Registrasi/aktivasi publik ditutup server-side secara default (PUBLIC_REGISTRATION=false); login tetap tersedia. Ini bukan website privat penuh: halaman dan API baca publik tetap online. Resend masih satu penerima testing. GitHub Pages main memakai repository variable VITE_API_URL bila diisi; frontend-design tetap demo. Jangan merge snapshot frontend-design utuh. Uji seluruh portal setelah deploy beta, sebelum peluncuran resmi. Lihat DEPLOYMENT_BETA.md.
