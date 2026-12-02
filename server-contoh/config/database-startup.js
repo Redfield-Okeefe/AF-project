@@ -35,9 +35,9 @@ function tcpProbe(host, port, timeoutMs) {
   });
 }
 // No credentials, hostnames, IP addresses or raw exception messages are logged.
-export async function diagnoseDatabaseNetwork(url,{resolve=lookup,probe=tcpProbe,timeoutMs=4000,log=console.warn}={}) {
+export async function diagnoseDatabaseNetwork(url,{transport='tcp',resolve=lookup,probe=tcpProbe,timeoutMs=4000,log=console.warn}={}) {
   const host=url.hostname;
-  const port=Number(url.port || 5432);
+  const port=transport==='websocket'?443:Number(url.port || 5432);
   let dns;
   try {
     const addresses=await bounded(resolve(host,{all:true}),timeoutMs);
@@ -49,11 +49,11 @@ export async function diagnoseDatabaseNetwork(url,{resolve=lookup,probe=tcpProbe
     try {tcp=await bounded(probe(host,port,timeoutMs),timeoutMs+100);}
     catch(error){tcp={ok:false,code:safeCode(error)};}
   }
-  const result={dns,tcp,port};
+  const result={dns,tcp,port,...(transport==='websocket'?{transport}: {})};
   log('[db-network] '+JSON.stringify(result));
   return result;
 }
-export async function verifyDatabaseStartup(verify,{attempts=3,wait=delay,diagnose,log=console.warn}={}) {
+export async function verifyDatabaseStartup(verify,{attempts=3,wait=delay,diagnose,diagnoseOnFailure=false,log=console.warn}={}) {
   for(let attempt=1;attempt<=attempts;attempt++){
     log('[db-startup] attempt='+attempt+'/'+attempts);
     try {
@@ -63,7 +63,7 @@ export async function verifyDatabaseStartup(verify,{attempts=3,wait=delay,diagno
     } catch(error) {
       const transient=isTransientDatabaseError(error);
       log('[db-startup] failed code='+safeCode(error)+' retryable='+transient);
-      if(attempt===1 && diagnose && transient) {
+      if(attempt===1 && diagnose && (transient || diagnoseOnFailure)) {
         try {await diagnose();} catch {log('[db-network] diagnostic unavailable');}
       }
       if(!transient || attempt===attempts) throw error;

@@ -1,11 +1,24 @@
 import pg from 'pg';
+import {Pool as NeonPool, neonConfig} from '@neondatabase/serverless';
+import {databaseTransport, validateWebSocketDatabase, databasePoolOptions} from './database-transport.js';
 import { databaseConfig } from './env.js';
-const { Pool } = pg;
 let pool;
 export function getPool() {
   if (!pool) {
-    const cloud = process.env.DEPLOYMENT_MODE === 'cloud' || process.env.RENDER === 'true';
-    pool = new Pool({ connectionString: databaseConfig().raw, max: cloud ? 5 : 10, connectionTimeoutMillis: cloud ? 20000 : 5000, idleTimeoutMillis: 30000 });
+    const {cloud,transport}=databaseTransport();
+    const {raw,url}=databaseConfig();
+    const options=databasePoolOptions(raw,cloud,pg.types);
+    if (transport === 'websocket') {
+      validateWebSocketDatabase(url);
+      if (typeof globalThis.WebSocket !== 'function') throw new Error('WebSocket memerlukan Node.js 22 atau lebih baru.');
+      // Official Neon TLS-protected WebSocket proxy, not a plaintext PostgreSQL connection.
+      neonConfig.webSocketConstructor=globalThis.WebSocket;
+      neonConfig.useSecureWebSocket=true;
+      neonConfig.forceDisablePgSSL=true;
+      neonConfig.poolQueryViaFetch=false;
+      pool=new NeonPool(options);
+    } else pool=new pg.Pool(options);
+    console.log('[db-transport] '+transport+' port='+(transport==='websocket'?443:Number(url.port||5432)));
     pool.on('error', error => console.error('Koneksi pool PostgreSQL terputus:', error.code || error.name));
   }
   return pool;
