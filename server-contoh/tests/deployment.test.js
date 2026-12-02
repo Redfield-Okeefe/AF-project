@@ -18,3 +18,11 @@ test('closed beta installs POST blockers, not login or public reads',()=>{
  const res={status(n){this.code=n;return this},set(){return this},json(body){this.body=body;return this}};
  routes[0].handler({},res);assert.equal(res.code,503);assert.equal(res.body.ok,false);
 });
+test('Hostless cloud permits local frontend, keeps beta closed and does not trust unverified proxies',()=>{
+ const hostless={...env,RENDER:undefined,DEPLOYMENT_MODE:'cloud',FRONTEND_URL:'http://localhost:5173,http://127.0.0.1:5173'};
+ const c=deploymentConfig(hostless);
+ assert.equal(c.host,'0.0.0.0');assert.equal(c.cloud,true);assert.equal(c.render,false);
+ assert.equal(c.trustProxy,false);assert.equal(c.publicRegistration,false);
+ assert.deepEqual(c.origins,['http://localhost:5173','http://127.0.0.1:5173']);
+ for(const changes of [{FRONTEND_URL:'http://example.org'},{FRONTEND_URL:'http://localhost:5174'},{MEDIA_MODE:'local'},{DATABASE_URL:'postgresql://bnr_app:fake@localhost/bnr_academy?sslmode=require'},{MAIL_MODE:'mailpit'}])assert.throws(()=>deploymentConfig({...hostless,...changes}));
+});

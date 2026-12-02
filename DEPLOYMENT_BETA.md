@@ -12,3 +12,9 @@
 - Verify online Owner login/dashboard, Network calls use Render. Upload one non-personal gallery test image, verify Cloudinary URL and remove via Owner.
 - Free hosting may sleep. Do not share Owner password with designers. Beta is not a private site: public reads remain visible and registration is closed. Reopen only after appropriate email and access strategy.
 - If deployment fails, inspect logs. Remove VITE_API_URL to revert to demo and rerun Pages workflow. Do not restore/delete DB without reviewed plan.
+
+## Hostless alternative — local frontend + cloud API
+- Hostless App from AF-project main; Docker build, working directory and build context /server-contoh, Dockerfile path Dockerfile (relative to build context), npm start, TCP health check. If using repository-root build context, choose backend context instead; do not build the root frontend package. Keep exactly one instance and confirm cost estimate is zero before creating.
+- Runtime variables: DEPLOYMENT_MODE=cloud, NODE_ENV=production, FRONTEND_URL=http://localhost:5173,http://127.0.0.1:5173, PUBLIC_REGISTRATION=false; use the existing private Neon bnr_app, JWT, Resend and Cloudinary variables described above. Do not set RENDER or PORT manually. No disk needed. Backup Neon and check public_media for local references before deploy.
+- Reverse proxy trust remains disabled on Hostless pending verification; rate limits may be shared across clients. Do not enable arbitrary forwarded-IP trust.
+- Test /api/v1/health over HTTPS, then CORS from localhost and Owner login. Main frontend: set VITE_API_URL to the actual HTTPS origin in the local shell and run npm run dev -- --host localhost --port 5173 --strictPort. Do not use dev:api (local API override). frontend-design remains isolated demo until explicitly adapted. GitHub Pages integration is optional and deferred.

@@ -20,11 +20,11 @@ import { mountAccountSecurity } from './routes/account-security.routes.js';
 import { mountCoachRegistration } from './routes/coach-registration.routes.js';
 
 try {
-  const { port, host, origins, trustProxy, publicRegistration, render } = serverConfig();
+  const { port, host, origins, trustProxy, publicRegistration, cloud } = serverConfig();
   const pool = getPool();
   const config = authConfig();
   await verifyDatabase(pool);
-  if (render) {
+  if (cloud) {
     const { rows } = await pool.query("SELECT count(*)::int AS total FROM public.public_media WHERE file_name IS NULL OR file_name NOT LIKE 'cloudinary:%'");
     if (rows[0].total > 0) throw new Error('Media lokal masih tercatat di Neon; migrasikan media sebelum deployment.');
   }

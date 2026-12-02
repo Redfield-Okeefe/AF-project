@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.git
+**/.git
+.env*
+**/.env*
+*.backup
+**/*.backup
+*.dump
+**/*.dump
+*.pem
+**/*.pem
+*.key
+**/*.key
+media-uploads
+npm-debug.log*
