@@ -4,7 +4,8 @@ const { Pool } = pg;
 let pool;
 export function getPool() {
   if (!pool) {
-    pool = new Pool({ connectionString: databaseConfig().raw, max: 10, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 });
+    const cloud = process.env.DEPLOYMENT_MODE === 'cloud' || process.env.RENDER === 'true';
+    pool = new Pool({ connectionString: databaseConfig().raw, max: cloud ? 5 : 10, connectionTimeoutMillis: cloud ? 20000 : 5000, idleTimeoutMillis: 30000 });
     pool.on('error', error => console.error('Koneksi pool PostgreSQL terputus:', error.code || error.name));
   }
   return pool;

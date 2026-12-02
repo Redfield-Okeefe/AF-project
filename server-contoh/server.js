@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import { authConfig, serverConfig } from './config/env.js';
+import { authConfig, serverConfig, databaseConfig } from './config/env.js';
+import { verifyDatabaseStartup, diagnoseDatabaseNetwork } from './config/database-startup.js';
 import { protectRegistration } from './config/deployment.js';
 import { getPool, verifyDatabase, closePool } from './config/database.js';
 import { createUserRepository } from './repositories/user.repository.js';
@@ -23,7 +24,9 @@ try {
   const { port, host, origins, trustProxy, publicRegistration, cloud } = serverConfig();
   const pool = getPool();
   const config = authConfig();
-  await verifyDatabase(pool);
+  if (cloud) {
+    await verifyDatabaseStartup(()=>verifyDatabase(pool),{diagnose:()=>diagnoseDatabaseNetwork(databaseConfig().url)});
+  } else await verifyDatabase(pool);
   if (cloud) {
     const { rows } = await pool.query("SELECT count(*)::int AS total FROM public.public_media WHERE file_name IS NULL OR file_name NOT LIKE 'cloudinary:%'");
     if (rows[0].total > 0) throw new Error('Media lokal masih tercatat di Neon; migrasikan media sebelum deployment.');
