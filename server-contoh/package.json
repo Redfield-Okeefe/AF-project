@@ -14,7 +14,9 @@
     "inspect:phase-456": "node scripts/inspect-phase-456.js",
     "test:academy-db": "node --test tests/academy-postgres.test.js",
     "inspect:phase-789": "node scripts/inspect-phase-789.js",
-    "inspect:phase-10": "node scripts/inspect-phase-10.js"
+    "inspect:phase-10": "node scripts/inspect-phase-10.js",
+    "smtp:check": "node scripts/check-smtp.js",
+    "seed:staging": "node scripts/reset-staging-accounts.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",
