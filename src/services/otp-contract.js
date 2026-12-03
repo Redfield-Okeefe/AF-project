@@ -5,9 +5,10 @@ export const validOtpEmail=(email,localApi=false)=>GMAIL_RE.test(normalizeEmail(
 export const validInvitation=token=>/^[A-Za-z0-9_-]{43}$/.test(String(token??'').trim())
 export const normalizeApiBase=base=>String(base??'').trim().replace(/\/+$/,'').replace(/\/api\/v1$/,'')
 export async function apiRequest(base,path,{method='POST',body,token,fetcher=fetch}={}){
+ if(!normalizeApiBase(base))throw new Error('Backend belum dikonfigurasi.');
  let r
  try{r=await fetcher(normalizeApiBase(base)+path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})})}
- catch{throw new Error('Backend tidak dapat dijangkau. Pastikan npm start berjalan di port 3001 dan origin frontend diizinkan.')}
+ catch{throw new Error('Backend tidak dapat dijangkau. Periksa URL API, status server dan izin CORS.')}
  const data=await r.json().catch(()=>null)
  if(!r.ok)throw Object.assign(new Error(data?.message||'Permintaan API gagal (HTTP '+r.status+').'),{status:r.status})
  if(!data||data.ok===false)throw new Error(data?.message||'Respons backend tidak valid.')

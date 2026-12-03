@@ -4,7 +4,7 @@
  */
 import { getToken } from '../utils/auth.js'
 
-const API = (import.meta.env.VITE_MEDIA_API_URL || import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 export const mediaMode = API ? 'server' : 'local-demo'
 const DB_NAME = 'bnr-academy-media-demo-v1'
 const STORE_GALLERY = 'gallery'

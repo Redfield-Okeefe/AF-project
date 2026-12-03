@@ -9,7 +9,7 @@ export const resetHash=(secret,id,email,role,version,code)=>createHmac('sha256',
 export function resetIdentity(body){
   const email=typeof body?.email==='string'?body.email.trim().toLowerCase():'';
   const role=normalizeRole(body?.role??body?.peran);
-  if(!/^[a-z0-9._%+!-]+@[a-z0-9.-]+\.[a-z0-9]+$/.test(email)||email.length>255||!role)throw new ActivationError(400,'Email atau portal tidak valid.');
+  if(!/^[a-z0-9._%+!-]+@[a-z0-9.-]+\.[a-z0-9]+$/.test(email)||email.length>255||!role||(body?.role!=null&&body?.peran!=null&&normalizeRole(body.role)!==normalizeRole(body.peran)))throw new ActivationError(400,'Email atau portal tidak valid.');
   return {email,role};
 }
 export function readLogoutClaims(token,config){

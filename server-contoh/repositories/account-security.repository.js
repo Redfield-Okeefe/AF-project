@@ -34,7 +34,8 @@ export function createAccountSecurityRepository(pool,{secret,mailer}){
      if(!user||!equalHash(row.code_hash,resetHash(secret,challengeId,email,role,Number(user.session_version),code))){
        await db.query('UPDATE public.auth_challenges SET attempts=attempts+1,consumed_at=CASE WHEN attempts+1>=5 THEN clock_timestamp() ELSE consumed_at END WHERE id=$1 AND purpose=$2',[challengeId,RESET]);return false;
      }
-     await db.query('UPDATE public.users SET password_hash=$2,password_changed_at=clock_timestamp(),session_version=session_version+1 WHERE id=$1',[user.id,passwordHash]);
+     const updated=await db.query('UPDATE public.users SET password_hash=$2,password_changed_at=clock_timestamp(),session_version=session_version+1 WHERE id=$1 AND role=$3 AND lower(btrim(email))=$4 AND session_version=$5 RETURNING id',[user.id,passwordHash,role,email,Number(user.session_version)]);
+     if(updated.rowCount!==1)throw invalid();
      await db.query('UPDATE public.auth_challenges SET consumed_at=clock_timestamp() WHERE id=$1 AND purpose=$2',[challengeId,RESET]);
      await audit(db,user.id,'auth.password.reset','users',user.id);return true;
    });

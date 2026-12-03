@@ -112,7 +112,7 @@ export default function RegisterAkun() {
       const res = await verifyOtp({ email: form.email, code, nama: form.nama.trim(), password: form.password, password_confirmation: form.ulang, challenge_id: challengeId, invitation_token: form.invitation.trim(), peran: pelatih ? 'pelatih' : 'player', lisensi: form.lisensi.trim(), wa: form.wa.replace(/[\s-]/g, '') })
       if(res.requiresLogin){setActivated(true);setForm(f=>({...f,password:'',ulang:'',invitation:''}));setStatus('success');return}
       if(!res.token)throw new Error('Sesi registrasi tidak diterima.')
-      setSession(res.token, res.role, res.user || { email: form.email, nama: form.nama.trim() })
+      setSession(res.token, res.role, res.user)
       setStatus('success')
       // beri waktu animasi centang sebelum pindah halaman
       navTimer.current = setTimeout(() => nav(homeFor(res.role)), 1100)
@@ -157,7 +157,7 @@ export default function RegisterAkun() {
       <div className="login akun">
         <Reveal as="form" anim="zoom" className="card" onSubmit={submitData} noValidate>
           <h2>{pelatih ? 'Daftar Pelatih' : 'Buat Akun'}</h2>
-          {import.meta.env.DEV&&<p className="mut small" role="status">{otpApiEnabled?'Mode API lokal · Mailpit':'Mode demo · OTP tidak dikirim lewat email'}</p>}
+          {import.meta.env.DEV&&<p className="mut small" role="status">{localOtpApi?'Mode API lokal · Mailpit':'Mode API · backend cloud'}</p>}
           <p className="sub">
             {localOtpApi?'Pengujian lokal: OTP dikirim ke Mailpit, bukan Gmail asli. Gunakan data fiktif.':'Daftar dengan Gmail pribadimu. Kami akan mengirim kode OTP 6 angka untuk memastikan email itu milikmu.'}
             {pelatih && ' Setelah itu akunmu menunggu persetujuan owner sebelum portal pelatih terbuka.'}

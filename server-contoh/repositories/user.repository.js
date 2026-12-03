@@ -5,7 +5,7 @@ const SELECT_ACCOUNT = `SELECT u.id,u.full_name,u.email,u.password_hash,u.role,u
   FROM public.users u`;
 export function createUserRepository(pool) {
   return {
-    async findByEmail(email) { return (await pool.query(`${SELECT_ACCOUNT} WHERE lower(btrim(u.email))=$1`, [email])).rows[0] || null; },
+    async findByEmail(email) { const {rows}=await pool.query(`${SELECT_ACCOUNT} WHERE lower(btrim(u.email))=$1 LIMIT 2`, [email]); return rows.length===1?rows[0]:null; },
     async findById(id) { return (await pool.query(`${SELECT_ACCOUNT} WHERE u.id=$1`, [id])).rows[0] || null; },
     async recordLogin(row) {
       const client = await pool.connect();

@@ -42,7 +42,7 @@ jobs:
           VITE_DESIGN_PREVIEW: 'false'
         run: |
           node --input-type=module -e "const v=process.env.VITE_API_URL;if(v){const u=new URL(v);if(u.protocol!=='https:'||u.origin!==v)throw Error('VITE_API_URL must be an HTTPS origin without trailing slash')}"
-          npm ci --no-audit --no-fund && npm run build
+          npm ci --no-audit --no-fund && npm run test:auth && npm run build
       - name: Build frontend-design (isolated preview)
         working-directory: design-source
         env:

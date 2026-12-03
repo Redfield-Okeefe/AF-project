@@ -1,9 +1,8 @@
 import {apiRequest} from './otp-contract.js'
-import {createAcademyPreview} from './academy-preview.js'
 import {getToken} from '../utils/auth.js'
 const base=import.meta.env.VITE_API_URL
 export const academyApiEnabled=Boolean(base)
-export const academyDesignEnabled=!academyApiEnabled&&import.meta.env.VITE_DESIGN_PREVIEW==='true'
+export const academyDesignEnabled=false
 export const academyWorkspaceEnabled=academyApiEnabled||academyDesignEnabled
 const req=(path,method='GET',body)=>apiRequest(base,'/api/v1'+path,{method,body,token:getToken()})
 const remoteAcademy={
@@ -13,4 +12,4 @@ const remoteAcademy={
 }
 export function localDay(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
 
-export const academy=academyDesignEnabled?createAcademyPreview(localDay):remoteAcademy
+export const academy=remoteAcademy

@@ -5,6 +5,7 @@ import ThemeToggle from '../components/ThemeToggle.jsx'
 import OwnerIcon from '../components/OwnerIcon.jsx'
 import { loginUser } from '../services/api.js'
 import { homeFor, setSession } from '../utils/auth.js'
+import { normalizeBackendOrigin } from '../services/auth-contract.js'
 
 // Form login per peran. Alamat: /login/pemain, /login/owner, /login/pelatih
 const PERAN = {
@@ -21,7 +22,7 @@ const PERAN = {
     daftar: null,
   },
 }
-const NAMA_ROLE = { player: 'pemain', pelatih: 'pelatih', owner: 'owner' }
+const BACKEND = normalizeBackendOrigin(import.meta.env.VITE_API_URL)
 
 export default function Login() {
   const { peran } = useParams()
@@ -46,10 +47,9 @@ export default function Login() {
       const email = String(data.get('email') || '').trim().toLowerCase()
       const password = String(data.get('password') || '')
       const res = await loginUser({ email, password, peran: cfg.role })
-      const role = res.role === 'admin' ? 'owner' : res.role || 'player'
-      // jangan biarkan akun peran lain masuk lewat pintu yang salah
-      if (role !== cfg.role) throw new Error(`Akun ini terdaftar sebagai ${NAMA_ROLE[role]}. Pilih portal ${NAMA_ROLE[role]} untuk masuk.`)
-      setSession(res.token, role, res.user || { email, nama: '' })
+      const role = res.role
+      if (role !== cfg.role) throw new Error('Role akun tidak sesuai dengan portal.')
+      setSession(res.token, role, res.user)
       nav(homeFor(role))
     } catch (err) {
       setError(err.message)
@@ -66,6 +66,7 @@ export default function Login() {
         <span className="auth-login-eyebrow">B.N.R FUTSAL ACADEMY · PORTAL {peran.toUpperCase()}</span>
         <h2>{cfg.judul}</h2>
         <p className="sub">{cfg.sub}</p>
+        <p className="mut small" role="status">{BACKEND ? 'Mode API · '+new URL(BACKEND).host : 'Backend belum dikonfigurasi'}</p>
         <label className="auth-input-label" htmlFor="auth-email">Email</label>
         <div className="auth-input-wrap"><OwnerIcon name="mail" size={20}/><input id="auth-email" name="email" type="email" required value={form.email} placeholder="nama@email.com" autoComplete="username"
           onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
@@ -73,8 +74,8 @@ export default function Login() {
         <div className="auth-input-wrap"><OwnerIcon name="lock" size={20}/><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} required value={form.password} placeholder="Masukkan password" autoComplete="current-password"
           onChange={(e) => setForm({ ...form, password: e.target.value })} /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><OwnerIcon name={showPassword ? 'eye-off' : 'eye'} size={19}/></button></div>
         {error && <div className="alert err" role="alert">{error}</div>}
-        <button className="btn big auth-login-submit" type="submit" disabled={loading}><OwnerIcon name="log-in" size={19}/>{loading ? 'Memproses...' : 'Masuk ke Portal'}</button>
-        {import.meta.env.VITE_API_URL && <p className="foot"><Link to={'/lupa-password/'+peran}>Lupa password?</Link></p>}
+        <button className="btn big auth-login-submit" type="submit" disabled={loading || !BACKEND}><OwnerIcon name="log-in" size={19}/>{loading ? 'Memproses...' : 'Masuk ke Portal'}</button>
+        {BACKEND && <p className="foot"><Link to={'/lupa-password/'+peran}>Lupa password?</Link></p>}
         {cfg.daftar && <p className="foot">{cfg.daftar.teks} <Link to={cfg.daftar.to}>{cfg.daftar.aksi}</Link></p>}
         <p className="foot auth-login-back"><Link to="/login"><OwnerIcon name="arrow-left" size={16}/> Pilih portal lain</Link></p>
       </Reveal>

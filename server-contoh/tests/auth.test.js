@@ -22,3 +22,14 @@ test('token rusak ditolak',async()=>assert.rejects(auth.authenticate('not-a-toke
 test('token kedaluwarsa ditolak',async()=>{const token=jwt.sign({role:'owner'},config.secret,{subject:rows[0].id,issuer:config.issuer,audience:config.audience,expiresIn:-1});await assert.rejects(auth.authenticate(token),{status:401});});
 
 test('session version increment revokes old token even after account active again',async()=>{const row=rows[0];const old=row.session_version;row.session_version=0;try{const r=await auth.login({email:row.email,password,role:row.role});row.session_version=1;await assert.rejects(auth.authenticate(r.token),{status:401});const fresh=await auth.login({email:row.email,password,role:row.role});assert.equal((await auth.authenticate(fresh.token)).id,row.id);}finally{row.session_version=old;}});
+
+test('distinct Owner and Player passwords cannot cross roles',async()=>{
+ const owner={...rows[0],password_hash:await bcrypt.hash('Owner-Test-123!',12)};
+ const player={...rows[2],password_hash:await bcrypt.hash('Player-Test-456!',12)};
+ const accounts=[owner,player]; const svc=createAuthService({config,repo:{findByEmail:async email=>accounts.find(x=>x.email===email),findById:async id=>accounts.find(x=>x.id===id),recordLogin:async()=>true}});
+ assert.equal((await svc.login({email:owner.email,password:'Owner-Test-123!',role:'owner'})).role,'owner');
+ assert.equal((await svc.login({email:player.email,password:'Player-Test-456!',role:'pemain'})).role,'pemain');
+ await assert.rejects(svc.login({email:player.email,password:'Owner-Test-123!',role:'pemain'}),{status:401});
+ await assert.rejects(svc.login({email:player.email,password:'Player-Test-456!',role:'owner'}),{status:403});
+ await assert.rejects(svc.login({email:owner.email,password:'Player-Test-456!',role:'owner'}),{status:401});
+});

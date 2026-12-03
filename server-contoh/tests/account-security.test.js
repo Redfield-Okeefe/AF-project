@@ -43,7 +43,7 @@ function mock({wrong=false,unknown=false,consumed=false}={}){
 test('reset updates hash and session version without changing status',async()=>{
  const db=mock();await createAccountSecurityRepository(db,{secret:config.secret}).reset(input);
  const q=db.calls.find(c=>c.sql.startsWith('UPDATE public.users'));
- assert.match(q.sql,/session_version=session_version\+1/);assert.ok(!q.sql.includes('status='));assert.equal(db.calls.at(-2).sql,'COMMIT');
+ assert.match(q.sql,/session_version=session_version\+1/);assert.match(q.sql,/WHERE id=\$1 AND role=\$3 AND lower\(btrim\(email\)\)=\$4 AND session_version=\$5/);assert.deepEqual(q.params,[id,'hash',role,email,0]);assert.ok(!q.sql.includes('status='));assert.equal(db.calls.at(-2).sql,'COMMIT');
 });
 for(const flags of [{wrong:true},{unknown:true},{consumed:true}]){
  test('invalid OTP leaves account unchanged '+JSON.stringify(flags),async()=>{
@@ -51,3 +51,5 @@ for(const flags of [{wrong:true},{unknown:true},{consumed:true}]){
  assert.ok(!db.calls.some(c=>c.sql.startsWith('UPDATE public.users')));assert.equal(db.calls.at(-2).sql,'COMMIT');
  });
 }
+
+test('reset rejects conflicting role fields',()=>assert.throws(()=>resetIdentity({email,role:'owner',peran:'player'}),{status:400}));

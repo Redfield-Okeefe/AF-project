@@ -1,40 +1,12 @@
-const KEY = 'af_token'
-const ROLE = 'af_role'
-const USER = 'af_user'
-
-export const isLoggedIn = () => !!localStorage.getItem(KEY)
-export const getToken = () => localStorage.getItem(KEY)
-
-// Peran: 'player' | 'pelatih' | 'owner'  ('admin' dari versi lama dianggap 'owner')
-export const getRole = () => {
-  const r = localStorage.getItem(ROLE)
-  return r === 'admin' ? 'owner' : r
-}
-export const isOwner = () => isLoggedIn() && getRole() === 'owner'
-export const isAdmin = isOwner
-
-// Halaman utama tiap peran setelah login
-export const homeFor = (role) => (role === 'owner' ? '/owner' : role === 'pelatih' ? '/pelatih' : '/dashboard')
-
-// Data akun yang sedang login: { email, nama }
-export const getUser = () => {
-  try { return JSON.parse(localStorage.getItem(USER)) || null } catch { return null }
-}
-
-export const setSession = (token, role = 'player', user = null) => {
-  localStorage.setItem(KEY, token || 'demo')
-  localStorage.setItem(ROLE, role === 'admin' ? 'owner' : role)
-  if (user) localStorage.setItem(USER, JSON.stringify({ email: user.email || '', nama: user.nama || '' }))
-  else localStorage.removeItem(USER)
-}
-
-export const updateUser = (patch) => {
-  const u = getUser()
-  if (u) localStorage.setItem(USER, JSON.stringify({ ...u, ...patch }))
-}
-
-export const clearSession = () => {
-  localStorage.removeItem(KEY)
-  localStorage.removeItem(ROLE)
-  localStorage.removeItem(USER)
-}
+import {normalizeBackendOrigin,createSessionStore,uiRole} from '../services/auth-contract.js'
+const store=createSessionStore(localStorage,normalizeBackendOrigin(import.meta.env.VITE_API_URL))
+export const getToken=()=>store.read()?.token||null
+export const getRole=()=>store.read()?.role||null
+export const getUser=()=>store.read()?.user||null
+export const isLoggedIn=()=>Boolean(getToken())
+export const isOwner=()=>isLoggedIn()&&getRole()==='owner'
+export const isAdmin=isOwner
+export const homeFor=role=>uiRole(role)==='owner'?'/owner':uiRole(role)==='pelatih'?'/pelatih':'/dashboard'
+export const setSession=(token,role,user)=>store.set(token,role,user)
+export const updateUser=patch=>store.update(patch)
+export const clearSession=()=>store.clear()
