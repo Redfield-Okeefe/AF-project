@@ -12,6 +12,8 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { mountAuth } from './routes/auth.routes.js';
 import { setupMedia } from './media.js';
 import { mountFinance } from './routes/finance.routes.js';
+import { mountQris } from './routes/qris.routes.js';
+import { midtransConfig } from './config/midtrans.js';
 import { mountContent } from './routes/content.routes.js';
 import { mountDashboard } from './routes/dashboard.routes.js';
 import { mountProfile } from './routes/profile.routes.js';
@@ -62,6 +64,7 @@ try {
   mountDashboard(app,authenticate,pool);
   mountContent(app,authenticate,pool);
   mountFinance(app,authenticate,pool);
+  mountQris(app,authenticate,pool,midtransConfig());
   setupMedia(app,authenticate,pool);
   app.use((req,res)=>res.status(404).json({ok:false,message:'Endpoint tidak ditemukan.'}));
   app.use(errorHandler);
