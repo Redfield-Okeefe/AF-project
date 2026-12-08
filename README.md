@@ -1,92 +1,160 @@
-# ArenaFutsal Academy (React + Vite)
+# B.N.R Academy — Frontend
 
-## Menjalankan
-1. Install Node.js (versi 18+): https://nodejs.org
-2. Buka terminal di folder ini, lalu:
-   npm install
-   npm run dev
-3. Buka alamat yang muncul (biasanya http://localhost:5173)
+Sistem informasi akademi futsal berbasis web untuk website publik dan tiga portal: Owner, Pelatih, dan Pemain.
 
-## Build produksi
-   npm run build   (hasil ada di folder dist/)
+**Status: internal beta / pengembangan.** Branch `main` menggunakan autentikasi backend nyata. QRIS Midtrans masih tahap integrasi Sandbox; belum siap menerima pembayaran riil.
 
-## Yang perlu diganti
-- src/data/config.js      -> nomor WhatsApp, Instagram, program, foto gallery
-- src/services/api.js     -> hubungkan ke backend (set VITE_API_URL di file .env)
-- src/pages/dashboard/*   -> ganti data contoh dengan data dari API
+- **Panduan frontend:** dokumen ini.
+- **[Panduan backend](server-contoh/README.md):** API, database, keamanan, migrasi, QRIS dan deployment Hostless.
 
-## Halaman
-/ (Beranda)  /pendaftaran  /gallery  /contact  /login
-/dashboard/biodata  /dashboard/jadwal  /dashboard/pengumuman  /dashboard/bayar
+## 1. Teknologi dan arsitektur
 
-## Fitur Berita
+| Komponen | Teknologi |
+| --- | --- |
+| Frontend | React 18, Vite 5, React Router 6, CSS |
+| Ikon dan animasi | Hugeicons, Motion |
+| Hosting frontend | Cloudflare Workers Static Assets |
+| Backend | Node.js 22+, Express, Hostless |
+| Database | PostgreSQL (Neon) |
+| Media | Cloudinary |
+| Email | Gmail SMTP untuk staging |
+| Pembayaran | Manual; Midtrans Core API Sandbox dalam integrasi |
 
-- **/berita** — daftar berita, filter kategori (`?kategori=prestasi`), pencarian (`?q=juara`), dan tombol *Muat lebih banyak*.
-- **/berita/judul-artikel** — halaman artikel + tombol bagikan WhatsApp + berita lainnya.
-- **Dashboard › Kelola Berita** — tambah, ubah, hapus berita (khusus admin).
+```text
+Browser / React (lokal atau Cloudflare)
+              |
+          HTTPS API
+              |
+       Express / Hostless
+              |
+        PostgreSQL / Neon
+```
 
-**Mode demo** (tanpa `VITE_API_URL`): berita disimpan di `localStorage` browser, jadi hanya terlihat di browser yang sama.
-Login sebagai admin: gunakan email berawalan `admin` (contoh `admin@arena.com`), password bebas.
+## 2. Fitur dan portal
 
-**Mode API** (`VITE_API_URL` terisi): `src/services/news.js` memakai endpoint
-`GET/POST /berita`, `GET /berita/:slug`, `PUT/DELETE /berita/:id`. Login harus mengembalikan `{ token, role: 'admin' }`,
-dan backend wajib memeriksa role admin untuk POST/PUT/DELETE.
+| Area | Halaman dan fungsi |
+| --- | --- |
+| Publik | Beranda, pendaftaran, galeri, berita, detail berita, kontak, pemilihan portal |
+| Owner | Dashboard, pelatih, pemain, akademi/program/kelas, pengaturan, keuangan, berita, media, penilaian, pengumuman |
+| Pelatih | Beranda, jadwal, absensi, penilaian, pengumuman, profil |
+| Pemain | Ringkasan, biodata, jadwal, pengumuman, bayar latihan, penilaian, kehadiran |
 
-## Daftar Akun dengan OTP Gmail
+Rute utama: `/`, `/pendaftaran`, `/gallery`, `/berita`, `/contact`, `/login`, `/owner/dashboard`, `/pelatih/beranda`, dan `/dashboard/ringkasan`. Pemilihan portal mengarahkan ke form login per peran. Hak akses tetap diperiksa server.
 
-Alur: **Login › Buat akun** (`/daftar-akun`) › isi nama, Gmail, password › kode OTP 6 angka dikirim ke Gmail › verifikasi › akun jadi dan langsung login.
+Pendaftaran publik dapat ditutup oleh konfigurasi backend selama beta. Daftar fitur menunjukkan cakupan kode, bukan sertifikasi bahwa seluruh fitur telah lulus UAT.
 
-- Hanya alamat `@gmail.com` yang diterima. Kode berlaku 5 menit, kirim ulang setelah 60 detik, maksimal 5 kali salah input per kode.
-- **Mode demo** (tanpa `VITE_API_URL`): email tidak dikirim, kode OTP ditampilkan di layar dengan label "Mode demo".
-- **Mode asli**: jalankan `server-contoh/` (lihat `.env.example` di dalamnya, butuh App Password Gmail), lalu isi `VITE_API_URL=http://localhost:3001` di `.env`.
-  1. `cd server-contoh && npm install`
-  2. salin `.env.example` menjadi `.env`, isi `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `JWT_SECRET`
-  3. `npm start`
-- Server contoh hanya mencakup `/auth/otp/request`, `/auth/otp/verify`, dan `/login`, dengan penyimpanan di memori. Untuk produksi, ganti dengan database.
+## 3. Instalasi dan pengembangan lokal
 
-## Profil Pemain & Foto
+Prasyarat: Git, Node.js 22 atau lebih baru, npm, dan alamat backend Hostless yang valid.
 
-Dashboard › **Biodata**: nama di dashboard otomatis mengikuti nama akun saat mendaftar. Pengguna bisa menekan **Ubah Data Pribadi**
-untuk mengisi/ubah nama, jenis kelamin, tanggal & tempat lahir, sekolah, jersey, **No WhatsApp, orang tua/wali, alamat**, dan
-mengganti **foto profil** (tombol 📷; foto otomatis dipotong persegi dan diperkecil).
+```powershell
+git clone https://github.com/Redfield-Okeefe/AF-project.git
+cd AF-project
+npm ci
+```
 
-- Mode demo: profil disimpan di `localStorage` per email.
-- Mode API: `GET /profil` dan `PUT /profil` (header `Authorization: Bearer <token>`). Respons login dan `/auth/otp/verify` harus menyertakan `user: { email, nama }`. `server-contoh/` sudah mencakup semuanya.
+Jika repo sudah ada, simpan perubahan lokal terlebih dahulu, lalu gunakan `git pull --ff-only origin main`.
 
-## Portal Pelatih & Owner
+Buat file `.env.local` di root (sejajar dengan `package.json`):
 
-Setelah login, pengguna diarahkan sesuai peran: pemain/orang tua ke `/dashboard`, pelatih ke `/pelatih`, owner ke `/owner`.
+```dotenv
+VITE_API_URL=https://HOSTNAME-BACKEND-ANDA
+```
 
-**Alur akun**
-- Pelatih daftar di `/daftar-akun?peran=pelatih` (Gmail + OTP). Status awal **menunggu**; portal terbuka setelah owner menyetujui di **Owner › Pelatih** (tolak wajib beri alasan).
-- Owner tidak daftar sendiri. Mode demo: login dengan email berawalan `owner` atau `admin` (contoh `owner@demo.id`), password bebas.
+Ganti hostname contoh dengan origin HTTPS Hostless yang sebenarnya. Jangan menambahkan path `/api/v1`, query string, kredensial, atau alamat frontend Cloudflare. Untuk menggunakan backend lokal, isi `http://127.0.0.1:3001` atau jalankan `npm run dev:api` ketika backend lokal sudah hidup.
 
-**Portal pelatih** (`/pelatih`): Beranda, Jadwal (latihan & pertandingan), Absensi (hadir/izin/sakit/alpa + rekap), Penilaian (skor bulanan + catatan), Pengumuman (per kelas, untuk pemain/orang tua), Profil.
-**Portal owner** (`/owner`): Ringkasan (KPI + grafik), Pelatih (persetujuan), Pemain & pendaftar (kelas, status, detail, ekspor CSV), Keuangan (tagihan, tandai lunas, ekspor CSV), Berita (teks/foto), Pengaturan (kelas, pelatih tiap kelas, harga, rekening).
+```powershell
+npm run dev -- --host localhost --port 5173 --strictPort
+```
 
-**Terhubung ke dashboard pemain**: Jadwal, Pengumuman (dengan badge angka baru), dan angka Kehadiran di Biodata kini berasal dari data pelatih.
+Buka http://localhost:5173. Login memakai akun staging yang benar-benar terdaftar di database. Minta akses pengujian kepada pengelola backend secara privat; tidak ada password demo bebas di main.
 
-**Data**: semua data portal disimpan di `localStorage` lewat `src/services/db.js` (mode demo, berisi data contoh; ada tombol *Reset data demo* di Owner › Pengaturan). Pelatih, owner, dan pemain saling melihat data yang sama hanya jika membuka situs di browser yang sama. Untuk dipakai sungguhan, ganti isi `db.js` dengan pemanggilan REST API ke backend dengan nama fungsi yang sama. Backend `server-contoh/` saat ini baru mencakup autentikasi/OTP/profil, belum endpoint portal.
+### Backend belum dikonfigurasi
 
-## Halaman Login (pilih portal)
+Jika aplikasi hanya menampilkan pesan tersebut:
+1. Pastikan `.env.local` berada di root AF-project, bukan di `server-contoh`.
+2. Pastikan `VITE_API_URL` adalah origin yang valid. Uji origin tersebut dengan menambahkan `/api/v1/health` pada browser.
+3. Hentikan Vite (Ctrl+C). Bila ada variabel terminal lama yang menimpa file, jalankan `Remove-Item Env:VITE_API_URL -ErrorAction SilentlyContinue`, lalu start ulang Vite.
+4. Jika API tidak terjangkau, periksa status Hostless, URL API, serta `FRONTEND_URL` (CORS) di backend.
 
-`/login` menampilkan tiga kartu: **Pemain** (kiri), **Owner** (tengah), **Pelatih** (kanan). Tiap kartu menuju form sendiri:
-`/login/pemain`, `/login/owner`, `/login/pelatih`. Akun tidak bisa masuk lewat pintu peran lain (pesan error menunjukkan portal yang benar).
-Pemain masuk ke `/dashboard`, owner ke `/owner`, pelatih ke `/pelatih`.
-Backend: kirim `peran` (`player`/`pelatih`/`owner`) di body `POST /login`, dan cocokkan dengan peran akun di server.
+Main tidak jatuh kembali ke data/login dummy ketika backend tidak tersedia. Sesi browser dipisah berdasarkan origin backend. Perubahan alamat dapat memerlukan login ulang.
 
-## Warna & Logo
+## 4. Struktur frontend
 
-- Warna utama sekarang **oranye** (sesuai logo B.N.R Academy): ubah di `--ac` pada `src/styles/global.css` (mode gelap dan terang) dan `src/styles/dashboard.css`.
-- Logo ada di `public/logo.png` (dan ikon tab di `public/favicon.png`). Timpa file itu dengan gambar baru untuk mengganti logo; komponennya `src/components/BrandLogo.jsx`.
+```text
+AF-project/
+├── public/              Aset publik, logo dan gambar
+├── src/
+│   ├── components/      Komponen UI
+│   ├── pages/           Halaman publik dan portal
+│   ├── services/        Integrasi API dan sesi
+│   ├── data/            Konfigurasi dan data referensi
+│   └── styles/          Tema dan layout responsif
+├── tests/               Pengujian frontend
+├── server-contoh/       Backend (lihat README di foldernya)
+├── docs/archive/        Dokumentasi historis
+├── vite.config.js
+├── wrangler.jsonc
+└── package.json
+```
 
-## Branch dan GitHub Pages
-Gunakan branch `main` untuk pengembangan frontend/backend. Pengaturan repository Settings > Pages > Build and deployment > Source harus **GitHub Actions**, bukan Deploy from a branch. Workflow `pages-preview.yml` membangun Vite dengan base `/AF-project/`, memeriksa aset hasil build dan memublikasikan hanya folder `dist`. Preview publik berjalan dalam mode demo (tanpa database asli). Untuk pengujian Fase 3C/3D gunakan backend PostgreSQL/Mailpit lokal sesuai `ROADMAP_BACKEND_FRONTEND.md`. Jangan memublikasikan `.env`, kredensial atau data asli.
+Gunakan API sebagai sumber data aplikasi. Komponen tampilan tidak boleh menandai transaksi lunas atau memberi hak akses hanya berdasarkan state browser.
 
+## 5. Pengujian
 
-## GitHub Pages — dua preview, satu deployment
-Pada Settings > Pages, pilih **GitHub Actions** sebagai Source. Jangan pilih Deploy from a branch: file index.html di root adalah source Vite, bukan hasil build.
-Workflow main membangun kedua branch dan mempublikasikan satu artifact statis:
-- main: https://redfield-okeefe.github.io/AF-project/
-- frontend-design: https://redfield-okeefe.github.io/AF-project/frontend-design/#/design/akademi
-Perubahan main memicu deployment langsung; perubahan frontend-design memicu deployment setelah workflow Frontend design checks berhasil. Branch frontend-design tetap tidak memuat backend. Kedua preview publik memakai data demo; backend lokal dan npm run dev:api tidak berubah.
+```powershell
+npm run test:auth
+npm run test:otp
+npm run test:owner
+npm run test:design
+npm run build
+```
+
+Uji ketiga role, login/logout, akses lintas role, refresh halaman portal, form, data program, jadwal, absensi, keuangan, tema gelap/terang, dan perangkat HP/tablet/desktop. Gunakan akun dan data fiktif untuk beta. Periksa tampilan pada lebar 320, 375, 390, 430 CSS px serta desktop; tidak boleh ada scroll horizontal yang tidak diperlukan. Foto siswa, klaim prestasi dan data contoh perlu diverifikasi sebelum publikasi resmi.
+
+Workflow regression terakhir pada commit `e70f280` lulus untuk tes backend, integrasi PostgreSQL Academy, OTP, tes design dan local API, tetapi gagal pada pemeriksaan isolated design preview; build produksi di workflow regression dilewati. Deployment GitHub Pages pada commit itu berhasil. Hasil ini bukan UAT end-to-end.
+
+## 6. Deployment Cloudflare
+
+Frontend statis di-deploy dari root repo. `wrangler.jsonc` menunjuk ke `dist/` dan memakai fallback single-page application agar refresh rute React tidak menghasilkan 404.
+
+```powershell
+npm ci
+npx wrangler login
+npm run build
+npx wrangler deploy
+```
+
+Pastikan `.env.local` benar sebelum build. URL API dimasukkan pada waktu build, sehingga perubahan URL memerlukan build dan deployment ulang. Jika memakai integrasi GitHub Cloudflare, set build variable `VITE_API_URL` pada pengaturan Build, gunakan `npm run build` dan `npx wrangler deploy`, serta root repo dan branch main. Tambahkan origin Cloudflare aktual ke whitelist CORS Hostless. Custom domain tidak diperlukan untuk beta.
+
+### GitHub Pages (preview alternatif)
+
+Source deployment harus GitHub Actions. Workflow `.github/workflows/pages-preview.yml` memakai repository variable `VITE_API_URL` (origin HTTPS tanpa trailing slash) untuk main; jika kosong, main menampilkan pesan konfigurasi. Workflow juga membangun snapshot branch `frontend-design` secara terpisah.
+
+- Main: https://redfield-okeefe.github.io/AF-project/
+- Design preview: https://redfield-okeefe.github.io/AF-project/frontend-design/#/design/akademi
+
+Branch frontend-design adalah preview UI terisolasi, bukan autentikasi/database cloud nyata. Jangan merge seluruh snapshot tersebut ke main karena backend tidak disertakan di sana. Ambil perubahan frontend yang relevan secara selektif.
+
+## 7. Integrasi pembayaran QRIS (Sandbox)
+
+Backend kandidat Fase 12B menyediakan POST/GET `/api/v1/me/finance/invoices/:id/qris` untuk akun Pemain uji. UI QRIS belum diintegrasikan dan fitur harus tetap dinonaktifkan sampai migrasi dan pengujian lolos.
+
+- POST dengan body `{}`; nominal berasal dari database, bukan input browser.
+- GET membaca status dan merekonsiliasi pembayaran; gunakan Bearer token.
+- Tampilkan QR dari `qr_code_url` jika tersedia, dengan label Sandbox. Jangan gunakan dompet digital nyata.
+- Poll minimal 10 detik sekali; hentikan polling saat status final atau halaman ditutup.
+- Jangan tampilkan upload bukti atau verifikasi manual untuk pembayaran QRIS. Refresh data keuangan setelah status final.
+- Jika gateway belum pasti (502), cek status transaksi yang sama, jangan membuat order baru.
+
+Kontrak respons, status, batasan dan konfigurasi webhook ada di [README Backend — QRIS Sandbox](server-contoh/README.md#7-qris-sandbox-fase-12).
+
+## 8. Pembagian tanggung jawab
+
+Gopas menangani UI/UX dan frontend lokal, termasuk integrasi API yang telah disepakati. Pengelola backend menangani API, database, kredensial, keamanan, serta deployment frontend dan backend. Review perubahan sebelum push main karena deployment otomatis dapat terpicu.
+
+Jangan menyimpan `.env.local`, DATABASE_URL, JWT_SECRET, SMTP password, Midtrans key, password akun, atau data pribadi di repository. Variabel VITE_ dapat dibaca oleh browser.
+
+## 9. Referensi historis
+
+Catatan revisi UI, checklist mobile, panduan galeri, dan dokumen fase lama dipertahankan di [docs/archive](docs/archive/). Dokumen tersebut adalah arsip historis; instruksi login demo, konfigurasi lama, dan klaim status di dalamnya tidak menggantikan kedua README utama.
