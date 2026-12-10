@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {checkQrisPostgres} from './qris-postgres.fixture.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import pg from 'pg';
@@ -230,5 +231,6 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   const ownerBatch=(await call('owner','GET','/me/finance?month='+bill.month,200)).finance.invoices.filter(i=>batchAdded.created.includes(i.id));assert.equal(ownerBatch.length,2);assert.ok(ownerBatch.every(i=>i.title==='Jersey batch'&&i.total_amount==='50000'));assert.equal(new Set(ownerBatch.map(i=>i.invoice_number)).size,2);
   for(const [role,pid] of [['player',playerId],['outsider',outsiderId]]){const personal=(await call(role,'GET','/me/finance',200)).finance.invoices.filter(i=>batchAdded.created.includes(i.id));assert.equal(personal.length,1);assert.equal(personal[0].player_id,pid);}
   assert.equal((await call('owner','GET','/me/profile',200)).profile.foto,'');
+  await checkQrisPostgres({db,player,outsider,playerId,call,day,transfer});
  }finally{if(server)await new Promise(resolve=>server.close(resolve));await db.end();}
 });

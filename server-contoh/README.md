@@ -204,10 +204,13 @@ npm test
 
 `npm run test:academy-db` hanya pada fixture PostgreSQL terisolasi yang disiapkan untuk tes (CI bnr_academy_ci), bukan database pengguna/staging. Unit test QRIS memakai gateway mock; tidak membuktikan keberhasilan integrasi live.
 
-Pemeriksaan GitHub Actions pada commit e70f280: backend regression termasuk unit QRIS lulus; integrasi PostgreSQL Academy lulus; verifikasi isolated design preview gagal (workflow regression keseluruhan gagal); Pages deployment lulus. QRIS database integration khusus, migration 012 pada Neon staging, Hostless deployment terbaru, webhook dan UI end-to-end belum dikonfirmasi. Tetap gunakan QRIS_ENABLED=false sampai gate tersebut terpenuhi.
+Pemeriksaan GitHub Actions pada commit e70f280: backend regression termasuk unit QRIS lulus; integrasi PostgreSQL Academy lulus; verifikasi isolated design preview gagal (workflow regression keseluruhan gagal); Pages deployment lulus. Pemeriksaan katalog Neon Fase 12C: tabel migration 012 sudah tersedia (24 tabel total), role bnr_app memiliki SELECT/INSERT/UPDATE, dan belum ada transaksi gateway pada saat pemeriksaan. Tidak perlu menjalankan ulang migrasi. Tes QRIS PostgreSQL khusus ditambahkan ke fixture CI; hasil CI terbaru, deployment Hostless, webhook dan UI end-to-end masih perlu dikonfirmasi. Tetap gunakan QRIS_ENABLED=false sampai gate tersebut terpenuhi.
 
 ## 9. Keamanan dan referensi
 
 Simpan credential di environment backend privat, gunakan akun fiktif pada beta, jangan commit token, OTP, password, database dump, atau data pribadi. Rotasi kredensial yang pernah terekspos. Backup dan uji recovery sebelum release. Jangan menjadikan dokumentasi ini sebagai sertifikasi keamanan production.
 
 Riwayat spesifikasi fase, panduan lama, roadmap, dan catatan deployment tersedia di [docs/archive](../docs/archive/). Arsip dipertahankan untuk referensi dan dapat berisi prosedur versi lama; gunakan README ini sebagai panduan aktif.
+
+
+**Gate Fase 12C:** fixture PostgreSQL CI menjalankan migration 012 dengan guard nama database CI, lalu menguji reservasi bersamaan, konflik pembayaran manual, signature palsu, verifikasi status/nominal, webhook duplikat, settlement atomik, expiry dan charge timeout. Tes tidak menghubungi Midtrans. Siapkan tagihan fiktif untuk pemain @bnr.test setelah CI lulus; jangan mengaktifkan QRIS jika kredensial database yang pernah terekspos belum dirotasi. QRIS statis Owner masih usulan terpisah (verifikasi manual), bukan bagian implementasi ini.
