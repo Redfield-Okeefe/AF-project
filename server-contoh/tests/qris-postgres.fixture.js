@@ -27,7 +27,7 @@ export async function checkQrisPostgres({db,player,outsider,playerId,call,day,tr
  };
  const s=createQrisService(db,client,{signatureSecret:secret});
  async function invoice(){
-  return (await db.query("INSERT INTO invoices(invoice_number,player_id,invoice_type,total_amount,status) VALUES($1,$2,'lainnya',15000,'diterbitkan') RETURNING id",['CI-QR-'+randomUUID(),playerId])).rows[0].id;
+  return (await db.query("INSERT INTO invoices(invoice_number,player_id,invoice_type,total_amount,status) VALUES($1,$2,'lainnya',15000,'diterbitkan') RETURNING id",['CI-QR-'+randomUUID().replaceAll('-',''),playerId])).rows[0].id;
  }
  const state=async i=>(await db.query("SELECT status FROM invoices WHERE id=$1",[i])).rows[0].status;
  const paymentCount=async (i,status)=>(await db.query("SELECT count(*)::int AS n FROM payments WHERE invoice_id=$1 AND status=$2",[i,status])).rows[0].n;
