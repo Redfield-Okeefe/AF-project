@@ -22,7 +22,13 @@ export function deploymentConfig(env) {
     if (env.MEDIA_MODE !== 'cloudinary') throw new Error('Cloud memerlukan MEDIA_MODE=cloudinary.');
     if (env.MAIL_MODE === 'mailpit') throw new Error('Mailpit tidak boleh digunakan di cloud.');
   }
-  return {host:cloud?'0.0.0.0':'127.0.0.1', origins, trustProxy:render?1:false,
+  // Only opt in when the hosting ingress topology is verified. Never use true
+  // or trust arbitrary client-supplied forwarding headers by default.
+  const hops = env.TRUST_PROXY_HOPS;
+  if (hops != null && (!/^[0-5]$/.test(hops) || (!cloud && hops !== '0')))
+    throw new Error('TRUST_PROXY_HOPS harus 0–5; proxy nonzero hanya untuk cloud.');
+  const trustProxy = hops == null ? (render ? 1 : false) : (Number(hops) || false);
+  return {host:cloud?'0.0.0.0':'127.0.0.1', origins, trustProxy,
     publicRegistration:registration==null?!cloud:registration==='true', render, cloud};
 }
 export const registrationPaths = Object.freeze([

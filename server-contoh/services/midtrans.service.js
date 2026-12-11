@@ -29,6 +29,7 @@ export function qrImage(r){
  return u.href;
 }
 export function gatewayState(r){
+ if(String(r.status_code)==='407'&&r.transaction_status!=='expire')invalid();
  if(r.transaction_status==='settlement'){
    if(String(r.status_code)!=='200'||r.fraud_status!=='accept'||
    typeof r.settlement_time!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(r.settlement_time))invalid();
@@ -65,7 +66,11 @@ export function createMidtransClient(config,fetcher=fetch,log=console.warn){
    data=await response.json();
   }catch(e){throw failure(method,{reason:'transport_or_json',code:safeCode(e?.cause?.code)||safeCode(e?.name),http_status:response?.status,duration_ms:Date.now()-started},!response||response.status===429||response.status>=500||response.ok);}
   const code=String(data?.status_code??'');
-  if(!response.ok||!data||typeof data!=='object'||!['200','201','202'].includes(code)){
+  // Midtrans may return HTTP 200 + application code 407 for an expired QRIS.
+  // Only an authenticated GET with explicit expire is eligible; apply() still
+  // validates the order, transaction ID, payment type, currency and amount.
+  const expiredStatus=method==='GET'&&code==='407'&&data?.transaction_status==='expire';
+  if(!response.ok||!data||typeof data!=='object'||Array.isArray(data)||(!['200','201','202'].includes(code)&&!expiredStatus)){
    const retryable=[404,408,429].includes(response.status)||response.status>=500||['404','408','429','500','502','503','504'].includes(code);
    throw failure(method,{reason:'gateway_response',http_status:response.status,status_code:/^\d{3}$/.test(code)?code:undefined,duration_ms:Date.now()-started},retryable);
   }

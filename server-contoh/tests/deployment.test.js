@@ -26,3 +26,15 @@ test('Hostless cloud permits local frontend, keeps beta closed and does not trus
  assert.deepEqual(c.origins,['http://localhost:5173','http://127.0.0.1:5173']);
  for(const changes of [{FRONTEND_URL:'http://example.org'},{FRONTEND_URL:'http://localhost:5174'},{MEDIA_MODE:'local'},{DATABASE_URL:'postgresql://bnr_app:fake@localhost/bnr_academy?sslmode=require'},{MAIL_MODE:'mailpit'}])assert.throws(()=>deploymentConfig({...hostless,...changes}));
 });
+
+test('cloud proxy trust is explicit, bounded, and never globally enabled',()=>{
+ const hostless={...env,RENDER:undefined,DEPLOYMENT_MODE:'cloud'};
+ assert.equal(deploymentConfig(hostless).trustProxy,false);
+ assert.equal(deploymentConfig({...hostless,TRUST_PROXY_HOPS:'1'}).trustProxy,1);
+ assert.equal(deploymentConfig({...hostless,TRUST_PROXY_HOPS:'2'}).trustProxy,2);
+ assert.equal(deploymentConfig({...env,TRUST_PROXY_HOPS:'0'}).trustProxy,false);
+ assert.equal(deploymentConfig({TRUST_PROXY_HOPS:'0'}).trustProxy,false);
+ for(const value of ['true','false','-1','6','1.5',' 1','', '01'])
+  assert.throws(()=>deploymentConfig({...hostless,TRUST_PROXY_HOPS:value}),/TRUST_PROXY_HOPS/);
+ assert.throws(()=>deploymentConfig({TRUST_PROXY_HOPS:'1'}),/TRUST_PROXY_HOPS/);
+});

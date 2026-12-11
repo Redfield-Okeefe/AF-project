@@ -72,3 +72,30 @@ test('expiry comes from gateway WIB timestamp, never from browser assumptions',(
  assert.equal(gatewayExpiry({expiry_time:'2026-12-11 14:30:00'}),'2026-12-11T07:30:00.000Z');
  for(const expiry_time of [undefined,'bad','2026-02-30 10:00:00','2026-12-11 14:99:00'])assert.equal(gatewayExpiry({expiry_time}),null);
 });
+
+test('GET retry accepts HTTP 200 / Midtrans 407 expire only with matching transaction details',async()=>{
+ const expired={...response,status_code:'407',transaction_status:'expire'};
+ const calls=[];
+ const c=createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'mock'},async(url)=>{
+  calls.push(url);
+  if(calls.length===1)throw Object.assign(Error('timeout'),{name:'TimeoutError'});
+  return {ok:true,status:200,json:async()=>expired};
+ },()=>{});
+ const r=await c.status(order,tid);
+ assert.deepEqual(gatewayState(validateGateway(r,row)),{status:'expire'});
+ assert.deepEqual(calls,['https://api.sandbox.midtrans.com/v2/'+order+'/status','https://api.sandbox.midtrans.com/v2/'+tid+'/status']);
+ for(const changed of [{order_id:'other'},{transaction_id:'other'},{transaction_id:undefined},{gross_amount:'1.00'},{gross_amount:undefined},{currency:'USD'},{currency:undefined},{payment_type:'gopay'}])
+  assert.throws(()=>validateGateway({...r,...changed},row),{status:502});
+});
+test('407 never confirms a charge, contradictory state or code-only error',async()=>{
+ const expired={...response,status_code:'407',transaction_status:'expire'};
+ const mock=(body,ok=true,status=200)=>createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'mock'},async()=>({ok,status,json:async()=>body}),()=>{});
+ await assert.rejects(mock(expired).charge(order,15000),{status:502});
+ await assert.rejects(mock(expired,false,407).status(order,tid),{status:502});
+ for(const body of [{status_code:'407'},{...expired,transaction_status:'pending'},{...expired,transaction_status:'settlement'},{...expired,transaction_status:'cancel'}]){
+  await assert.rejects(mock(body).status(order,tid),{status:502});
+  assert.throws(()=>gatewayState(body),{status:502});
+ }
+ const incomplete=await mock({status_code:'407',transaction_status:'expire'}).status(order,tid);
+ assert.throws(()=>validateGateway(incomplete,row),{status:502});
+});
