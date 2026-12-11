@@ -11,7 +11,8 @@
     "dev:api": "vite --mode local-api --host localhost --port 5173 --strictPort",
     "test:otp": "node --test tests/otp-contract.test.js",
     "test:design": "node --test tests/academy-preview.test.js",
-    "test:auth": "node --test tests/auth-contract.test.js"
+    "test:auth": "node --test tests/auth-contract.test.js",
+    "test:qris": "node --test tests/qris-contract.test.js"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "latest",

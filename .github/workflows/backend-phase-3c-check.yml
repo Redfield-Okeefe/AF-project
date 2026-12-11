@@ -63,6 +63,8 @@ jobs:
           const server=await createServer({mode:'local-api',server:{middlewareMode:true,watch:null}});
           try {const r=await server.transformRequest('/src/services/otp.js');if(!r?.code.includes('http://127.0.0.1:3001'))throw Error('Local API URL not injected');console.log('Local API mode verified');} finally {await server.close();}
           JS
+      - name: Frontend QRIS contract tests
+        run: npm run test:qris
       - name: Frontend authentication contract tests
         run: npm run test:auth
       - name: Verify main never enables demo authentication

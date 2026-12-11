@@ -1,0 +1,19 @@
+/* QRIS checkout — scoped to the shared finance portal. Uses existing light/dark tokens. */
+.bnr-qris-method{display:grid;gap:0;min-width:0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--card)}
+.bnr-qris-toggle{appearance:none;border:0;background:transparent;color:var(--tx);display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:14px;cursor:pointer;font:inherit;min-width:0}
+.bnr-qris-toggle:hover{background:var(--bg)}
+.bnr-qris-toggle:focus-visible,.bnr-qris-links a:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.bnr-qris-method-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:9px;color:var(--ac);flex:none}
+.bnr-qris-method-copy{flex:1;min-width:0;display:grid;gap:4px}
+.bnr-qris-method-copy strong{font-size:.94rem}.bnr-qris-method-copy small,.bnr-qris-heading span,.bnr-qris-total small,.bnr-qris-reference{color:var(--mut);font-size:.78rem;overflow-wrap:anywhere}
+.bnr-qris-checkout{display:grid;gap:0;min-width:0;border-top:1px solid var(--bd)}
+.bnr-qris-heading,.bnr-qris-total,.bnr-qris-body,.bnr-qris-foot{padding:16px 20px;min-width:0}
+.bnr-qris-heading,.bnr-qris-title{display:flex;align-items:center;gap:10px}.bnr-qris-heading{justify-content:space-between}.bnr-qris-title h4,.bnr-qris-body h4{margin:0 0 4px;font-size:1rem;color:var(--tx)}
+.bnr-qris-heading .bnr-qris-sandbox{border:1px solid var(--bd);border-radius:5px;padding:4px 8px;color:var(--mut);font-weight:600}
+.bnr-qris-total{display:grid;gap:5px;background:var(--bg);border-block:1px solid var(--bd)}.bnr-qris-total>span{color:var(--mut);font-size:.82rem}.bnr-qris-total strong{font-size:clamp(23px,3vw,32px);font-variant-numeric:tabular-nums;color:var(--tx)}
+.bnr-qris-body{display:grid;gap:16px}.bnr-qris-active{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}.bnr-qris-code{background:#fff;color:#202124;padding:12px;border:1px solid #e5e7eb;border-radius:8px;min-width:0;display:grid;place-items:center}.bnr-qris-code img{width:100%;height:auto;display:block;max-width:196px}.bnr-qris-code img[hidden]{display:none}
+.bnr-qris-instructions{display:grid;gap:10px;justify-items:start;min-width:0}.bnr-qris-instructions ol{padding-left:20px;margin:0;color:var(--tx);font-size:.88rem;line-height:1.65}.bnr-qris-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bnr-qris-links a{color:var(--ac);font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+.bnr-qris-state{display:grid;gap:8px;justify-items:start;min-width:0}.bnr-qris-state>svg{color:var(--ac)}.bnr-qris-state p{font-size:.88rem;color:var(--mut);line-height:1.55}.bnr-qris-state small{font-size:.8rem;color:var(--mut)}
+.bnr-qris-actions{display:flex;gap:8px;flex-wrap:wrap}.bnr-qris-error{padding:10px 12px;border:1px solid var(--bd);border-left:3px solid #b97728;border-radius:6px;font-size:.83rem;line-height:1.55;color:var(--tx)}
+.bnr-qris-foot{border-top:1px solid var(--bd);display:flex;gap:8px;align-items:flex-start;color:var(--mut);font-size:.76rem;line-height:1.5}.bnr-qris-foot svg{flex:none}
+@media(max-width:680px){.bnr-qris-active{grid-template-columns:minmax(0,1fr);gap:14px}.bnr-qris-code{width:min(100%,244px);justify-self:center;box-sizing:border-box}.bnr-qris-heading,.bnr-qris-total,.bnr-qris-body,.bnr-qris-foot{padding:13px}.bnr-qris-actions>.abtn{flex:1 1 auto}.bnr-qris-toggle{padding:12px}}

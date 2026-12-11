@@ -158,3 +158,7 @@ Jangan menyimpan `.env.local`, DATABASE_URL, JWT_SECRET, SMTP password, Midtrans
 ## 9. Referensi historis
 
 Catatan revisi UI, checklist mobile, panduan galeri, dan dokumen fase lama dipertahankan di [docs/archive](docs/archive/). Dokumen tersebut adalah arsip historis; instruksi login demo, konfigurasi lama, dan klaim status di dalamnya tidak menggantikan kedua README utama.
+
+## QRIS Sandbox — portal keuangan
+
+Portal Pemain → Tagihan latihan → Rincian & pembayaran → QRIS otomatis. Hanya akun pemain `@bnr.test`; backend tetap menjadi sumber status dan nominal. UI membuat QR melalui POST, membaca GET Status saat checkout dibuka dan setiap 15 detik saat transaksi pending, berhenti saat error/terminal/ditutup, serta tidak membuat transaksi baru tanpa status server yang mengizinkan. Simulasi memakai URL QRIS resmi Midtrans. Portal Owner menampilkan QRIS Sandbox di laporan dan riwayat; tidak ada tombol verifikasi manual untuk QRIS. Pembayaran bank, e-wallet dan tunai tidak diubah. `npm run test:qris` menjalankan pengujian kontrak frontend. Expiry aktual ditentukan gateway; tidak ada countdown palsu. Transaksi lama yang masih pending di Neon perlu direkonsiliasi sebelum penggunaan resmi. Data Sandbox tidak merupakan penerimaan riil.
