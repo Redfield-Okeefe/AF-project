@@ -1,14 +1,14 @@
 import {randomUUID} from 'node:crypto';
 import {ApiError} from './auth.service.js';
 import {tx,audit} from '../repositories/activation.repository.js';
-import {validateGateway,qrImage,gatewayState,orderPattern,signatureValid} from './midtrans.service.js';
+import {validateGateway,qrImage,gatewayState,orderPattern,signatureValid,gatewayExpiry} from './midtrans.service.js';
 
 const fail=(s,m)=>{throw new ApiError(s,m);};
 const one=async(db,q,p=[]) => (await db.query(q,p)).rows[0];
 const lock=db=>db.query("SELECT pg_advisory_xact_lock(hashtext('bnr-academy-phase-456'))");
 const fields='g.id,g.payment_id,g.order_id,g.gateway_transaction_id,g.gateway_status,g.qr_code_url,g.last_checked_at,g.review_required,g.settlement_at,p.invoice_id,p.amount::text,p.status AS payment_status';
 const join=' FROM public.payment_gateway_transactions g JOIN public.payments p ON p.id=g.payment_id ';
-const view=r=>r?{payment_id:r.payment_id,invoice_id:r.invoice_id,order_id:r.order_id,transaction_id:r.gateway_transaction_id,environment:'sandbox',status:r.gateway_status,payment_status:r.payment_status,amount:r.amount,qr_code_url:r.gateway_status==='pending'&&!r.review_required?r.qr_code_url:null,review_required:r.review_required,settlement_at:r.settlement_at}:null;
+const view=r=>r?{payment_id:r.payment_id,invoice_id:r.invoice_id,order_id:r.order_id,transaction_id:r.gateway_transaction_id,environment:'sandbox',status:r.gateway_status,payment_status:r.payment_status,amount:r.amount,qr_code_url:r.gateway_status==='pending'&&!r.review_required?r.qr_code_url:null,review_required:r.review_required,settlement_at:r.settlement_at,expires_at:r.expires_at??null,last_checked_at:r.last_checked_at??null}:null;
 export function createQrisService(pool,client,config){
  async function playerInvoice(db,u,iid,write=false){
   if(u.role!=='pemain')fail(403,'Hanya Pemain.');
@@ -81,8 +81,14 @@ export function createQrisService(pool,client,config){
   });
  }
  async function sync(row){
-  const response=await client.status(row.order_id);
-  return apply(row.order_id,response);
+  try{
+   const response=await client.status(row.order_id,row.gateway_transaction_id);
+   const result=await apply(row.order_id,response);
+   return result?{...result,expires_at:gatewayExpiry(response)}:null;
+  }catch(e){
+   console.warn('[qris-sync] '+JSON.stringify({order_id:row.order_id,status:Number.isInteger(e?.status)?e.status:undefined,code:typeof e?.code==='string'&&/^[A-Z0-9_]{1,40}$/.test(e.code)?e.code:undefined}));
+   throw e;
+  }
  }
  return {
   async create(u,iid){
@@ -94,7 +100,7 @@ export function createQrisService(pool,client,config){
    if(result.transaction_status==='pending'&&String(result.status_code)==='201'){
     // Charge response can supply the QR but never release/settle the payment.
     const image=qrImage(result);
-    return view(await apply(row.order_id,result,image));
+    return view({...await apply(row.order_id,result,image),expires_at:gatewayExpiry(result)});
    }
    return view(await sync(row));
   },
@@ -103,7 +109,13 @@ export function createQrisService(pool,client,config){
    if(!row)return null;
    // A player refresh is a fallback to missed notifications. Terminal states
    // are retained; the webhook can still flag contradictions for review.
-   return view(row.payment_status==='menunggu'?await sync(row):row);
+   try{return view(row.payment_status==='menunggu'?await sync(row):row);}
+   catch(e){
+    // Return an explicit temporary-unavailable response instead of an upstream
+    // 502 that may be replaced by the hosting proxy. Keep the payment reserved.
+    if(e?.status===502)fail(503,'Status QRIS belum dapat disinkronkan dengan Midtrans. Periksa kembali; jangan membayar ulang.');
+    throw e;
+   }
   },
   async webhook(body){
    if(!signatureValid(body,config.signatureSecret))fail(401,'Signature Midtrans tidak valid.');

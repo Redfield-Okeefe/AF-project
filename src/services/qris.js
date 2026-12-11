@@ -8,6 +8,10 @@ export function safeQrUrl(q){
  if(!q||q.status!=='pending'||q.review_required||!q.transaction_id||!q.qr_code_url)return null
  try{const u=new URL(q.qr_code_url);return u.origin==='https://api.sandbox.midtrans.com'&&!u.username&&!u.password&&!u.search&&!u.hash&&u.pathname==='/v2/qris/'+q.transaction_id+'/qr-code'?u.href:null}catch{return null}
 }
+export function expirySeconds(q,now=Date.now()){
+ const t=typeof q?.expires_at==='string'?Date.parse(q.expires_at):NaN;
+ return Number.isFinite(t)?Math.max(0,Math.ceil((t-now)/1000)):null;
+}
 export function qrisResponse(data,invoiceId,amount){
  const q=data?.qris
  if(q===null)return null

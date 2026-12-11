@@ -14,7 +14,7 @@ export async function checkQrisPostgres({db,player,outsider,playerId,call,day,tr
  assert.ok(sql.includes("current_database()<>'bnr_academy'"));
  await db.query(sql.replace("current_database()<>'bnr_academy'","current_database()<>'bnr_academy_ci'"));
  const secret='fixture-secret';
- const responses=new Map();let charges=0,uncertain=false;
+ const responses=new Map();let charges=0,uncertain=false,statusUnavailable=false;
  const client={
   async charge(order_id,amount){
    charges++;
@@ -23,7 +23,7 @@ export async function checkQrisPostgres({db,player,outsider,playerId,call,day,tr
    const r={order_id,transaction_id,gross_amount:amount+'.00',currency:'IDR',payment_type:'qris',status_code:'201',transaction_status:'pending',fraud_status:'accept',actions:[{name:'generate-qr-code',method:'GET',url:'https://api.sandbox.midtrans.com/v2/qris/'+transaction_id+'/qr-code'}]};
    responses.set(order_id,r);return r;
   },
-  async status(order){assert.ok(responses.has(order),'Unexpected status request');return {...responses.get(order)};}
+  async status(order){if(statusUnavailable)throw Object.assign(Error('Mock status outage'),{status:502});assert.ok(responses.has(order),'Unexpected status request');return {...responses.get(order)};}
  };
  const s=createQrisService(db,client,{signatureSecret:secret});
  async function invoice(){
@@ -65,6 +65,11 @@ export async function checkQrisPostgres({db,player,outsider,playerId,call,day,tr
  // Late pending notification cannot downgrade a final payment.
  responses.set(q.order_id,pending);await s.webhook(signed(q.order_id));assert.equal(await state(iid),'lunas');
  const iid2=await invoice();const e=await s.create(player,iid2);
+ statusUnavailable=true;
+ await assert.rejects(s.status(player,iid2),{status:503});
+ assert.equal(await state(iid2),'diterbitkan');assert.equal(await paymentCount(iid2,'menunggu'),1);
+ const countBefore=charges;assert.equal((await s.create(player,iid2)).order_id,e.order_id);assert.equal(charges,countBefore);
+ statusUnavailable=false;
  responses.set(e.order_id,{...responses.get(e.order_id),status_code:'202',transaction_status:'expire'});
  assert.equal((await s.status(player,iid2)).status,'expire');assert.equal(await paymentCount(iid2,'ditolak'),1);
  assert.equal(await state(iid2),'diterbitkan');

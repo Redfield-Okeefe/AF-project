@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {midtransConfig} from '../config/midtrans.js';
-import {signatureValid,validateGateway,gatewayState,qrImage,createMidtransClient} from '../services/midtrans.service.js';
+import {signatureValid,validateGateway,gatewayState,qrImage,createMidtransClient,gatewayExpiry} from '../services/midtrans.service.js';
 const order='BNR-SBX-'+'a'.repeat(32);
 const tid='5b5110be-99f9-4bec-ac8a-470d61420f27';
 const row={order_id:order,amount:'15000',gateway_transaction_id:tid};
@@ -49,4 +49,26 @@ test('mock gateway sends server-side Basic auth and server amount, no retry',asy
  assert.equal(calls[1].opts.method,'GET');
  let attempts=0;const broken=createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'mock'},async()=>{attempts++;throw Error('network');});
  await assert.rejects(broken.charge(order,15000),{status:502});assert.equal(attempts,1);
+});
+
+test('GET status retries transient failure by transaction ID without retrying charge',async()=>{
+ const calls=[],logs=[];
+ const c=createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'secret-not-logged'},async(url,opts)=>{
+  calls.push({url,method:opts.method});
+  if(calls.length===1)throw Object.assign(Error('private raw message'),{cause:{code:'ETIMEDOUT'}});
+  return {ok:true,status:200,json:async()=>({...response,status_code:'202',transaction_status:'expire'})};
+ },m=>logs.push(m));
+ assert.equal((await c.status(order,tid)).transaction_status,'expire');
+ assert.deepEqual(calls.map(x=>x.url),['https://api.sandbox.midtrans.com/v2/'+order+'/status','https://api.sandbox.midtrans.com/v2/'+tid+'/status']);
+ assert.ok(logs.some(x=>x.includes('ETIMEDOUT')));assert.ok(!logs.join('').includes('secret-not-logged'));assert.ok(!logs.join('').includes('private raw message'));
+});
+test('GET authentication failure does not retry; two transient failures stop',async()=>{
+ let attempts=0;const c=createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'mock'},async()=>{attempts++;return {ok:false,status:401,json:async()=>({status_code:'401'})}},()=>{});
+ await assert.rejects(c.status(order,tid),{status:502});assert.equal(attempts,1);
+ attempts=0;const d=createMidtransClient({baseUrl:'https://api.sandbox.midtrans.com',serverKey:'mock'},async()=>{attempts++;throw Error('network')},()=>{});
+ await assert.rejects(d.status(order,tid),{status:502});assert.equal(attempts,2);
+});
+test('expiry comes from gateway WIB timestamp, never from browser assumptions',()=>{
+ assert.equal(gatewayExpiry({expiry_time:'2026-12-11 14:30:00'}),'2026-12-11T07:30:00.000Z');
+ for(const expiry_time of [undefined,'bad','2026-02-30 10:00:00','2026-12-11 14:99:00'])assert.equal(gatewayExpiry({expiry_time}),null);
 });

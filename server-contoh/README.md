@@ -218,3 +218,7 @@ Riwayat spesifikasi fase, panduan lama, roadmap, dan catatan deployment tersedia
 ### Verifikasi Fase 12C — 10 Desember 2026
 
 GitHub Actions run 48494735784: 150 backend tests lulus, termasuk unit QRIS; fixture PostgreSQL mencatat `QRIS PostgreSQL integration: PASS`. Gateway masih mock. Pemeriksaan preview lama gagal karena main tidak lagi mengizinkan mode demo; workflow diperbarui untuk memeriksa penolakan mode demo dan build dengan HTTPS origin fiktif. Hasil workflow pengganti harus diverifikasi sebelum aktivasi. Tidak ada perubahan pada autentikasi frontend atau data Neon.
+
+### QRIS — hardening sinkronisasi
+
+GET Status memiliki timeout 4 detik per upaya dan maksimal satu retry read-only untuk gangguan sementara/not found; menggunakan Transaction ID bila tersedia. Charge tidak di-retry. Log `[midtrans]` dan `[qris-sync]` berisi kode/timing yang aman, bukan kredensial atau payload. GET pemain mengembalikan 503 jika gateway belum terkonfirmasi, pembayaran tetap menunggu. `expires_at` berasal dari expiry_time resmi (opsional; tidak memerlukan migrasi). Webhook tetap memverifikasi signature dan GET Status sebelum update database. Rekonsiliasi transaksi lama dan hasil deployment perlu diverifikasi di Hostless; jangan mengubah status manual.

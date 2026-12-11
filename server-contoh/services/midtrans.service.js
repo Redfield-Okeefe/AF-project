@@ -39,22 +39,51 @@ export function gatewayState(r){
  if(['pending','expire','cancel','deny','failure'].includes(r.transaction_status))return {status:r.transaction_status};
  return {status:'review'};
 }
+// Only gateway-provided expiry is shown. Never infer a terminal payment from time.
+export function gatewayExpiry(r){
+ const v=r?.expiry_time;
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v))return null;
+ const t=Date.parse(v.replace(' ','T')+'+07:00');
+ if(!Number.isFinite(t))return null;
+ if(new Date(t+7*3600000).toISOString().slice(0,19).replace('T',' ')!==v)return null;
+ return new Date(t).toISOString();
+}
 // Never retry a charge automatically: network errors can hide an accepted order.
-export function createMidtransClient(config,fetcher=fetch){
+export function createMidtransClient(config,fetcher=fetch,log=console.warn){
+ const safeCode=v=>typeof v==='string'&&/^[A-Za-z0-9_]{1,50}$/.test(v)?v:undefined;
+ function failure(method,meta,retryable=false){
+  // Never log credentials, headers, URLs, raw response or exception messages.
+  log('[midtrans] '+JSON.stringify({method,...meta,retryable}));
+  return Object.assign(new ApiError(502,'Midtrans belum dapat dikonfirmasi. Jangan membuat pembayaran baru.'),{gatewayRetryable:retryable});
+ }
  async function request(path,method='GET',body){
-  let response,data;
+  const started=Date.now();let response,data;
   try{
-   response=await fetcher(config.baseUrl+path,{method,redirect:'error',signal:AbortSignal.timeout(10000),
+   response=await fetcher(config.baseUrl+path,{method,redirect:'error',signal:AbortSignal.timeout(method==='GET'?4000:10000),
     headers:{Authorization:'Basic '+Buffer.from(config.serverKey+':').toString('base64'),Accept:'application/json','Content-Type':'application/json'},
     ...(body?{body:JSON.stringify(body)}:{})});
    data=await response.json();
-  }catch{throw new ApiError(502,'Midtrans belum dapat dikonfirmasi. Jangan membuat pembayaran baru.');}
-  if(!response.ok||!data||typeof data!=='object'||!['200','201','202'].includes(String(data.status_code)))
-   throw new ApiError(502,'Midtrans belum dapat dikonfirmasi. Periksa status transaksi di dashboard.');
+  }catch(e){throw failure(method,{reason:'transport_or_json',code:safeCode(e?.cause?.code)||safeCode(e?.name),http_status:response?.status,duration_ms:Date.now()-started},!response||response.status===429||response.status>=500||response.ok);}
+  const code=String(data?.status_code??'');
+  if(!response.ok||!data||typeof data!=='object'||!['200','201','202'].includes(code)){
+   const retryable=[404,408,429].includes(response.status)||response.status>=500||['404','408','429','500','502','503','504'].includes(code);
+   throw failure(method,{reason:'gateway_response',http_status:response.status,status_code:/^\d{3}$/.test(code)?code:undefined,duration_ms:Date.now()-started},retryable);
+  }
+  log('[midtrans] '+JSON.stringify({method,reason:'response_ok',http_status:response.status,status_code:code,duration_ms:Date.now()-started}));
   return data;
  }
  return {
   charge(orderId,amount){if(!orderPattern.test(orderId)||!Number.isSafeInteger(amount)||amount<=0||amount>1000000000)throw new ApiError(400,'Transaksi tidak valid.');return request('/v2/charge','POST',{payment_type:'qris',transaction_details:{order_id:orderId,gross_amount:amount},qris:{acquirer:'gopay'}});},
-  status(orderId){if(!orderPattern.test(orderId))throw new ApiError(400,'Order ID tidak valid.');return request('/v2/'+encodeURIComponent(orderId)+'/status');}
+  async status(orderId,transactionId){
+   if(!orderPattern.test(orderId))throw new ApiError(400,'Order ID tidak valid.');
+   const path=id=>'/v2/'+encodeURIComponent(id)+'/status';
+   try{return await request(path(orderId));}
+   catch(e){
+    if(!e.gatewayRetryable)throw e;
+    // One bounded read-only retry; use the alternate gateway ID when known.
+    const alternative=typeof transactionId==='string'&&/^[A-Za-z0-9-]{1,100}$/.test(transactionId)?transactionId:orderId;
+    return request(path(alternative));
+   }
+  }
  };
 }
