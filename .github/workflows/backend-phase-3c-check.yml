@@ -63,15 +63,30 @@ jobs:
           const server=await createServer({mode:'local-api',server:{middlewareMode:true,watch:null}});
           try {const r=await server.transformRequest('/src/services/otp.js');if(!r?.code.includes('http://127.0.0.1:3001'))throw Error('Local API URL not injected');console.log('Local API mode verified');} finally {await server.close();}
           JS
-      - name: Verify isolated design preview mode
+      - name: Frontend authentication contract tests
+        run: npm run test:auth
+      - name: Verify main never enables demo authentication
+        env:
+          VITE_API_URL: ''
+          VITE_DESIGN_PREVIEW: 'true'
         run: |
           node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
           import {createServer} from 'vite';
           const server=await createServer({mode:'design-preview',server:{middlewareMode:true,watch:null}});
-          try {const r=await server.transformRequest('/src/services/academy.js');if(!r?.code.includes('createAcademyPreview'))throw Error('Preview adapter missing'); console.log('Design preview module verified');} finally {await server.close();}
+          try {
+            assert.equal(server.config.define['import.meta.env.VITE_API_URL'],JSON.stringify(''));
+            assert.equal(server.config.define['import.meta.env.VITE_DESIGN_PREVIEW'],JSON.stringify('false'));
+            const r=await server.transformRequest('/src/services/academy.js');
+            assert.ok(r?.code);
+            assert.ok(!r.code.includes('createAcademyPreview'));
+            const main=await server.transformRequest('/src/main.jsx');
+            assert.ok(main?.code.includes('Backend belum dikonfigurasi'));
+            console.log('Main refuses unconfigured backend and ignores demo mode');
+          } finally {await server.close();}
           JS
-      - name: Frontend production build (Pages base)
+      - name: Frontend production build (Pages base, fixture HTTPS origin)
         env:
           GITHUB_PAGES: 'true'
-          VITE_API_URL: ''
+          VITE_API_URL: 'https://api.example.test'
         run: npm run build

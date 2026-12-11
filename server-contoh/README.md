@@ -214,3 +214,7 @@ Riwayat spesifikasi fase, panduan lama, roadmap, dan catatan deployment tersedia
 
 
 **Gate Fase 12C:** fixture PostgreSQL CI menjalankan migration 012 dengan guard nama database CI, lalu menguji reservasi bersamaan, konflik pembayaran manual, signature palsu, verifikasi status/nominal, webhook duplikat, settlement atomik, expiry dan charge timeout. Tes tidak menghubungi Midtrans. Siapkan tagihan fiktif untuk pemain @bnr.test setelah CI lulus; jangan mengaktifkan QRIS jika kredensial database yang pernah terekspos belum dirotasi. QRIS statis Owner masih usulan terpisah (verifikasi manual), bukan bagian implementasi ini.
+
+### Verifikasi Fase 12C — 10 Desember 2026
+
+GitHub Actions run 48494735784: 150 backend tests lulus, termasuk unit QRIS; fixture PostgreSQL mencatat `QRIS PostgreSQL integration: PASS`. Gateway masih mock. Pemeriksaan preview lama gagal karena main tidak lagi mengizinkan mode demo; workflow diperbarui untuk memeriksa penolakan mode demo dan build dengan HTTPS origin fiktif. Hasil workflow pengganti harus diverifikasi sebelum aktivasi. Tidak ada perubahan pada autentikasi frontend atau data Neon.
