@@ -72,18 +72,19 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {createServer} from 'vite';
-          const server=await createServer({mode:'design-preview',server:{middlewareMode:true,watch:null}});
-          try {
-            assert.equal(server.config.define['import.meta.env.VITE_API_URL'],JSON.stringify(''));
-            assert.equal(server.config.define['import.meta.env.VITE_DESIGN_PREVIEW'],JSON.stringify('false'));
-            const r=await server.transformRequest('/src/services/academy.js');
-            assert.ok(r?.code);
-            assert.ok(!r.code.includes('createAcademyPreview'));
-            const main=await server.transformRequest('/src/main.jsx');
-            assert.ok(main?.code.includes('Backend belum dikonfigurasi'));
-            console.log('Main refuses unconfigured backend and ignores demo mode');
-          } finally {await server.close();}
+          import {readFile} from 'node:fs/promises';
+          import {resolveConfig} from 'vite';
+          const config=await resolveConfig({mode:'design-preview'},'serve');
+          assert.equal(config.define['import.meta.env.VITE_API_URL'],JSON.stringify(''));
+          assert.equal(config.define['import.meta.env.VITE_DESIGN_PREVIEW'],JSON.stringify('false'));
+          const academy=await readFile('src/services/academy.js','utf8');
+          assert.match(academy,/export const academyDesignEnabled=false/);
+          assert.match(academy,/export const academy=remoteAcademy/);
+          assert.ok(!academy.includes('createAcademyPreview'));
+          const main=await readFile('src/main.jsx','utf8');
+          assert.ok(main.includes('Backend belum dikonfigurasi'));
+          assert.match(main,/backendReady\s*\?\s*<BrowserRouter/);
+          console.log('Main refuses unconfigured backend and ignores demo mode');
           JS
       - name: Frontend production build (Pages base, fixture HTTPS origin)
         env:
