@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {sandboxPlayer,qrisPending,qrisPaid,qrisRetryable,safeQrUrl,qrisResponse,createQrisApi,expirySeconds} from '../src/services/qris.js'
+import {sandboxPlayer,qrisPending,qrisPaid,qrisRetryable,safeQrUrl,qrisResponse,createQrisApi,expirySeconds,qrisAutoDelay} from '../src/services/qris.js'
 const invoice={id:'test-invoice',total_amount:'15000'},tid='73fbfdb8-fab6-4dc9-b136-213324702f12'
 const q={invoice_id:invoice.id,environment:'sandbox',amount:'15000',order_id:'BNR-SBX-'+'a'.repeat(32),transaction_id:tid,status:'pending',payment_status:'menunggu',review_required:false,qr_code_url:'https://api.sandbox.midtrans.com/v2/qris/'+tid+'/qr-code'}
 test('QRIS only for sandbox player account',()=>{assert.ok(sandboxPlayer({role:'player',email:'BUDI@BNR.TEST'}));assert.ok(!sandboxPlayer({role:'owner',email:'budi@bnr.test'}));assert.ok(!sandboxPlayer({role:'player',email:'budi@gmail.com'}))})
@@ -13,4 +13,22 @@ test('countdown uses server expiry without permitting another charge when time r
  const t=Date.parse('2026-12-11T07:15:00Z'),r={...q,expires_at:'2026-12-11T07:30:00Z'};
  assert.equal(expirySeconds(r,t),900);assert.equal(expirySeconds(r,t+900000),0);assert.equal(expirySeconds(q,t),null);assert.equal(expirySeconds({...q,expires_at:'bad'},t),null);
  assert.ok(!qrisRetryable(r));assert.ok(qrisRetryable({...r,status:'expire',payment_status:'ditolak'}));
+});
+
+test('automatic status polling stops for settled, rejected, review and no transaction',()=>{
+ assert.equal(qrisAutoDelay(q),10000)
+ assert.equal(qrisAutoDelay({...q,status:'creating'}),10000)
+ assert.equal(qrisAutoDelay(null),null)
+ for(const state of [{status:'settlement',payment_status:'terverifikasi'},{status:'expire',payment_status:'ditolak'},{status:'review',review_required:true},{review_required:true}])
+  assert.equal(qrisAutoDelay({...q,...state}),null)
+});
+test('temporary read failures recover automatically, rate limit backs off, permanent errors stop',()=>{
+ for(const status of [408,500,502,503,504])assert.equal(qrisAutoDelay(q,{status}),15000)
+ assert.equal(qrisAutoDelay(null,{status:502}),15000)
+ assert.equal(qrisAutoDelay(q,Error('Backend tidak dapat dijangkau.')),15000)
+ assert.equal(qrisAutoDelay(q,{status:429}),60000)
+ for(const status of [400,401,403,404])assert.equal(qrisAutoDelay(q,{status}),null)
+ assert.equal(qrisAutoDelay(q,{status:503,message:'QRIS Sandbox belum aktif.'}),null)
+ assert.equal(qrisAutoDelay(q,Error('Respons QRIS tidak sesuai tagihan.')),null)
+ assert.equal(qrisAutoDelay({...q,status:'settlement',payment_status:'terverifikasi'},{status:503}),null)
 });
