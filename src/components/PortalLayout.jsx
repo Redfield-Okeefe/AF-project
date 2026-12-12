@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clearSession } from '../utils/auth.js'
 import { accountApiEnabled, logoutAccount } from '../services/accountSecurity.js'
@@ -11,11 +11,15 @@ import OwnerIcon from './OwnerIcon.jsx'
 import { useTheme } from '../hooks/useTheme.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import OwnerHeaderActions from './OwnerHeaderActions.jsx'
+import { groupPortalMenu } from '../utils/portal-menu.js'
 
 // Kerangka dashboard (sidebar + topbar) yang dipakai portal pemain, pelatih, dan owner.
 // menu: [{ to, icon, label, title, sub, badge? }]
 export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   const [open, setOpen] = useState(false)
+  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 900px)').matches)
+  const sidebar=useRef(null), main=useRef(null), trigger=useRef(null), closeButton=useRef(null)
+  const drawer=mobile&&open
   const [security,setSecurity]=useState(false)
   const [logoutBusy,setLogoutBusy]=useState(false)
   const { pathname } = useLocation()
@@ -34,14 +38,38 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   }
 
   useEffect(() => { setOpen(false) }, [pathname])
-  useEffect(() => {
-    if (!open) return
-    const onEscape = (event) => { if (event.key === 'Escape') setOpen(false) }
-    document.addEventListener('keydown', onEscape)
-    const oldOverflow = document.body.style.overflow
-    if (window.matchMedia('(max-width: 900px)').matches) document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', onEscape); document.body.style.overflow = oldOverflow }
-  }, [open])
+  useEffect(()=>{
+    const media=window.matchMedia('(max-width: 900px)')
+    const sync=()=>{setMobile(media.matches);if(!media.matches)setOpen(false)}
+    sync();media.addEventListener('change',sync)
+    return()=>media.removeEventListener('change',sync)
+  },[])
+  useEffect(()=>{
+    if(sidebar.current)sidebar.current.inert=mobile&&!drawer
+    if(main.current)main.current.inert=drawer
+  },[mobile,drawer])
+  useEffect(()=>{
+    if(!drawer)return
+    const oldOverflow=document.body.style.overflow
+    document.body.style.overflow='hidden'
+    closeButton.current?.focus()
+    const onKey=(event)=>{
+      if(event.key==='Escape'){event.preventDefault();setOpen(false);return}
+      if(event.key!=='Tab')return
+      const items=[...(sidebar.current?.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')||[])].filter(el=>el.getClientRects().length)
+      const first=items[0],last=items.at(-1)
+      if(!first)return
+      if(event.shiftKey&&(document.activeElement===first||!sidebar.current.contains(document.activeElement))){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&(document.activeElement===last||!sidebar.current.contains(document.activeElement))){event.preventDefault();first.focus()}
+    }
+    document.addEventListener('keydown',onKey)
+    return()=>{
+      document.removeEventListener('keydown',onKey)
+      document.body.style.overflow=oldOverflow
+      if(main.current)main.current.inert=false
+      if(window.matchMedia('(max-width: 900px)').matches)trigger.current?.focus()
+    }
+  },[drawer])
 
   const current = menu.find((m) => pathname.endsWith(m.to)) || menu[0]
 
@@ -54,28 +82,32 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   }
 
   return (
-    <div className={`dash owner-portal${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme}>
-      <aside className={`sidebar${open ? ' open' : ''}`}>
+    <div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}>
+      <a className="bnr-skip-link" href="#portal-content">Lewati ke konten</a>
+      <aside ref={sidebar} id="portal-sidebar" className={`sidebar${drawer ? ' open' : ''}`} role={drawer?'dialog':undefined} aria-modal={drawer?true:undefined} aria-label={drawer?'Navigasi '+roleLabel:undefined}>
         <div className="logo"><BrandLogo /><span className="portal-brand-text">B.N.R <b>ACADEMY</b></span></div>
-        <button type="button" className="owner-close-sidebar" onClick={() => setOpen(false)} aria-label="Tutup menu portal"><OwnerIcon name="close" size={19}/></button>
-        <div className="sidebar-role">{roleLabel} Workspace</div>
+        <button ref={closeButton} type="button" className="owner-close-sidebar" onClick={() => setOpen(false)} aria-label="Tutup menu portal"><OwnerIcon name="close" size={19}/></button>
+        <div className="sidebar-role"><span className="bnr-role-dot" aria-hidden="true"/>{roleLabel} Workspace</div>
         <nav className="side-menu" aria-label={`Menu ${roleLabel}`}>
-          {menu.map((m) => (
+          {groupPortalMenu(menu,roleLabel).map(group=><section className="bnr-nav-group" key={group.label} aria-label={group.label}>
+          <p className="bnr-nav-label" aria-hidden="true">{group.label}</p>
+          {group.items.map((m) => (
             <NavLink key={m.to} to={m.to} onClick={() => setOpen(false)} className={({ isActive }) => `item${isActive ? ' active' : ''}`}>
               <span className="menu-icon"><OwnerIcon name={m.ownerIcon || 'overview'} size={19} /></span><span className="menu-label">{m.label}</span>
               {m.badge > 0 && <em className="badge">{m.badge}</em>}
             </NavLink>
           ))}
+          </section>)}
         </nav>
         <div className="sidebar-bottom"><span className="sidebar-version">{SITE.name} Academy · Portal</span>
         {accountApiEnabled && <button type="button" className="item" onClick={()=>{setSecurity(x=>!x);setOpen(false)}}><span className="menu-icon"><OwnerIcon name="lock" size={19}/></span><span className="menu-label">Ubah Password</span></button>}
         <button disabled={logoutBusy} className="item logout" onClick={logout}><span className="menu-icon"><OwnerIcon name="logout" size={19} /></span><span className="menu-label">Keluar</span></button></div>
       </aside>
-      <div className={`overlay${open ? ' show' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <div className={`overlay${drawer ? ' show' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
 
-      <main className="main">
+      <main ref={main} id="portal-content" tabIndex={-1} className="main">
         <header className="topbar">
-          <button className="burger" aria-label="Buka menu portal" aria-expanded={open} onClick={() => setOpen(true)}><OwnerIcon name="menu" /></button>
+          <button ref={trigger} type="button" className="burger" aria-label="Buka menu portal" aria-controls="portal-sidebar" aria-expanded={drawer} onClick={() => setOpen(true)}><OwnerIcon name="menu" /></button>
           <div className="portal-topbar-heading">
             <h1>{current.title}</h1>
             <p className="mut">{current.sub}</p>
@@ -90,7 +122,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           {/* key = pathname supaya animasi masuk ulang tiap pindah menu */}
           {security&&<ChangePassword onComplete={finishLogout} onClose={()=>setSecurity(false)}/>}
           {profileError&&<div className="alert err" role="alert">{profileError} <button className="abtn ghost" onClick={()=>setProfileRevision(v=>v+1)}>Muat ulang profil</button></div>}
-          {!profileReady&&!profileError?<p className="mut">Memuat profil akun...</p>:<Outlet key={pathname} context={{ profil, simpan, profileReady }} />}
+          {!profileReady&&!profileError?<p className="mut">Memuat profil akun...</p>:<Suspense fallback={<div className="bnr-route-loading" role="status">Memuat halaman…</div>}><Outlet key={pathname} context={{ profil, simpan, profileReady }} /></Suspense>}
         </div>
       </main>
     </div>

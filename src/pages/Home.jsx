@@ -23,7 +23,7 @@ export default function Home() {
   },[])
   return (
     <>
-      <div className="hero">
+      <div className="hero bnr-public-hero">
         <HeroWall />
         <div className="hero-in">
           <Reveal anim="left" className="hero-text">
@@ -60,7 +60,7 @@ export default function Home() {
         </div>
       </section>}
 
-      <div className="w">
+      <div className="w bnr-public-section">
         <span className="section-eyebrow">KEUNGGULAN KAMI</span>
         <Reveal as="h2" anim="down">Mengapa Memilih Kami?</Reveal>
         <Reveal as="p" anim="down" delay={100} className="sub">Tiga alasan orang tua mempercayakan putranya kepada kami.</Reveal>
@@ -75,7 +75,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="alt">
+      <div className="alt bnr-public-programs">
         <div className="w">
           <span className="section-eyebrow">PILIH KELASMU</span>
           <Reveal as="h2" anim="down">Program Latihan</Reveal>
@@ -93,7 +93,7 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="journey-section">
+      <section className="journey-section bnr-public-journey">
         <div className="w">
           <Reveal as="div" anim="up" className="section-heading">
             <span className="section-eyebrow">PERJALANAN DI AKADEMI</span>
@@ -115,7 +115,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="w academy-cta">
+      <section className="w academy-cta bnr-public-cta">
         <div className="academy-cta-inner">
           <div><span className="section-eyebrow">BERGABUNG BERSAMA KAMI</span><h2>Siap menjadi bagian dari tim?</h2><p>Temukan program latihan yang sesuai dan mulai mengembangkan potensimu di lapangan.</p></div>
           <div className="academy-cta-actions"><Link className="btn lg" to="/pendaftaran">Mulai Pendaftaran →</Link><Link className="btn lg o" to="/login">Masuk Portal</Link></div>

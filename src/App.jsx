@@ -1,45 +1,47 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import { ThemeProvider } from './hooks/useTheme.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
-import Register from './pages/Register.jsx'
-import Payment from './pages/Payment.jsx'
-import News from './pages/News.jsx'
-import NewsDetail from './pages/NewsDetail.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
-import Gallery from './pages/Gallery.jsx'
-import Contact from './pages/Contact.jsx'
 import Login from './pages/Login.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
 import LoginPortal from './pages/LoginPortal.jsx'
 import RegisterAkun from './pages/RegisterAkun.jsx'
 import DashboardLayout from './pages/dashboard/DashboardLayout.jsx'
-import Biodata from './pages/dashboard/Biodata.jsx'
-import PemainRingkasan from './pages/dashboard/Ringkasan.jsx'
-import Jadwal from './pages/dashboard/Jadwal.jsx'
-import Pengumuman from './pages/dashboard/Pengumuman.jsx'
-import Bayar from './pages/dashboard/Bayar.jsx'
 import PelatihLayout from './pages/pelatih/PelatihLayout.jsx'
-import PelatihBeranda from './pages/pelatih/Beranda.jsx'
-import PelatihJadwal from './pages/pelatih/Jadwal.jsx'
-import PelatihAbsensi from './pages/pelatih/Absensi.jsx'
-import PelatihPenilaian from './pages/pelatih/Penilaian.jsx'
-import PelatihPengumuman from './pages/pelatih/Pengumuman.jsx'
-import PelatihProfil from './pages/pelatih/Profil.jsx'
 import OwnerLayout from './pages/owner/OwnerLayout.jsx'
-import OwnerRingkasan from './pages/owner/Ringkasan.jsx'
-import OwnerPelatih from './pages/owner/Pelatih.jsx'
-import OwnerPemain from './pages/owner/Pemain.jsx'
-import OwnerKeuangan from './pages/owner/Keuangan.jsx'
-import OwnerBerita from './pages/owner/Berita.jsx'
-import OwnerPengaturan from './pages/owner/Pengaturan.jsx'
-import OwnerMedia from './pages/owner/Media.jsx'
-import {OwnerOperations} from './pages/academy/Operations.jsx'
-import {Assessments,Announcements} from './pages/academy/Content.jsx'
-import {AttendancePage} from './pages/academy/Sessions.jsx'
 import {academyApiEnabled,academyWorkspaceEnabled} from './services/academy.js'
+
+const Register=lazy(()=>import('./pages/Register.jsx'))
+const Payment=lazy(()=>import('./pages/Payment.jsx'))
+const News=lazy(()=>import('./pages/News.jsx'))
+const NewsDetail=lazy(()=>import('./pages/NewsDetail.jsx'))
+const Gallery=lazy(()=>import('./pages/Gallery.jsx'))
+const Contact=lazy(()=>import('./pages/Contact.jsx'))
+const Biodata=lazy(()=>import('./pages/dashboard/Biodata.jsx'))
+const PemainRingkasan=lazy(()=>import('./pages/dashboard/Ringkasan.jsx'))
+const Jadwal=lazy(()=>import('./pages/dashboard/Jadwal.jsx'))
+const Pengumuman=lazy(()=>import('./pages/dashboard/Pengumuman.jsx'))
+const Bayar=lazy(()=>import('./pages/dashboard/Bayar.jsx'))
+const PelatihBeranda=lazy(()=>import('./pages/pelatih/Beranda.jsx'))
+const PelatihJadwal=lazy(()=>import('./pages/pelatih/Jadwal.jsx'))
+const PelatihAbsensi=lazy(()=>import('./pages/pelatih/Absensi.jsx'))
+const PelatihPenilaian=lazy(()=>import('./pages/pelatih/Penilaian.jsx'))
+const PelatihPengumuman=lazy(()=>import('./pages/pelatih/Pengumuman.jsx'))
+const PelatihProfil=lazy(()=>import('./pages/pelatih/Profil.jsx'))
+const OwnerRingkasan=lazy(()=>import('./pages/owner/Ringkasan.jsx'))
+const OwnerPelatih=lazy(()=>import('./pages/owner/Pelatih.jsx'))
+const OwnerPemain=lazy(()=>import('./pages/owner/Pemain.jsx'))
+const OwnerKeuangan=lazy(()=>import('./pages/owner/Keuangan.jsx'))
+const OwnerBerita=lazy(()=>import('./pages/owner/Berita.jsx'))
+const OwnerPengaturan=lazy(()=>import('./pages/owner/Pengaturan.jsx'))
+const OwnerMedia=lazy(()=>import('./pages/owner/Media.jsx'))
+const OwnerOperations=lazy(()=>import('./pages/academy/Operations.jsx').then(m=>({default:m.OwnerOperations})))
+const Assessments=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Assessments})))
+const Announcements=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Announcements})))
+const AttendancePage=lazy(()=>import('./pages/academy/Sessions.jsx').then(m=>({default:m.AttendancePage})))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -53,7 +55,7 @@ function PublicLayout() {
   return (
     <>
       <Navbar />
-      <main className="page"><Outlet /></main>
+      <main className="page"><Suspense fallback={<div className="bnr-route-loading" role="status">Memuat halaman…</div>}><Outlet /></Suspense></main>
       <Footer />
     </>
   )

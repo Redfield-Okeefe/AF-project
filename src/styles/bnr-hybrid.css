@@ -1,0 +1,84 @@
+/* BNR Hybrid / FM-02. Scoped modernization over legacy selectors.
+   Keep all business components, routes, data and theme persistence intact. */
+.dash.owner-portal.bnr-hybrid{
+ --side:252px;--bg:#f5f6f8;--bg2:#eef1f5;--card:#fff;--tx:#202936;--mut:#596677;--bd:#dce1e8;
+ --ac:#b84c12;--ac2:#255b94;--ok:#167447;--warn:#9a520d;--info:#245e9e;
+ --owner-sidebar:#fff;--owner-field:#fff;--owner-input:var(--tx);--owner-track:#eef1f5;
+ --owner-hover:#f0f3f6;--owner-active:#fff0e6;--owner-icon-bg:#fff0e6;
+ --owner-welcome-a:#fff4eb;--owner-welcome-b:#fff;--owner-shadow:none;--owner-divider:var(--bd);
+ --portal-side:var(--owner-sidebar);--portal-active:var(--owner-active);--portal-field:var(--owner-field);--portal-shadow:none;
+ --hybrid-radius:12px;
+ font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg)!important;color:var(--tx)
+}
+.dash.owner-portal.bnr-hybrid[data-theme='dark']{
+ --bg:#0c1420;--bg2:#121d2c;--card:#172334;--tx:#edf2f8;--mut:#aab8ca;--bd:#2c3b50;
+ --ac:#ff9a58;--ac2:#8bb9f4;--ok:#75d5a4;--warn:#f9c478;--info:#91bdf4;
+ --owner-sidebar:#101b2a;--owner-field:#142031;--owner-input:var(--tx);--owner-track:#243246;
+ --owner-hover:#1c2b3e;--owner-active:#3b2b25;--owner-icon-bg:#3b2b25;
+ --owner-welcome-a:#2d251f;--owner-welcome-b:#172334;--owner-shadow:none;--owner-divider:var(--bd)
+}
+.dash.owner-portal.bnr-hybrid .main{background:var(--bg)!important;max-width:none;min-width:0}
+.dash.owner-portal.bnr-hybrid .sidebar{width:var(--side);padding:22px 12px 14px!important;background:var(--owner-sidebar)!important;border-right:1px solid var(--bd)!important;box-shadow:none;display:flex;flex-direction:column;min-height:0}
+.dash.owner-portal.bnr-hybrid .sidebar .logo{margin:0 8px 15px;font-size:16px;letter-spacing:-.35px;max-width:100%}
+.dash.owner-portal.bnr-hybrid .sidebar-role{display:flex;align-items:center;gap:7px;margin:0 8px 14px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:10px;letter-spacing:.08em;color:var(--mut);flex:none}
+.bnr-role-dot{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+.dash.owner-portal.bnr-hybrid .side-menu{flex:1 1 auto;min-height:0;overflow-y:auto!important;gap:12px;padding:2px 2px 10px}
+.bnr-hybrid .bnr-nav-group{display:grid;gap:2px;min-width:0}
+.bnr-hybrid .bnr-nav-label{margin:0;padding:4px 10px;color:var(--mut);font-size:10px;line-height:1.5;text-transform:uppercase;font-weight:700;letter-spacing:.075em}
+.dash.owner-portal.bnr-hybrid .sidebar .item{width:100%;display:flex;min-height:42px;padding:7px 10px;gap:9px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.35;color:var(--mut);background:transparent;transition:background-color .15s,color .15s}
+.dash.owner-portal.bnr-hybrid .sidebar .item:hover{background:var(--owner-hover);color:var(--tx)}
+.dash.owner-portal.bnr-hybrid .side-menu .item.active{background:var(--owner-active);color:var(--ac);font-weight:700}
+.dash.owner-portal.bnr-hybrid .side-menu .item.active::before{top:8px;bottom:8px}
+.dash.owner-portal.bnr-hybrid .side-menu .item .menu-icon{width:24px;height:24px;background:transparent;border-radius:6px}
+.dash.owner-portal.bnr-hybrid .side-menu .item .badge{background:var(--ac);color:var(--card)}
+.dash.owner-portal.bnr-hybrid[data-theme='dark'] .side-menu .item .badge{color:#111a27}
+.dash.owner-portal.bnr-hybrid .sidebar-bottom{flex:none;margin-top:4px;padding-top:10px}
+.dash.owner-portal.bnr-hybrid .sidebar-version{margin:0 8px 6px;font-size:10px}
+.dash.owner-portal.bnr-hybrid .topbar{background:var(--card)!important;min-height:70px;padding-block:12px!important}
+.dash.owner-portal.bnr-hybrid .topbar .portal-topbar-heading{gap:4px!important}
+.dash.owner-portal.bnr-hybrid .topbar .portal-topbar-heading h1{font-size:clamp(19px,2vw,25px);font-weight:750;letter-spacing:-.035em}
+.dash.owner-portal.bnr-hybrid .portal-main-content{max-width:1600px;margin:auto;padding:24px clamp(18px,3vw,40px) 48px}
+.dash.owner-portal.bnr-hybrid .card,.dash.owner-portal.bnr-hybrid .op-panel,.dash.owner-portal.bnr-hybrid .op-kpi,.dash.owner-portal.bnr-hybrid .op-toolbar,.dash.owner-portal.bnr-hybrid .op-secondary{border-radius:var(--hybrid-radius);box-shadow:none}
+.dash.owner-portal.bnr-hybrid .card:hover{box-shadow:none;transform:none}
+.dash.owner-portal.bnr-hybrid .owner-page-heading{margin:0 0 20px;padding:0 0 16px}
+.dash.owner-portal.bnr-hybrid .owner-page-heading-icon{border-radius:9px}
+.dash.owner-portal.bnr-hybrid .operational-dashboard.view.active{--op-accent:var(--ac);--op-card:var(--card);--op-text:var(--tx);--op-muted:var(--mut);--op-line:var(--bd);--op-track:var(--owner-track);--op-hero:var(--card);gap:16px}
+.dash.owner-portal.bnr-hybrid .op-hero{border-radius:var(--hybrid-radius);background:var(--card);border-left:4px solid var(--ac)}
+.dash.owner-portal.bnr-hybrid .op-icon{border-radius:9px}
+.dash.owner-portal.bnr-hybrid .op-kpi strong,.dash.owner-portal.bnr-hybrid .finance-kpi strong{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.dash.owner-portal.bnr-hybrid .op-button.primary{color:var(--card)}
+.dash.owner-portal.bnr-hybrid[data-theme='dark'] .op-button.primary{color:#121b27}
+.dash.owner-portal.bnr-hybrid :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.bnr-skip-link{position:fixed;top:8px;left:12px;z-index:200;padding:10px 16px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:8px;transform:translateY(-150%)}
+.bnr-skip-link:focus{transform:none}
+.bnr-route-loading{min-height:180px;display:grid;place-items:center;color:var(--mut);font-size:14px;padding:28px}
+@media(max-width:900px){
+ .dash.owner-portal.bnr-hybrid .sidebar{width:min(304px,calc(100vw - 36px));padding-top:calc(19px + env(safe-area-inset-top,0px))!important;visibility:hidden;z-index:100}
+ .dash.owner-portal.bnr-hybrid .sidebar.open{visibility:visible;box-shadow:0 0 0 1px var(--bd),12px 0 44px #0003}
+ .dash.owner-portal.bnr-hybrid .sidebar .logo{padding-right:38px}
+ .dash.owner-portal.bnr-hybrid .sidebar .owner-close-sidebar{display:grid;place-items:center;position:absolute;right:12px;top:calc(15px + env(safe-area-inset-top,0px));width:44px;height:44px;z-index:1}
+ .dash.owner-portal.bnr-hybrid .sidebar .item{min-height:44px}
+ .dash.owner-portal.bnr-hybrid .overlay{z-index:99}
+ .dash.owner-portal.bnr-hybrid .topbar{min-height:64px}
+ .dash.owner-portal.bnr-hybrid .portal-main-content{padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+ .dash.owner-portal.bnr-hybrid .op-kpi{min-height:86px}
+}
+@media(max-width:430px){.dash.owner-portal.bnr-hybrid .portal-main-content{padding-inline:12px}.dash.owner-portal.bnr-hybrid .owner-page-heading{gap:10px}}
+@media(prefers-reduced-motion:reduce){.dash.bnr-hybrid .sidebar,.dash.bnr-hybrid .overlay,.dash.bnr-hybrid .item,.dash.bnr-hybrid .card{transition:none!important}}
+/* Public sport-editorial: existing logo, Drift Wall, media and stats retained. */
+:root[data-theme='light'] .hero.bnr-public-hero{background:#f9f6f0!important}
+:root[data-theme='dark'] .hero.bnr-public-hero{background:#0b1523!important}
+.hero.bnr-public-hero .hero-text h1{font-weight:850;letter-spacing:-.055em;line-height:1.04}
+.hero.bnr-public-hero .hero-text .lead{max-width:44ch;line-height:1.65}
+.hero.bnr-public-hero .tag{border-radius:6px;font-weight:650}
+.hero.bnr-public-hero .cta .btn,.bnr-public-cta .btn{border-radius:9px;box-shadow:none}
+.hero.bnr-public-hero .stats{border-top:1px solid var(--bd);padding-top:18px}
+.hero.bnr-public-hero .stats b{font-variant-numeric:tabular-nums}
+.hero.bnr-public-hero .float{border-radius:10px;box-shadow:0 5px 18px #0002}
+.bnr-public-section .card,.bnr-public-programs .card,.bnr-public-journey .journey-card{border-radius:12px;box-shadow:none}
+.bnr-public-section .card:hover,.bnr-public-programs .card:hover,.bnr-public-journey .journey-card:hover{transform:none;box-shadow:none}
+.bnr-public-section .section-eyebrow,.bnr-public-programs .section-eyebrow,.bnr-public-journey .section-eyebrow{letter-spacing:.12em}
+.bnr-public-journey .journey-number{font-variant-numeric:tabular-nums}
+:root[data-theme='light'] .bnr-public-journey .journey-number{color:#202936}
+:root[data-theme='dark'] .bnr-public-journey .journey-number{color:#edf2f8}
+@media(max-width:760px){.hero.bnr-public-hero .hero-text h1{letter-spacing:-.04em;line-height:1.12}.hero.bnr-public-hero .stats{padding-top:12px}}
