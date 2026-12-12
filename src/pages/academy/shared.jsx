@@ -20,3 +20,8 @@ export function Select({title,k,data,set,children}){return <label>{title}<select
 export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn ghost" onClick={close} disabled={busy}>Batal</button></div>}
 export function State({value}){return <span className={'pill '+(['aktif','selesai','hadir'].includes(value)?'ok':value==='terjadwal'?'warn':'mut')}>{label(value)}</span>}
 export function Empty({when,children}){return when?<div className="card"><p className="mut">{children}</p></div>:null}
+
+// Shared heading and action group, not three independently spaced flex items.
+export function AcademyToolbar({title,description,loading,onReload,children}){
+ return <div className="academy-toolbar academy-list-heading academy-toolbar-grouped"><div className="academy-toolbar-copy"><h3>{title}</h3>{description&&<p className="mut small">{description}</p>}</div><div className="academy-toolbar-actions">{onReload&&<button type="button" className="abtn ghost" disabled={loading} onClick={onReload}>{loading?'Memuat…':'Muat ulang'}</button>}{children}</div></div>
+}
