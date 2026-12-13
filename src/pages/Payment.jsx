@@ -23,7 +23,7 @@ export default function Payment() {
     if (!state?.nama) return <Navigate to="/pendaftaran" replace />
 
     // Payment integration is deferred to Phase 10; never prompt transfers to demo accounts in API mode.
-    if(registrationsApiEnabled) return <div className="w"><div className="form"><Reveal anim="zoom" className="card done"><h2>Pendaftaran diterima sistem</h2><p className="sub">{state.nama} · {state.program}</p><p>Nomor pendaftaran: <b>{state.registration?.registration_number||'Tidak tersedia'}</b></p><div className="alert">Mode pengujian backend: pembayaran belum terintegrasi. Jangan melakukan transfer. Owner dapat meninjau pendaftaran dan mengirim undangan aktivasi melalui Mailpit.</div><Link className="btn lg" to="/daftar-akun">Buat akun setelah mendapat undangan</Link><p className="foot"><Link to="/">Kembali ke Beranda</Link></p></Reveal></div></div>
+    if(registrationsApiEnabled) return <div className="w"><div className="form"><Reveal anim="zoom" className="card done"><h2>Pendaftaran diterima sistem</h2><p className="sub">{state.nama} · {state.program}</p><p>Nomor pendaftaran: <b>{state.registration?.registration_number||'Tidak tersedia'}</b></p><div className="alert">Pembayaran pendaftaran belum tersedia. Jangan melakukan transfer. Owner akan meninjau pendaftaran dan memberikan undangan aktivasi.</div><Link className="btn lg" to="/daftar-akun">Buat akun setelah mendapat undangan</Link><p className="foot"><Link to="/">Kembali ke Beranda</Link></p></Reveal></div></div>
 
     const total = PROGRAMS.find((p) => p.title === state.program)?.fee ?? 0
     const list = PAYMENT_METHODS[tab]
@@ -63,7 +63,7 @@ export default function Payment() {
     return (
         <div className="w"><div className="form">
             <Reveal as="h2" anim="down">Pembayaran</Reveal>
-            <Reveal as="p" anim="down" delay={100} className="sub">Mode demo — tidak menerima pembayaran nyata. Jangan transfer atau unggah bukti asli.</Reveal>
+            <Reveal as="p" anim="down" delay={100} className="sub">Pembayaran belum menerima uang sungguhan. Jangan transfer atau unggah bukti asli.</Reveal>
             <Reveal anim="up" className="steps"><div>1 Data Pemain</div><div className="on">2 Pembayaran</div><div>3 Selesai</div></Reveal>
 
             <Reveal anim="left" className="sec summary">

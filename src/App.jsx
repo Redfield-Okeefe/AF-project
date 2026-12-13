@@ -1,3 +1,4 @@
+import LoadingState from './components/LoadingState.jsx'
 import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
@@ -55,7 +56,7 @@ function PublicLayout() {
   return (
     <>
       <Navbar />
-      <main className="page"><Suspense fallback={<div className="bnr-route-loading" role="status">Memuat halaman…</div>}><Outlet /></Suspense></main>
+      <main className="page"><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet /></Suspense></main>
       <Footer />
     </>
   )

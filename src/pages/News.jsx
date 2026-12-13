@@ -1,3 +1,4 @@
+import LoadingState from '../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
@@ -83,7 +84,7 @@ export default function News() {
         />
       </div>
 
-      {loading && <p className="sub">Memuat berita...</p>}
+      {loading && <LoadingState label="Menyiapkan berita…"/>}
       {error && <div className="alert err">{error}</div>}
 
       {!loading && !error && !utama && (

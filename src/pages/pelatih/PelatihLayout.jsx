@@ -1,3 +1,4 @@
+import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PortalLayout from '../../components/PortalLayout.jsx'
@@ -10,9 +11,9 @@ import { coachApiEnabled, coachStatus } from '../../services/coach.js'
 const menu = [
   { to: 'beranda', ownerIcon:'overview', icon: '🏠', label: 'Dashboard', title: 'Dashboard Pelatih', sub: 'Ringkasan kelas dan jadwal terdekat' },
   { to: 'jadwal', ownerIcon:'calendar', icon: '📅', label: 'Jadwal', title: 'Jadwal', sub: 'Atur jadwal latihan dan pertandingan' },
-  { to: 'absensi', ownerIcon:'check', icon: '✅', label: 'Absensi', title: 'Absensi', sub: 'Catat kehadiran pemain tiap sesi' },
+  { to: 'absensi', ownerIcon:'attendance', icon: '✅', label: 'Absensi', title: 'Absensi', sub: 'Catat kehadiran pemain tiap sesi' },
   { to: 'penilaian', ownerIcon:'trend', icon: '📈', label: 'Penilaian', title: 'Penilaian', sub: 'Nilai dan perkembangan pemain' },
-  { to: 'pengumuman', ownerIcon:'news', icon: '📢', label: 'Pengumuman', title: 'Pengumuman', sub: 'Kirim kabar ke pemain dan orang tua' },
+  { to: 'pengumuman', ownerIcon:'megaphone', icon: '📢', label: 'Pengumuman', title: 'Pengumuman', sub: 'Kirim informasi kepada pemain' },
   { to: 'profil', ownerIcon:'user', icon: '👤', label: 'Profil', title: 'Profil Pelatih', sub: 'Data diri, foto, dan lisensi' },
 ]
 
@@ -48,6 +49,8 @@ export default function PelatihLayout() {
   const akun = coachApiEnabled ? remote : ambilAkun(getUser()?.email || '')
 
   if (akun?.status === 'aktif') return <PortalLayout roleLabel="Pelatih" menu={menu} />
+
+  if(coachApiEnabled&&!akun&&!remoteError)return <div className="wait-page"><LoadingState label="Memeriksa akun Anda…" variant="panel"/></div>
 
   const [ikon, judul, isi] = akun ? PESAN[akun.status] || PESAN.menunggu : ['user', 'Akun tidak ditemukan', 'Silakan login ulang atau daftar sebagai pelatih.']
   const keluar = async () => { if(coachApiEnabled) {try{await logoutAccount()}catch(e){if(e.status!==401)window.alert('Server tidak dapat mencabut seluruh sesi. Sesi browser ini akan diakhiri.')}} clearSession(); nav('/') }

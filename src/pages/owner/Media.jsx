@@ -1,3 +1,4 @@
+import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
@@ -106,8 +107,8 @@ export default function OwnerMedia() {
     <OwnerPageHeading icon="camera" title="Media & Foto" description="Kelola Gallery dan Sorotan Beranda secara terpisah. Perubahan tidak memengaruhi berita."/>
     <div className="owner-media-mode" role="status">
       {mediaMode==='local-demo'
-        ? <><strong>Mode pratinjau lokal:</strong> foto tersimpan pada browser ini saja. Pengunjung di HP lain belum melihat perubahan. Untuk publikasi bersama, jalankan backend media dan hubungkan database PostgreSQL.</>
-        : <><strong>Mode server:</strong> foto tersimpan pada backend. Perubahan dapat dilihat pengunjung yang mengakses server yang sama.</>}
+        ? <><strong>Pratinjau:</strong> perubahan foto hanya terlihat di perangkat ini.</>
+        : <>Foto yang dipublikasikan dapat dilihat pengunjung website.</>}
     </div>
     <div className="owner-media-tabs" role="tablist" aria-label="Pengelolaan foto">
       <button type="button" role="tab" aria-selected={tab==='gallery'} className={tab==='gallery'?'active':''} onClick={()=>setTab('gallery')}>Gallery</button>
@@ -115,7 +116,7 @@ export default function OwnerMedia() {
     </div>
     {error&&<p className="owner-media-error" role="alert">{error}</p>}
     {notice&&<p className="owner-media-success" role="status">{notice}</p>}
-    {loading?<div className="card"><p className="mut">Memuat media…</p></div>:tab==='gallery'?<>
+    {loading?<LoadingState label="Menyiapkan koleksi foto…" variant="panel"/>:tab==='gallery'?<>
       <section className="card owner-media-card" aria-label="Unggah foto Gallery">
         <h3><OwnerIcon name="camera" size={19}/> Tambah foto Gallery</h3>
         <p className="mut">Foto yang Anda unggah akan menggantikan foto ilustrasi Pexels dalam Gallery. Anda bisa memilih beberapa foto sekaligus.</p>

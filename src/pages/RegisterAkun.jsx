@@ -157,9 +157,9 @@ export default function RegisterAkun() {
       <div className="login akun">
         <Reveal as="form" anim="zoom" className="card" onSubmit={submitData} noValidate>
           <h2>{pelatih ? 'Daftar Pelatih' : 'Buat Akun'}</h2>
-          {import.meta.env.DEV&&<p className="mut small" role="status">{localOtpApi?'Mode API lokal · Mailpit':'Mode API · backend cloud'}</p>}
+          
           <p className="sub">
-            {localOtpApi?'Pengujian lokal: OTP dikirim ke Mailpit, bukan Gmail asli. Gunakan data fiktif.':'Daftar dengan Gmail pribadimu. Kami akan mengirim kode OTP 6 angka untuk memastikan email itu milikmu.'}
+            {localOtpApi?'Kode verifikasi untuk pratinjau tidak dikirim ke Gmail. Gunakan data contoh.':'Daftar dengan Gmail pribadimu. Kami akan mengirim kode OTP 6 angka untuk memastikan email itu milikmu.'}
             {pelatih && ' Setelah itu akunmu menunggu persetujuan owner sebelum portal pelatih terbuka.'}
           </p>
           {otpApiEnabled&&!pelatih&&<><p className="mut small">Pendaftaran akademi harus disetujui Owner. Nama akun mengikuti biodata terdaftar.</p><label>Kode undangan aktivasi<input value={form.invitation} onChange={set('invitation')} autoComplete="off" placeholder="Kode undangan dari email" required /></label><p className="foot"><Link to="/pendaftaran">Belum mendaftar akademi?</Link></p></>}
@@ -206,7 +206,7 @@ export default function RegisterAkun() {
 
         {demoCode && (
           <div className="alert ok">
-            <b>Mode demo:</b> email tidak benar-benar dikirim. Kode kamu: <b className="otp-demo">{demoCode}</b>
+            <b>Pratinjau:</b> email tidak benar-benar dikirim. Kode kamu: <b className="otp-demo">{demoCode}</b>
           </div>
         )}
 

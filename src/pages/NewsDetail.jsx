@@ -1,3 +1,4 @@
+import LoadingState from '../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
@@ -24,7 +25,7 @@ export default function NewsDetail() {
   }, [berita])
 
   if(error)return <div className="w" role="alert">{error}</div>
-  if (berita === undefined) return <div className="w"><p className="sub">Memuat berita...</p></div>
+  if (berita === undefined) return <div className="w"><LoadingState label="Menyiapkan artikel…"/></div>
 
   if (berita === null) {
     return (

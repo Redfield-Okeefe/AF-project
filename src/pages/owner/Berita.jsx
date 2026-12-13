@@ -1,3 +1,4 @@
+import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KATEGORI_BERITA, WARNA_BERITA } from '../../data/config.js'
@@ -182,7 +183,7 @@ export default function KelolaBerita() {
       <div className="owner-page-section-title"><div><h3>Daftar berita</h3><p>Kelola publikasi yang sudah dibuat</p></div></div>
 
       {error && <div className="alert err" role="alert">{error}</div>}
-      {loading && <p className="mut">Memuat...</p>}
+      {loading && <LoadingState label="Menyiapkan daftar berita…"/>}
       {!loading && daftar.length === 0 && <div className="card"><p className="mut">Belum ada berita. Klik "Tulis Berita" untuk membuat yang pertama.</p></div>}
 
       {daftar.map((b) => (

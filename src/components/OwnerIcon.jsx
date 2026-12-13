@@ -3,6 +3,10 @@ import React from 'react'
 /** Ikon SVG konsisten untuk Portal Owner, tanpa dependensi tambahan. */
 export default function OwnerIcon({ name, size = 20, strokeWidth = 1.85, className = '' }) {
   const paths = {
+    jersey: <><path d="m8 3-5 3-1 5 5 2v8h10v-8l5-2-1-5-5-3a4 4 0 0 1-8 0Z"/><path d="M10 11h4m-2-2v4"/></>,
+    layers: <><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></>,
+    megaphone: <><path d="m3 9 15-5v15L3 14V9Zm4 6 2 6h4l-2-5M21 8v7"/></>,
+    attendance: <><rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1"/><path d="m8 14 2.5 2.5L16 11"/></>,
     ball: <><circle cx="12" cy="12" r="9"/><path d="m9 3.8 3 2.7 3-2.7m-3 2.7-3.6 2.6 1.2 4.3h4.8l1.2-4.3L12 6.5ZM3.4 10l3.9 1.2 2.3 2.2-1.1 4.3L6 19m14.6-9-3.9 1.2-2.3 2.2 1.1 4.3L18 19M9.6 13.4l-1.1 4.3m6.9 0-1.1-4.3M9 20.5l3-1.7 3 1.7"/></>,
     award: <><circle cx="12" cy="8" r="5"/><path d="M8.8 12 7 21l5-2.6 5 2.6-1.8-9M10 8l1.4 1.3L14 6.7"/></>,
     stadium: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 19v-5l5-3 5 3v5m-10-6 4 2m6-2-4 2"/></>,

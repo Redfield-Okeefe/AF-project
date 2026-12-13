@@ -110,3 +110,35 @@
 .dash.owner-portal.bnr-hybrid .academy-toolbar-actions>.abtn{min-height:40px;border-radius:8px}
 @media(min-width:901px){.dash.owner-portal.bnr-hybrid .side-menu{gap:7px}.dash.owner-portal.bnr-hybrid .sidebar .item{min-height:38px;padding-block:5px}.bnr-hybrid .bnr-nav-label{padding-block:3px}}
 @media(max-width:600px){.dash.owner-portal.bnr-hybrid .academy-toolbar-actions>.abtn{min-height:44px}.dash.owner-portal.bnr-hybrid .academy-nav-item{min-height:48px}}
+
+/* FM-02.2: fresh orange actions, readable foreground, neutral inactive surfaces. */
+:root[data-theme='light']{--ac:#ed782f;--bnr-action:#f47e35;--bnr-on-action:#242018}
+.dash.owner-portal.bnr-hybrid[data-theme='light']{--ac:#b94e13;--hybrid-action:#f47e35;--hybrid-action-hover:#ff944e;--hybrid-on-action:#242018;--owner-active:#fff1e7;--owner-icon-bg:#ffeadb;--owner-ring:#f5c9ad}
+.dash.owner-portal.bnr-hybrid[data-theme='light'] .academy-nav-item.is-active b{color:var(--ac)}
+.dash.owner-portal.bnr-hybrid[data-theme='light'] .sidebar .item.active::before{background:var(--hybrid-action)}
+.dash.owner-portal.bnr-hybrid[data-theme='light'] .side-menu .item .badge{background:var(--hybrid-action);color:var(--hybrid-on-action)}
+.dash.owner-portal.bnr-hybrid[data-theme='light'] .op-button.primary{background:var(--hybrid-action);border-color:var(--hybrid-action);color:var(--hybrid-on-action)}
+:root[data-theme='light'] :is(.nav-right,.hero .cta,.academy-cta-actions,.auth-login-card) .btn:not(.o){background:var(--bnr-action);color:var(--bnr-on-action);border-color:var(--bnr-action)}
+.dash.owner-portal.bnr-hybrid .abtn:not(:disabled),.dash.owner-portal.bnr-hybrid .academy-nav-item,.dash.owner-portal.bnr-hybrid .sidebar .item{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .16s ease}
+.dash.owner-portal.bnr-hybrid .abtn:not(:disabled):active,.dash.owner-portal.bnr-hybrid .academy-nav-item:active{transform:scale(.98)}
+.dash.owner-portal.bnr-hybrid .academy-nav-item.is-active{box-shadow:inset 0 -2px 0 var(--hybrid-action)}
+.bnr-enter{animation:bnr-enter .22s ease-out both;min-width:0}
+@keyframes bnr-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bnr-spinner{display:inline-block;width:17px;height:17px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bnr-spin .8s linear infinite;flex:none;vertical-align:middle}
+@keyframes bnr-spin{to{transform:rotate(360deg)}}
+.bnr-loading-inline{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:13px;padding:8px 0}
+.bnr-loading-panel{box-sizing:border-box;display:grid;gap:16px;width:100%;max-width:1200px;margin:10px auto;padding:20px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--tx)}
+.bnr-loading-head{display:flex;align-items:center;gap:13px;text-align:left}
+.bnr-loading-head strong,.bnr-loading-head small{display:block;line-height:1.5}
+.bnr-loading-head strong{font-size:15px;font-weight:650}
+.bnr-loading-head small{font-size:12px;color:var(--mut)}
+.bnr-loading-mark{display:grid;place-items:center;width:48px;height:48px;position:relative;flex:none}
+.bnr-loading-mark .logo-img{width:26px;height:32px;object-fit:contain}
+.bnr-loading-orbit{position:absolute;inset:0;border:2px solid var(--bd);border-top-color:var(--hybrid-action,var(--ac));border-radius:50%;animation:bnr-spin .95s linear infinite}
+.bnr-skeleton-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bnr-skeleton-card{display:grid;gap:10px;padding:15px;border:1px solid var(--bd);border-radius:9px;min-width:0}
+.bnr-skeleton-card>*{display:block;border-radius:4px;height:10px;background:linear-gradient(100deg,var(--bg2) 25%,color-mix(in srgb,var(--bd) 65%,var(--card)) 50%,var(--bg2) 75%);background-size:220% 100%;animation:bnr-shimmer 1.5s ease-in-out infinite}
+.bnr-skeleton-card i{height:26px;width:30%}.bnr-skeleton-card span:last-child{width:68%}
+@keyframes bnr-shimmer{from{background-position:100% 0}to{background-position:-120% 0}}
+@media(max-width:600px){.bnr-loading-panel{padding:15px}.bnr-skeleton-grid{grid-template-columns:1fr}.bnr-skeleton-card:nth-child(n+2){display:none}}
+@media(prefers-reduced-motion:reduce){.bnr-enter,.bnr-spinner,.bnr-loading-orbit,.bnr-skeleton-card>*{animation:none!important}.dash.bnr-hybrid .abtn,.dash.bnr-hybrid .academy-nav-item,.dash.bnr-hybrid .sidebar .item{transition:none!important}}

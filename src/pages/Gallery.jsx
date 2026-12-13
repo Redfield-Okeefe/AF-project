@@ -1,3 +1,4 @@
+import LoadingState from '../components/LoadingState.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import Masonry from '../components/Masonry.jsx'
 import { GALLERY } from '../data/config.js'
@@ -70,7 +71,7 @@ export default function Gallery() {
         </div>
       </header>
       {mediaError && <p className="bnr-gallery-note" role="status">Belum dapat memuat foto terbaru: {mediaError}</p>}
-      {isLoadingMedia && <p className="bnr-gallery-note">Memuat foto Gallery…</p>}
+      {isLoadingMedia && <LoadingState label="Menyiapkan galeri foto…"/>}
       <div className="bnr-gallery-toolbar">
         <span className="bnr-gallery-toolbar-label">Tampilan foto</span>
         <div className="bnr-gallery-color-options" role="group" aria-label="Pilihan warna Gallery">

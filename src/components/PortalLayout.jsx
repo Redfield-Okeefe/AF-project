@@ -1,3 +1,4 @@
+import LoadingState from '../components/LoadingState.jsx'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clearSession } from '../utils/auth.js'
@@ -122,7 +123,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           {/* key = pathname supaya animasi masuk ulang tiap pindah menu */}
           {security&&<ChangePassword onComplete={finishLogout} onClose={()=>setSecurity(false)}/>}
           {profileError&&<div className="alert err" role="alert">{profileError} <button className="abtn ghost" onClick={()=>setProfileRevision(v=>v+1)}>Muat ulang profil</button></div>}
-          {!profileReady&&!profileError?<p className="mut">Memuat profil akun...</p>:<Suspense fallback={<div className="bnr-route-loading" role="status">Memuat halaman…</div>}><Outlet key={pathname} context={{ profil, simpan, profileReady }} /></Suspense>}
+          {!profileReady&&!profileError?<LoadingState label="Menyiapkan profil Anda…" variant="panel"/>:<div className="bnr-enter" key={pathname}><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet context={{ profil, simpan, profileReady }} /></Suspense></div>}
         </div>
       </main>
     </div>
