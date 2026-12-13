@@ -14,9 +14,9 @@ export function useAction(done){
  async function run(fn,msg){if(lock.current)return false;lock.current=true;setBusy(true);setError('');setInfo('');try{await fn();setInfo(msg);done?.();return true}catch(e){setError(e.message);return false}finally{lock.current=false;setBusy(false)}}
  return {busy,error,info,run}
 }
-export function Notice({state}){return <>{state.loading&&<p className="mut" role="status">Memuat data...</p>}{state.error&&<div className="alert err" role="alert">{state.error}</div>}{state.info&&<div className="alert ok" role="status">{state.info}</div>}</>}
+export function Notice({state}){return <>{state.loading&&<div className="academy-loading" role="status"><span className="bnr-inline-spinner" aria-hidden="true"/><span>Memuat data akademi...</span></div>}{state.error&&<div className="alert err" role="alert">{state.error}</div>}{state.info&&<div className="alert ok" role="status">{state.info}</div>}</>}
 export function Input({title,k,data,set,type='text',required=false,min,max,maxLength}){return <label>{title}<input type={type} value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))} required={required} min={min} max={max} maxLength={maxLength}/></label>}
 export function Select({title,k,data,set,children}){return <label>{title}<select required value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))}>{children}</select></label>}
-export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn ghost" onClick={close} disabled={busy}>Batal</button></div>}
+export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn academy-confirm" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn ghost academy-cancel" onClick={close} disabled={busy}>Batal</button></div>}
 export function State({value}){return <span className={'pill '+(['aktif','selesai','hadir'].includes(value)?'ok':value==='terjadwal'?'warn':'mut')}>{label(value)}</span>}
 export function Empty({when,children}){return when?<div className="card"><p className="mut">{children}</p></div>:null}

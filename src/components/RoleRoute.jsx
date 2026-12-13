@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {Navigate} from 'react-router-dom'
+import SessionWait from './SessionWait.jsx'
 import {getRole,homeFor,isLoggedIn,getToken,clearSession} from '../utils/auth.js'
 import {accountApiEnabled,checkAccount} from '../services/accountSecurity.js'
 // Coach restricted sessions are validated in PelatihLayout; normal roles must pass server checks.
@@ -27,6 +28,6 @@ export default function RoleRoute({role,children}){
  },[remote,token,mine,role])
  if(!isLoggedIn())return <Navigate to={role==='owner'?'/login/owner':'/login'} replace/>
  if(mine!==role)return <Navigate to={homeFor(mine)} replace/>
- if(remote&&verified!==token)return <div className="wait-page"><div className="card"><h2>Memeriksa sesi</h2><p>{error||'Memeriksa akses akun...'}</p><button type="button" className="abtn ghost" onClick={()=>{clearSession();setVerified('');setError('Sesi diakhiri.')}}>Kembali ke Login</button></div></div>
+ if(remote&&verified!==token)return <SessionWait status={error?'error':'checking'} error={error} onExit={()=>{clearSession();setVerified('');setError('Sesi diakhiri.')}}/>
  return children
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PortalLayout from '../../components/PortalLayout.jsx'
-import OwnerIcon from '../../components/OwnerIcon.jsx'
+import SessionWait from '../../components/SessionWait.jsx'
 import { ambilAkun, useDb } from '../../services/db.js'
 import { clearSession, getUser, setSession } from '../../utils/auth.js'
 import { logoutAccount } from '../../services/accountSecurity.js'
@@ -15,12 +15,6 @@ const menu = [
   { to: 'pengumuman', ownerIcon:'news', icon: '📢', label: 'Pengumuman', title: 'Pengumuman', sub: 'Kirim kabar ke pemain dan orang tua' },
   { to: 'profil', ownerIcon:'user', icon: '👤', label: 'Profil', title: 'Profil Pelatih', sub: 'Data diri, foto, dan lisensi' },
 ]
-
-const PESAN = {
-  menunggu: ['clock', 'Menunggu persetujuan owner', 'Pendaftaranmu sudah kami terima. Portal pelatih akan terbuka otomatis setelah owner menyetujui akunmu. Halaman ini diperbarui sendiri.'],
-  ditolak: ['warning', 'Pendaftaran ditolak', 'Owner belum dapat menyetujui pendaftaranmu.'],
-  nonaktif: ['shield', 'Akun dinonaktifkan', 'Akunmu sedang dinonaktifkan oleh owner. Hubungi owner untuk mengaktifkannya kembali.'],
-}
 
 export default function PelatihLayout() {
   useDb() // status berubah otomatis saat owner menyetujui
@@ -49,19 +43,7 @@ export default function PelatihLayout() {
 
   if (akun?.status === 'aktif') return <PortalLayout roleLabel="Pelatih" menu={menu} />
 
-  const [ikon, judul, isi] = akun ? PESAN[akun.status] || PESAN.menunggu : ['user', 'Akun tidak ditemukan', 'Silakan login ulang atau daftar sebagai pelatih.']
   const keluar = async () => { if(coachApiEnabled) {try{await logoutAccount()}catch(e){if(e.status!==401)window.alert('Server tidak dapat mencabut seluruh sesi. Sesi browser ini akan diakhiri.')}} clearSession(); nav('/') }
-  return (
-    <div className="wait-page">
-      <div className="card">
-        <div className="wait-ikon"><OwnerIcon name={ikon} size={34}/></div>
-        <h2>{judul}</h2>
-        <p className="mut">{isi}</p>
-        {akun?.status === 'ditolak' && akun.alasan && <div className="alert err">Alasan: {akun.alasan}</div>}
-        {coachApiEnabled && !akun && <p className="mut">{remoteError || 'Memeriksa status akun...'}</p>}
-        {akun && <p className="mut small">Terdaftar sebagai <b>{akun.nama}</b> ({akun.email})</p>}
-        <button type="button" className="abtn ghost" onClick={keluar}>Keluar</button>
-      </div>
-    </div>
-  )
+  const status = akun ? ({menunggu:'pending',ditolak:'rejected',nonaktif:'disabled'}[akun.status]||'pending') : coachApiEnabled ? (remoteError?'error':'checking') : 'missing'
+  return <SessionWait status={status} account={akun} error={remoteError} onExit={keluar}/>
 }

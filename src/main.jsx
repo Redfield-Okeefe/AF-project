@@ -15,6 +15,7 @@ import './styles/ui-hotfix-2026.css'
 import './styles/mobile-responsive-2026.css'
 import './styles/portal-mobile-header-2026.css'
 import './styles/portal-topbar-2026.css'
+import './styles/session-academy-2026.css'
 
 const isPagesPreview=import.meta.env.VITE_DESIGN_HASH_ROUTER==='true'
 const Router=isPagesPreview?HashRouter:BrowserRouter

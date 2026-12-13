@@ -9,6 +9,8 @@ import Payment from './pages/Payment.jsx'
 import News from './pages/News.jsx'
 import NewsDetail from './pages/NewsDetail.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
+import SessionWait from './components/SessionWait.jsx'
+import {Link,useSearchParams} from 'react-router-dom'
 import Gallery from './pages/Gallery.jsx'
 import Contact from './pages/Contact.jsx'
 import Login from './pages/Login.jsx'
@@ -80,7 +82,7 @@ export default function App() {
         </Route>
 
         <Route path="login" element={<LoginPortal />} />
-        {academyDesignEnabled&&<Route path="design/akademi" element={<DesignEntry/>}/>}
+        {academyDesignEnabled&&<><Route path="design/akademi" element={<DesignEntry/>}/><Route path="design/menunggu" element={<WaitPreview/>}/></>}
 
         <Route path="dashboard" element={<RoleRoute role="player"><DashboardLayout /></RoleRoute>}>
           <Route index element={<Navigate to="ringkasan" replace />} />
@@ -121,4 +123,5 @@ export default function App() {
     </ThemeProvider>
   )
 }
-function DesignEntry(){const nav=useNavigate();return <main className="login"><div className="card"><h2>Preview desain Akademi &amp; Kelas</h2><p>Data fiktif, tanpa koneksi backend. Sesi ini hanya untuk desain.</p><button className="btn" onClick={()=>{setSession('design-preview','owner',{email:'design.owner@bnr.demo',nama:'Owner Preview'});nav('/owner/akademi')}}>Buka dashboard desain</button></div></main>}
+function DesignEntry(){const nav=useNavigate();return <main className="bnr-design-entry"><div className="card"><h2>Pratinjau portal B.N.R</h2><p>Gunakan data contoh untuk mencoba tampilan sebelum diterapkan ke portal utama.</p><button className="btn" onClick={()=>{setSession('design-preview','owner',{email:'design.owner@bnr.demo',nama:'Owner Preview'});nav('/owner/akademi')}}>Buka Akademi &amp; Kelas</button><Link className="bnr-preview-link" to="/design/menunggu?status=pending">Lihat halaman menunggu persetujuan</Link><Link className="bnr-preview-link" to="/design/menunggu?status=checking">Lihat animasi pemeriksaan sesi</Link><Link className="bnr-preview-link" to="/login">Lihat pilihan portal login</Link></div></main>}
+function WaitPreview(){const nav=useNavigate(),[params]=useSearchParams(),requested=params.get('status'),status=['checking','pending','rejected','disabled','error'].includes(requested)?requested:'pending';return <SessionWait preview status={status} account={status==='pending'?{nama:'Pelatih Contoh',email:'pelatih@example.com'}:null} onExit={()=>nav('/design/akademi')}/>}

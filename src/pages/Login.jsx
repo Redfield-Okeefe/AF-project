@@ -37,6 +37,7 @@ export default function Login() {
 
   const submit = async (e) => {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setError('')
     try {
@@ -73,7 +74,7 @@ export default function Login() {
         <div className="auth-input-wrap"><OwnerIcon name="lock" size={20}/><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} required value={form.password} placeholder="Masukkan password" autoComplete="current-password"
           onChange={(e) => setForm({ ...form, password: e.target.value })} /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}><OwnerIcon name={showPassword ? 'eye-off' : 'eye'} size={19}/></button></div>
         {error && <div className="alert err" role="alert">{error}</div>}
-        <button className="btn big auth-login-submit" type="submit" disabled={loading}><OwnerIcon name="log-in" size={19}/>{loading ? 'Memproses...' : 'Masuk ke Portal'}</button>
+        <button className="btn big auth-login-submit" type="submit" disabled={loading} aria-busy={loading}>{loading?<span className="bnr-inline-spinner" aria-hidden="true"/>:<OwnerIcon name="log-in" size={19}/>} {loading ? 'Memeriksa akun...' : 'Masuk ke Portal'}</button>{loading&&<p className="bnr-login-status" role="status">Sedang menghubungkan akun ke portal. Mohon jangan tutup halaman.</p>}
         {import.meta.env.VITE_API_URL && <p className="foot"><Link to={'/lupa-password/'+peran}>Lupa password?</Link></p>}
         {cfg.daftar && <p className="foot">{cfg.daftar.teks} <Link to={cfg.daftar.to}>{cfg.daftar.aksi}</Link></p>}
         <p className="foot auth-login-back"><Link to="/login"><OwnerIcon name="arrow-left" size={16}/> Pilih portal lain</Link></p>
