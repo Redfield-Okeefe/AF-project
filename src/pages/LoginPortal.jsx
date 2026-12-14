@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
+import LoginNavigation from '../components/LoginNavigation.jsx'
 import OwnerIcon from '../components/OwnerIcon.jsx'
 import { SITE } from '../data/config.js'
 
@@ -18,8 +18,7 @@ export default function LoginPortal() {
 
   return (
     <div className="portal bnr-portal-v2">
-      <div className="portal-theme-toggle"><ThemeToggle /></div>
-      <Link className="portal-back" to="/">← Beranda</Link>
+      <LoginNavigation to="/" label="Beranda"/>
       <div className="portal-in">
         <Reveal anim="down" className="portal-logo">
           <BrandLogo className="logo-img big" />B.N.R <b>ACADEMY</b>

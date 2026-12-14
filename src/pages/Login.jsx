@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
+import LoginNavigation from '../components/LoginNavigation.jsx'
 import OwnerIcon from '../components/OwnerIcon.jsx'
 import { loginUser } from '../services/api.js'
 import { homeFor, setSession } from '../utils/auth.js'
@@ -61,7 +61,7 @@ export default function Login() {
 
   return (
     <div className="login auth-login-page bnr-auth-v2" data-role={peran}>
-      <div className="bnr-auth-nav"><Link className="bnr-auth-back" to="/login"><OwnerIcon name="arrow-left" size={18}/> Semua portal</Link><ThemeToggle/></div>
+      <LoginNavigation to="/login" label="Semua portal"/>
       <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading}>
         <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div>
         <div className="auth-login-mark"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'ball'} size={25} strokeWidth={1.7}/></div>
