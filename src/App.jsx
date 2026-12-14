@@ -37,7 +37,6 @@ const OwnerPelatih=lazy(()=>import('./pages/owner/Pelatih.jsx'))
 const OwnerPemain=lazy(()=>import('./pages/owner/Pemain.jsx'))
 const OwnerKeuangan=lazy(()=>import('./pages/owner/Keuangan.jsx'))
 const OwnerBerita=lazy(()=>import('./pages/owner/Berita.jsx'))
-const OwnerSchedule=lazy(()=>import('./pages/owner/ContentSchedule.jsx'))
 const OwnerMedia=lazy(()=>import('./pages/owner/Media.jsx'))
 const OwnerOperations=lazy(()=>import('./pages/academy/Operations.jsx').then(m=>({default:m.OwnerOperations})))
 const Assessments=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Assessments})))
@@ -76,12 +75,12 @@ export default function App() {
           <Route path="berita/:slug" element={<NewsDetail />} />
           <Route path="gallery" element={<Gallery />} />
           <Route path="contact" element={<Contact />} />
-          <Route path="login/:peran" element={<Login />} />
           <Route path="lupa-password/:peran" element={<ForgotPassword />} />
           <Route path="daftar-akun" element={<RegisterAkun />} />
         </Route>
 
         <Route path="login" element={<LoginPortal />} />
+        <Route path="login/:peran" element={<Login />} />
 
         <Route path="dashboard" element={<RoleRoute role="player"><DashboardLayout /></RoleRoute>}>
           <Route index element={<Navigate to="ringkasan" replace />} />
@@ -114,7 +113,7 @@ export default function App() {
           <Route path="berita" element={<OwnerBerita />} />
           {academyApiEnabled&&<><Route path="penilaian" element={<Assessments role="owner"/>}/><Route path="pengumuman" element={<Announcements role="owner"/>}/></>}
           <Route path="media" element={<OwnerMedia />} />
-          <Route path="schedule" element={<OwnerSchedule/>}/>
+          <Route path="schedule" element={<Navigate to="/owner/pengumuman" replace/>}/>
           <Route path="pengaturan" element={<Navigate to="/owner/dashboard" replace/>} />
           {academyWorkspaceEnabled&&<Route path="akademi" element={<OwnerOperations/>}/>}
         </Route>

@@ -69,11 +69,12 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
       document.removeEventListener('keydown',onKey)
       document.body.style.overflow=oldOverflow
       if(main.current)main.current.inert=false
-      if(window.matchMedia('(max-width: 900px)').matches)trigger.current?.focus()
+      if(window.matchMedia('(max-width: 900px)').matches)trigger.current?.focus({preventScroll:true})
     }
   },[drawer])
 
   const current = menu.find((m) => pathname.endsWith(m.to)) || menu[0]
+  const quickMenu=ownerMode?[]:menu.filter(m=>(roleLabel.toLowerCase()==='pelatih'?['beranda','jadwal','absensi']:['ringkasan','jadwal','bayar']).includes(m.to))
 
   const finishLogout=()=>{clearSession();nav('/login')}
   const logout = async () => {
@@ -127,6 +128,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           {!profileReady&&!profileError?<LoadingState label="Menyiapkan profil Anda…" variant="panel"/>:<div className="bnr-enter" key={pathname}><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet context={{ profil, simpan, profileReady }} /></Suspense></div>}
         </div>
       </main>
+      {!ownerMode&&mobile&&!drawer&&<nav className="bnr-mobile-quick" aria-label="Navigasi cepat">{quickMenu.map(m=><NavLink key={m.to} to={m.to} className={({isActive})=>isActive?'is-active':''}><OwnerIcon name={m.ownerIcon||'overview'} size={20}/><span>{m.to==='ringkasan'||m.to==='beranda'?'Beranda':m.to==='bayar'?'Tagihan':m.label}</span></NavLink>)}<button type="button" onClick={()=>setOpen(true)} aria-controls="portal-sidebar" aria-expanded={drawer}><OwnerIcon name="menu" size={20}/><span>Menu</span></button></nav>}
       {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security}/>}
     </div>
   )

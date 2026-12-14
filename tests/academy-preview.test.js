@@ -9,3 +9,6 @@ test('preview rejects assistant and second main coach',async()=>{const a=createA
 
 import {groupPortalMenu} from '../src/utils/portal-menu.js';
 test('hybrid navigation retains every existing route and badge exactly once',()=>{for(const [role,keys] of [['Owner',['dashboard','pelatih','pemain','akademi','penilaian','pengumuman','keuangan','berita','media']],['Pelatih',['beranda','jadwal','absensi','penilaian','pengumuman','profil']],['Pemain',['ringkasan','biodata','jadwal','kehadiran','penilaian','pengumuman','bayar']]]){const menu=keys.map((to,i)=>({to,badge:i}));const result=groupPortalMenu(menu,role).flatMap(g=>g.items);assert.equal(result.length,menu.length);assert.deepEqual(new Set(result),new Set(menu));}const future={to:'future',badge:3};assert.deepEqual(groupPortalMenu([future],'Owner'),[{label:'Lainnya',items:[future]}]);});
+
+import {scheduleError,wibLocal} from '../src/utils/content-schedule.js';
+test('publication validation matches WIB without device timezone dependency',()=>{const now=Date.parse('2026-12-14T05:00:00Z');assert.equal(wibLocal(now),'2026-12-14T12:00');assert.equal(scheduleError('2026-12-14T12:01',now),'');for(const v of ['', '2026-12-14T12:00','2026-12-14T11:59','2026-02-30T12:00','2026-12-14T24:00','2028-01-01T12:00','2026-12-15T09:00Z'])assert.notEqual(scheduleError(v,now),'');});

@@ -8,7 +8,7 @@ import { SITE } from '../data/config.js'
 
 // Urutan kartu: kiri pemain, tengah owner, kanan pelatih
 const KARTU = [
-  { to: '/login/pemain', ikon: 'ball', judul: 'Pemain', deskripsi: 'Jadwal dan aktivitas latihan' },
+  { to: '/login/pemain', ikon: 'jersey', judul: 'Pemain', deskripsi: 'Jadwal dan aktivitas latihan' },
   { to: '/login/owner', ikon: 'shield', judul: 'Owner', deskripsi: 'Kelola akademi dan laporan' },
   { to: '/login/pelatih', ikon: 'whistle', judul: 'Pelatih', deskripsi: 'Kelas, absensi, dan penilaian' },
 ]
@@ -28,8 +28,8 @@ export default function LoginPortal() {
         <div className="portal-heading"><span className="portal-eyebrow">PORTAL AKADEMI</span><h1>Selamat datang kembali</h1><p>Pilih peran untuk masuk ke akun Anda.</p></div>
         <div className="portal-cards">
           {KARTU.map((k, i) => (
-            <Reveal key={k.to} as={Link} to={k.to} anim="up" delay={i * 100} className="portal-card">
-              <span className="portal-ico" aria-hidden="true"><OwnerIcon name={k.ikon} size={37} strokeWidth={1.65}/></span>
+            <Reveal key={k.to} as={Link} to={k.to} anim="up" delay={i * 100} className="portal-card" data-role={k.judul.toLowerCase()}>
+              <span className="portal-ico" aria-hidden="true"><OwnerIcon name={k.ikon} size={28} strokeWidth={1.7}/></span>
               <span className="portal-txt">
                 <b>{k.judul}</b>
                 <small>{k.deskripsi}</small>

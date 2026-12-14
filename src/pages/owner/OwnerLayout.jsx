@@ -9,7 +9,6 @@ const menu = [
   { to: 'pelatih', icon: '🧑‍🏫', ownerIcon: 'whistle', label: 'Pelatih', title: 'Pelatih', sub: 'Persetujuan dan pengelolaan pelatih' },
   { to: 'pemain', icon: '⚽', ownerIcon: 'jersey', label: 'Pemain', title: 'Pemain & Pendaftar', sub: 'Data pemain, kelas, dan status' },
   { to: 'keuangan', icon: '💰', ownerIcon: 'wallet', label: 'Keuangan', title: 'Keuangan', sub: 'Pembayaran, tunggakan, dan laporan' },
-  { to: 'schedule', icon: '📅', ownerIcon: 'calendar', label: 'Jadwal konten', title: 'Jadwal konten', sub: 'Kelola waktu publikasi pengumuman dan berita' },
   { to: 'berita', icon: '📰', ownerIcon: 'news', label: 'Berita', title: 'Kelola Berita', sub: 'Terbitkan kabar terbaru akademi' },
   { to: 'media', icon: '📷', ownerIcon: 'camera', label: 'Media & Foto', title: 'Media & Foto', sub: 'Kelola Gallery dan foto Beranda' },
 ]

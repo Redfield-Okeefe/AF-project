@@ -6,3 +6,5 @@ test('news schema status and date',()=>{const b={title:'Berita',category:'Info',
 
 import {scheduleInput} from '../services/content.service.js';
 test('WIB schedule rejects invalid or past dates and converts to UTC',()=>{const now=Date.parse('2026-12-14T00:00:00Z');assert.equal(scheduleInput('2026-12-14T09:30',now),'2026-12-14T02:30:00.000Z');for(const v of ['2026-02-30T10:00','2026-12-13T10:00','2026-12-14T09:30Z','2028-01-01T09:00'])assert.throws(()=>scheduleInput(v,now),{status:400});});
+
+test('scheduled news requires publication time and rejects malformed or past schedules',()=>{const b={title:'Berita',category:'Info',summary:'Ringkasan',content:'Isi',status:'terjadwal',date:'2026-11-26'};for(const publish_at of [undefined,'','2026-02-30T10:00','2000-01-01T09:00'])assert.throws(()=>newsInput({...b,publish_at}),{status:400});});

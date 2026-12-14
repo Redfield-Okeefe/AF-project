@@ -7,6 +7,8 @@ import { coverStyle, fmtTanggal } from '../../utils/format.js'
 import { iso } from '../../services/db.js'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
+import PublicationFields from '../../components/PublicationFields.jsx'
+import {scheduleError,wibLocal} from '../../utils/content-schedule.js'
 
 const kosong = () => ({
   status:'belum_terbit', publish_at:'', judul: '', kategori: KATEGORI_BERITA[0], tanggal: iso(),
@@ -41,6 +43,7 @@ export default function KelolaBerita() {
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(null) // null = tampil daftar
   const [saving, setSaving] = useState(false)
+  const [uploading,setUploading]=useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [query,setQuery]=useState(''),[filter,setFilter]=useState('')
@@ -51,6 +54,7 @@ export default function KelolaBerita() {
     listNews(true).then(setDaftar).catch((e) => setError(e.message)).finally(() => setLoading(false))
 
   useEffect(() => { muat(); return () => clearTimeout(timer.current) }, [])
+  useEffect(()=>{if(form||saving)return;const refresh=()=>{if(document.visibilityState==='visible')muat()};const id=setInterval(refresh,30000);window.addEventListener('focus',refresh);return()=>{clearInterval(id);window.removeEventListener('focus',refresh)}},[Boolean(form),saving])
 
   const info = (t) => {
     setToast(t)
@@ -64,19 +68,20 @@ export default function KelolaBerita() {
 
   const pilihFoto = async (e) => {
     const file = e.target.files?.[0]
-    if (!file) return
-    setError('')
+    if (!file||uploading||saving) return
+    setError('');setUploading(true)
     try {
       const gambar = await kompres(file)
       setForm((f) => ({ ...f, gambar }))
     } catch (err) {
       setError(err.message)
     }
-    e.target.value = ''
+    finally {setUploading(false);e.target.value = ''}
   }
 
   const simpan = async (e) => {
     e.preventDefault()
+    if(saving||uploading)return
     if (!form.judul.trim() || !form.ringkas.trim() || !form.isi.trim()) {
       setError('Judul, ringkasan, dan isi berita wajib diisi.')
       return
@@ -89,11 +94,11 @@ export default function KelolaBerita() {
       setError('Tautan gambar harus menggunakan HTTPS atau unggah gambar dari perangkat.')
       return
     }
-    if(form.status==='terjadwal'&&(!form.publish_at||Date.parse(form.publish_at+':00+07:00')<=Date.now())){setError('Pilih waktu publikasi mendatang (WIB).');return}
+    if(form.status==='terjadwal'){const err=scheduleError(form.publish_at);if(err){setError(err);return}}
     setSaving(true)
     setError('')
     try {
-      await saveNews({ ...form, judul: form.judul.trim(), ringkas: form.ringkas.trim(), isi: form.isi.trim() })
+      await saveNews({ ...form, tanggal:form.status==='terjadwal'?form.publish_at.slice(0,10):form.tanggal, judul: form.judul.trim(), ringkas: form.ringkas.trim(), isi: form.isi.trim() })
       await muat()
       info(form.status==='terjadwal'?'Berita dijadwalkan ✓':form.id ? 'Berita diperbarui ✓' : form.status!=='terbit'?'Berita disimpan ✓':'Berita diterbitkan ✓')
       setForm(null)
@@ -119,61 +124,21 @@ export default function KelolaBerita() {
   if (form) {
     return (
       <div className="view active adm owner-admin-page owner-news-refined">
-        <OwnerPageHeading icon="news" title={form.id ? 'Edit berita' : 'Berita baru'} description="Siapkan judul, konten, dan sampul sebelum diterbitkan." actions={<button type="button" className="abtn ghost" onClick={() => setForm(null)} disabled={saving}>Kembali ke daftar</button>}/>
-        <form className="card owner-news-editor" onSubmit={simpan} noValidate>
-          <h3>{form.id ? 'Ubah Berita' : 'Tulis Berita Baru'}</h3>
-          {error && <div className="alert err" role="alert">{error}</div>}
-
-          <label>Judul
-            <input value={form.judul} onChange={set('judul')} maxLength={140} placeholder="Judul berita" />
-          </label>
-
-          <div className="adm-2">
-            <label>Kategori
-              <select value={form.kategori} onChange={set('kategori')}>
-                {KATEGORI_BERITA.map((k) => <option key={k}>{k}</option>)}
-              </select>
-            </label>
-            <label>Tanggal
-              <input type="date" value={form.tanggal} onChange={set('tanggal')} />
-            </label>
-          </div>
-
-          {<label>Status<select value={form.status} onChange={set('status')}><option value="belum_terbit">Belum terbit</option><option value="terbit">Terbit sekarang</option>{newsApiEnabled&&<option value="terjadwal">Jadwalkan</option>}</select></label>}{form.status==='terjadwal'&&<label>Waktu publikasi (WIB)<input type="datetime-local" required value={form.publish_at||''} onChange={set('publish_at')}/><small className="mut">Berita tampil otomatis pada waktu yang dipilih.</small></label>}
-          <label>Ringkasan (tampil di daftar berita)
-            <textarea rows={2} value={form.ringkas} onChange={set('ringkas')} maxLength={220} />
-          </label>
-
-          <label>Isi berita (satu baris = satu paragraf)
-            <textarea rows={9} value={form.isi} onChange={set('isi')} />
-          </label>
-
-          <label>Gambar sampul (opsional)
-            <input type="file" accept="image/*" onChange={pilihFoto} />
-          </label>
-          <label>atau tempel tautan gambar
-            <input value={form.gambar.startsWith('data:') ? '' : form.gambar} onChange={set('gambar')} placeholder="https://..." />
-          </label>
-
-          {!newsApiEnabled&&<div className="adm-2">
-            <label>Emoji sampul (jika tanpa gambar)
-              <input value={form.emoji} onChange={set('emoji')} maxLength={4} />
-            </label>
-            <label>Warna sampul
-              <select value={form.warna} onChange={set('warna')}>
-                {WARNA_BERITA.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
-              </select>
-            </label>
-          </div>}
-
-          <p className="mut adm-prev-label">Pratinjau sampul</p>
-          <div className="ncover adm-prev" style={coverStyle(form)}>{!form.gambar && form.emoji}</div>
-          {form.gambar && <button type="button" className="abtn ghost" onClick={() => setForm((f) => ({ ...f, gambar: '' }))}>Hapus gambar</button>}
-
-          <div className="adm-actions">
-            <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : form.status==='terjadwal'?'Jadwalkan':form.id ? 'Simpan Perubahan' : form.status!=='terbit'?'Simpan':'Terbitkan'}</button>
-            <button type="button" className="abtn ghost" onClick={() => setForm(null)} disabled={saving}>Batal</button>
-          </div>
+        <div className="bnr-editor-heading"><div><h2>{form.id?'Ubah berita':'Tulis berita'}</h2><p className="mut">Lengkapi isi dan tentukan waktu publikasi.</p></div><button type="button" className="abtn ghost" onClick={()=>setForm(null)} disabled={saving||uploading}><OwnerIcon name="arrow-left" size={16}/> Kembali</button></div>
+        <form className="bnr-news-editor" onSubmit={simpan} noValidate aria-busy={saving}>
+          {error&&<div className="alert err bnr-editor-error" role="alert">{error}</div>}
+          <section className="card bnr-editor-content">
+            <h3>Isi berita</h3>
+            <label>Judul<input required value={form.judul} onChange={set('judul')} maxLength={140} placeholder="Judul berita"/></label>
+            <label>Kategori<select value={form.kategori} onChange={set('kategori')}>{KATEGORI_BERITA.map(k=><option key={k}>{k}</option>)}</select></label>
+            <label>Ringkasan <small className="mut">{form.ringkas.length}/220</small><textarea required rows={3} value={form.ringkas} onChange={set('ringkas')} maxLength={220} placeholder="Ringkasan singkat berita"/></label>
+            <label>Isi berita<textarea required rows={9} value={form.isi} onChange={set('isi')} maxLength={30000} placeholder="Tulis isi berita di sini…"/></label>
+          </section>
+          <aside className="bnr-editor-side">
+            <section className="card bnr-editor-cover"><h3>Gambar sampul</h3><div className="ncover bnr-cover-preview" style={coverStyle(form)}>{!form.gambar&&<OwnerIcon name="camera" size={28}/>}</div><label>Unggah gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pilihFoto} disabled={saving||uploading}/></label><small className="mut">{uploading?'Menyiapkan gambar…':'JPG, PNG, WEBP atau GIF · Maks. 8 MB'}</small><label>Tautan gambar (opsional)<input value={form.gambar.startsWith('data:')?'':form.gambar} onChange={set('gambar')} placeholder="https://..."/></label>{form.gambar&&<button type="button" className="abtn ghost" onClick={()=>setForm(f=>({...f,gambar:''}))} disabled={saving||uploading}>Hapus gambar</button>}</section>
+            <section className="card bnr-editor-publish"><PublicationFields mode={form.status} onMode={status=>setForm(f=>({...f,status,...(status!=='terjadwal'?{publish_at:'',tanggal:f.tanggal>wibLocal().slice(0,10)?wibLocal().slice(0,10):f.tanggal}:{})}))} at={form.publish_at} onAt={publish_at=>setForm(f=>({...f,publish_at}))} allowDraft allowSchedule={newsApiEnabled} disabled={saving||uploading}/>{form.status!=='terjadwal'&&<label>Tanggal berita<input type="date" value={form.tanggal} max={wibLocal().slice(0,10)} onChange={set('tanggal')}/></label>}</section>
+          </aside>
+          <div className="bnr-editor-footer"><button type="button" className="abtn ghost" onClick={()=>setForm(null)} disabled={saving||uploading}>Batal</button><button type="submit" className="abtn" disabled={saving||uploading}>{uploading?'Menyiapkan gambar…':saving?'Menyimpan…':form.status==='terjadwal'?'Jadwalkan berita':form.status==='belum_terbit'?'Simpan draf':'Terbitkan berita'}</button></div>
         </form>
       </div>
     )
@@ -192,17 +157,16 @@ export default function KelolaBerita() {
       <div className="owner-content-summary"><div><span>Seluruh berita</span><strong>{loading?'—':daftar.length}</strong></div><div><span>Terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='terbit').length}</strong></div><div><span>Belum terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='belum_terbit').length}</strong></div><div><span>Terjadwal</span><strong>{loading?'—':daftar.filter(b=>b.status==='terjadwal').length}</strong></div></div>
       <div className="owner-content-filters"><input type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option><option value="terjadwal">Terjadwal</option></select></div>
       {!loading&&daftar.length>0&&!visible.length&&<p className="mut">Tidak ada berita yang cocok.</p>}
-      <div className="owner-news-grid">{visible.map((b) => (
+      <div className="owner-news-grid bnr-news-list">{visible.map((b) => (
         <div key={b.id} className="card adm-row owner-news-row">
           <div className="ncover adm-thumb" style={coverStyle(b)}>{!b.gambar && b.emoji}</div>
           <div className="adm-info">
-            <b>{b.judul}</b>
-            <small className="mut">{b.kategori} · {fmtTanggal(b.tanggal)}  · {b.status==='terjadwal'?'Terjadwal · '+b.publish_at.replace('T',' ')+' WIB':b.status==='terbit'?'Terbit':'Belum terbit'}</small>
+            <div className="bnr-person-title"><b>{b.judul}</b><span className={'bnr-status '+(b.status==='terbit'?'is-active':b.status==='terjadwal'?'is-pending':'is-neutral')}>{b.status==='terbit'?'Terbit':b.status==='terjadwal'?'Terjadwal':'Draf'}</span></div><small className="mut">{b.kategori} · {b.status==='terjadwal'?(b.publish_at||'').replace('T',' ')+' WIB':fmtTanggal(b.tanggal)}</small>
           </div>
           <div className="adm-btns">
             {b.status==='terbit'&&<Link className="abtn ghost" to={`/berita/${b.slug}`} target="_blank">Lihat</Link>}
             <button type="button" className="abtn academy-edit" onClick={() => bukaForm(b)}>Ubah</button>
-            {['terbit','terjadwal'].includes(b.status)&&<button type="button" className="abtn danger academy-danger" onClick={() => hapus(b)}>Tarik publikasi</button>}
+            {['terbit','terjadwal'].includes(b.status)&&<button type="button" className="abtn danger academy-danger" onClick={() => hapus(b)}>{b.status==='terjadwal'?'Batalkan jadwal':'Tarik publikasi'}</button>}
           </div>
         </div>
       ))}</div>

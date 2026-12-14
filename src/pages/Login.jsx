@@ -61,9 +61,9 @@ export default function Login() {
 
   return (
     <div className="login auth-login-page bnr-auth-v2" data-role={peran}>
-      <div className="login-theme-toggle"><ThemeToggle /></div>
+      <div className="bnr-auth-nav"><Link className="bnr-auth-back" to="/login"><OwnerIcon name="arrow-left" size={18}/> Semua portal</Link><ThemeToggle/></div>
       <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading}>
-        <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><Link className="bnr-auth-back" to="/login"><OwnerIcon name="arrow-left" size={16}/> Semua portal</Link>
+        <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div>
         <div className="auth-login-mark"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'ball'} size={25} strokeWidth={1.7}/></div>
         <h2>{cfg.judul}</h2>
         <p className="sub">{cfg.sub}</p>

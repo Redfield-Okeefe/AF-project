@@ -106,8 +106,11 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   const ds=(await call('player','GET','/me/dashboard?month='+score.month,200)).dashboard;assert.equal(ds.assessments.count,1);assert.equal(ds.assessments.average,8.3);assert.equal(ds.announcements.active,1);
   await call('coach','POST','/announcements',400,{...notice,audience:'orang_tua'});
   await call('coach','POST','/announcements',400,{...notice,duration_days:0});
+  await call('coach','POST','/announcements',403,{...notice,publish_at:tomorrow+'T09:00'});
+  await call('owner','POST','/announcements',400,{...notice,publish_at:yesterday+'T09:00'});
   const futureNotice=(await call('owner','POST','/announcements',201,{...notice,target_class_id:null,publish_at:tomorrow+'T09:00'})).announcement;
   assert.ok((await call('owner','GET','/me/announcements',200)).items.find(a=>a.id===futureNotice.id).is_scheduled);
+  assert.equal(Date.parse(futureNotice.expires_at)-Date.parse(futureNotice.publish_at),7*86400000);
   for(const role of ['coach','player'])assert.ok(!(await call(role,'GET','/me/announcements',200)).items.some(a=>a.id===futureNotice.id));
   await db.query("UPDATE announcements SET publish_at=now()-interval '1 second' WHERE id=$1",[futureNotice.id]);
   assert.ok((await call('player','GET','/me/announcements',200)).items.some(a=>a.id===futureNotice.id));
@@ -133,7 +136,9 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   await call('owner','PUT','/owner/news/'+article.id,200,{...news,status:'terjadwal',publish_at:tomorrow+'T09:00'});
   assert.equal((await call('owner','GET','/owner/news',200)).items[0].status,'terjadwal');
   await call('player','GET','/public/news/'+article.slug,404);
-  await call('owner','PUT','/owner/news/'+article.id,200,{...news,status:'terbit'});
+  assert.equal((await call('player','GET','/public/news',200)).items.length,0);
+  await db.query("UPDATE news SET published_at=now()-interval '1 second' WHERE id=$1",[article.id]);
+  assert.equal((await call('owner','GET','/owner/news',200)).items[0].status,'terbit');
   assert.equal((await call('player','GET','/public/news/'+article.slug,200)).item.title,news.title);
   await call('owner','DELETE','/owner/news/'+article.id,200);
   assert.equal((await call('owner','GET','/owner/news',200)).items[0].status,'belum_terbit');

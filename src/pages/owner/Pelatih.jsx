@@ -80,7 +80,7 @@ export default function Pelatih() {
         return (
           <div key={p.email} className="card adm-row">
             <div className="adm-info">
-              <b>{p.nama} <span className={`pill ${PILL[p.status]}`}>{p.status}</span></b>
+              <div className="bnr-person-title"><b>{p.nama}</b><span className={'bnr-status '+(p.status==='aktif'?'is-active':p.status==='ditolak'?'is-negative':p.status==='menunggu'?'is-pending':'is-neutral')}>{p.status==='aktif'?'Aktif':p.status==='ditolak'?'Ditolak':p.status==='nonaktif'?'Nonaktif':p.status}</span></div>
               <small className="mut">{p.email} · {p.wa || '–'} · Lisensi: {p.lisensi || '–'}</small>
               <small className="mut">Kelas: {kls.length ? kls.map((k) => k.nama).join(', ') : coachApiEnabled ? 'Lihat penugasan di Akademi & Kelas' : 'Belum ditugaskan'}</small>
               {p.status === 'ditolak' && p.alasan && <small className="mut">Alasan: {p.alasan}</small>}
