@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Reveal from '../../components/Reveal.jsx'
 import Avatar from '../../components/Avatar.jsx'
+import OwnerIcon from '../../components/OwnerIcon.jsx'
 import { kompresFoto } from '../../utils/image.js'
 import { fmtTanggal } from '../../utils/format.js'
 import {academy,academyApiEnabled} from '../../services/academy.js'
@@ -102,13 +103,13 @@ export default function Biodata() {
   const umur = hitungUmur(profil.tglLahir)
 
   return (
-    <div className="view active bio">
+    <div className="view active bio bnr-player-bio">
       {/* ===== Kartu profil kiri ===== */}
       <Reveal anim="left" className="profile card">
         <div className="avatar-wrap">
           <Avatar big foto={edit ? draft.foto : profil.foto} nama={edit ? draft.nama : profil.nama} />
           <label className="avatar-edit" title="Ganti foto" aria-label="Ganti foto profil">
-            📷
+            <OwnerIcon name="camera" size={18}/>
             <input type="file" accept="image/*" hidden onChange={pilihFoto(!edit)} />
           </label>
         </div>
@@ -126,7 +127,7 @@ export default function Biodata() {
           <div><b>{stat.pertemuan}</b><small>Pertemuan</small></div>
           <div><b>{stat.persen === null ? '–' : `${stat.persen}%`}</b><small>Kehadiran</small></div>
         </div>
-        {!edit && <button type="button" className="abtn full-btn" onClick={bukaEdit}>✏️ Ubah Data Pribadi</button>}
+        {!edit && <button type="button" className="abtn full-btn" onClick={bukaEdit}><OwnerIcon name="user" size={17}/> Ubah data pribadi</button>}
       </Reveal>
 
       {/* ===== Kolom kanan ===== */}
@@ -223,7 +224,7 @@ export default function Biodata() {
         )}
       </div>
 
-      <div className={`toast${toast ? ' show' : ''}`}>{toast}</div>
+      {toast&&<div className="toast show" role="status">{toast}</div>}
     </div>
   )
 }

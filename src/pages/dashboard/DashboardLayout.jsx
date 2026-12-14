@@ -6,7 +6,6 @@ const menu = [
   { to:'ringkasan', ownerIcon:'overview', label:'Dashboard', title:'Dashboard Pemain', sub:'Aktivitas dan informasi akademi' },
   { to: 'biodata', ownerIcon:'user', icon: '👤', label: 'Biodata', title: 'Biodata', sub: 'Data pemain yang terdaftar' },
   { to: 'jadwal', ownerIcon:'calendar', icon: '📅', label: 'Jadwal', title: 'Jadwal', sub: 'Jadwal latihan dan pertandingan' },
-  { to: 'pengumuman', ownerIcon:'megaphone', icon: '📢', label: 'Pengumuman', title: 'Pengumuman', sub: 'Informasi terbaru dari akademi' },
   { to: 'bayar', ownerIcon:'wallet', icon: '💳', label: 'Bayar Latihan', title: 'Bayar Latihan', sub: 'Tagihan dan riwayat pembayaran' },
 ]
 

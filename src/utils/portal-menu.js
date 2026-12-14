@@ -2,7 +2,7 @@
 const groups={
  owner:[['Ringkasan',['dashboard']],['Akademi',['pelatih','pemain','akademi','penilaian']],['Keuangan',['keuangan']],['Konten',['pengumuman','berita','media']]],
  pelatih:[['Ringkasan',['beranda']],['Latihan',['jadwal','absensi','penilaian']],['Komunikasi',['pengumuman']],['Akun',['profil']]],
- pemain:[['Ringkasan',['ringkasan']],['Latihan',['jadwal','kehadiran','penilaian']],['Informasi',['pengumuman','bayar']],['Akun',['biodata']]]
+ pemain:[['Ringkasan',['ringkasan']],['Latihan',['jadwal','kehadiran','penilaian']],['Pembayaran',['bayar']],['Akun',['biodata']]]
 }
 export function groupPortalMenu(menu,role){
  const seen=new Set(),result=[]

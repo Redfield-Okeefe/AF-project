@@ -24,7 +24,6 @@ const Contact=lazy(()=>import('./pages/Contact.jsx'))
 const Biodata=lazy(()=>import('./pages/dashboard/Biodata.jsx'))
 const PemainRingkasan=lazy(()=>import('./pages/dashboard/Ringkasan.jsx'))
 const Jadwal=lazy(()=>import('./pages/dashboard/Jadwal.jsx'))
-const Pengumuman=lazy(()=>import('./pages/dashboard/Pengumuman.jsx'))
 const Bayar=lazy(()=>import('./pages/dashboard/Bayar.jsx'))
 const PelatihBeranda=lazy(()=>import('./pages/pelatih/Beranda.jsx'))
 const PelatihJadwal=lazy(()=>import('./pages/pelatih/Jadwal.jsx'))
@@ -87,7 +86,7 @@ export default function App() {
           <Route path="ringkasan" element={<PemainRingkasan />} />
           <Route path="biodata" element={<Biodata />} />
           <Route path="jadwal" element={<Jadwal />} />
-          <Route path="pengumuman" element={<Pengumuman />} />
+          <Route path="pengumuman" element={<Navigate to="/dashboard/ringkasan" replace />} />
           <Route path="bayar" element={<Bayar />} />
           {academyApiEnabled&&<Route path="penilaian" element={<Assessments role="pemain"/>}/>}
           {academyApiEnabled&&<Route path="kehadiran" element={<AttendancePage/>}/>}
