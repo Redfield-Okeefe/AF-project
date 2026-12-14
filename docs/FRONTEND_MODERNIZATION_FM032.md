@@ -1,0 +1,4 @@
+# FM-03.2 Sports Member Portal
+Source: seven user screenshots showing large gaps, misaligned dates, duplicate financial UI and oversized profile.
+References: https://github.com/tabler/tabler (list/timeline), https://github.com/shadcn-ui/ui (responsive layout), https://github.com/primer/react (component hierarchy).
+Dedicated player-only schedule, attendance and assessment views with existing APIs. Schedule has upcoming/history, class/status filters; attendance has one summary, denominator excludes unrecorded; evaluation has 2-column progress bars and optional trend history. Finance: remove duplicate reload card and redundant paid QR checkout, retain paid history and sandbox safety. Biodata: compact identity, structured read/edit forms, existing validation. Dashboard: compact hero, shortcut and unchanged data. CSS scoped to player, no new dependencies, no backend migration.

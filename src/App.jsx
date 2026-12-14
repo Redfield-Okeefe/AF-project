@@ -40,7 +40,8 @@ const OwnerMedia=lazy(()=>import('./pages/owner/Media.jsx'))
 const OwnerOperations=lazy(()=>import('./pages/academy/Operations.jsx').then(m=>({default:m.OwnerOperations})))
 const Assessments=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Assessments})))
 const Announcements=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Announcements})))
-const AttendancePage=lazy(()=>import('./pages/academy/Sessions.jsx').then(m=>({default:m.AttendancePage})))
+const PlayerAttendance=lazy(()=>import('./pages/dashboard/PlayerTraining.jsx').then(m=>({default:m.PlayerAttendance})))
+const PlayerProgress=lazy(()=>import('./pages/dashboard/PlayerTraining.jsx').then(m=>({default:m.PlayerProgress})))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -88,8 +89,8 @@ export default function App() {
           <Route path="jadwal" element={<Jadwal />} />
           <Route path="pengumuman" element={<Navigate to="/dashboard/ringkasan" replace />} />
           <Route path="bayar" element={<Bayar />} />
-          {academyApiEnabled&&<Route path="penilaian" element={<Assessments role="pemain"/>}/>}
-          {academyApiEnabled&&<Route path="kehadiran" element={<AttendancePage/>}/>}
+          {academyApiEnabled&&<Route path="penilaian" element={<PlayerProgress/>}/>}
+          {academyApiEnabled&&<Route path="kehadiran" element={<PlayerAttendance/>}/>}
         </Route>
 
         <Route path="pelatih" element={<RoleRoute role="pelatih"><PelatihLayout /></RoleRoute>}>

@@ -19,6 +19,7 @@ import './styles/portal-mobile-header-2026.css'
 import './styles/portal-topbar-2026.css'
 import './styles/bnr-hybrid.css'
 import './styles/bnr-workspace-polish.css'
+import './styles/player-portal.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

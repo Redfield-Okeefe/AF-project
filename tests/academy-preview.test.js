@@ -21,3 +21,7 @@ test('solid action palette keeps normal text contrast >= 4.5 in both themes',()=
  const luminance=hex=>{const v=hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
  for(const palette of [light,dark])for(const action of ['orange','orange-hover','blue','green','red','purple','secondary']){const bg=luminance(palette['--bnr-solid-'+action]),fg=luminance(palette[action.startsWith('orange')?'--bnr-solid-ink':'--bnr-action-white']);assert.ok((Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5,action);}
 });
+
+import {playerDate,playerMonth,attendanceTotals,scoreAverage} from '../src/pages/dashboard/player-format.js';
+test('player date and score formatting preserves the WIB day and source scores',()=>{assert.equal(playerDate('2026-12-08'),'8 Desember 2026');assert.equal(playerMonth('2026-12'),'Desember 2026');assert.equal(scoreAverage({technique:7,physical:8,tactical:6,discipline:9}),7.5);assert.equal(playerDate(null),'—')});
+test('player attendance denominator excludes unrecorded and zero attendance is distinct from no records',()=>{assert.equal(attendanceTotals([]).percentage,null);assert.equal(attendanceTotals([{status:null}]).percentage,null);assert.equal(attendanceTotals([{status:'alpa'}]).percentage,0);assert.deepEqual(attendanceTotals([{status:'hadir'},{status:'izin'},{status:null}]),{hadir:1,izin:1,sakit:0,alpa:0,unrecorded:1,recorded:2,percentage:50})});

@@ -51,6 +51,8 @@ export default function Biodata() {
 
   const set = (k) => (e) => setDraft((d) => ({ ...d, [k]: e.target.value }))
 
+  const editHeading=useRef(null)
+  useEffect(()=>{if(edit)editHeading.current?.focus({preventScroll:true})},[edit])
   const bukaEdit = () => { setDraft(profil); setError(''); setEdit(true) }
 
   const pilihFoto = (langsungSimpan) => async (e) => {
@@ -106,14 +108,14 @@ export default function Biodata() {
     <div className="view active bio bnr-player-bio">
       {/* ===== Kartu profil kiri ===== */}
       <Reveal anim="left" className="profile card">
-        <div className="avatar-wrap">
+        <div className="bnr-bio-identity"><div className="avatar-wrap">
           <Avatar big foto={edit ? draft.foto : profil.foto} nama={edit ? draft.nama : profil.nama} />
           <label className="avatar-edit" title="Ganti foto" aria-label="Ganti foto profil">
             <OwnerIcon name="camera" size={18}/>
             <input type="file" accept="image/*" hidden onChange={pilihFoto(!edit)} />
           </label>
         </div>
-        <h2>{edit ? draft.nama || 'Nama pemain' : profil.nama}</h2>
+        <div className="bnr-bio-name"><h2>{edit ? draft.nama || 'Nama pemain' : profil.nama}</h2>
         <p className="mut">ID: {profil.id}</p>
         <span className="pill ok">● Aktif</span>
         {(edit ? draft.foto : profil.foto) && (
@@ -123,7 +125,7 @@ export default function Biodata() {
             </button>
           </p>
         )}
-        <div className="mini">
+        </div></div><div className="mini">
           <div><b>{stat.pertemuan}</b><small>Pertemuan</small></div>
           <div><b>{stat.persen === null ? '–' : `${stat.persen}%`}</b><small>Kehadiran</small></div>
         </div>
@@ -134,10 +136,10 @@ export default function Biodata() {
       <div className="detail">
         {edit ? (
           <form className="card" onSubmit={submit} noValidate>
-            <h3>Ubah Data Pribadi</h3>
+            <h3 ref={editHeading} tabIndex={-1}>Ubah data pribadi</h3>
             {error && <div className="alert err">{error}</div>}
 
-            <p className="sec-title">Data Pemain</p>{import.meta.env.VITE_API_URL&&<p className="mut small">Tanggal lahir dan jenis kelamin dikunci agar aturan usia/kategori kelas tetap konsisten.</p>}
+            <p className="sec-title">Informasi pemain</p>{import.meta.env.VITE_API_URL&&<p className="mut small">Tanggal lahir dan jenis kelamin dikunci agar aturan usia/kategori kelas tetap konsisten.</p>}
             <label>Nama lengkap
               <input value={draft.nama} onChange={set('nama')} maxLength={80} autoComplete="name" />
             </label>
@@ -168,7 +170,7 @@ export default function Biodata() {
               <input value={draft.sekolah} onChange={set('sekolah')} maxLength={80} />
             </label>
 
-            <p className="sec-title">Kontak &amp; Alamat</p>
+            <p className="sec-title">Kontak dan alamat</p>
             <label>Email (dari akun, tidak bisa diubah)
               <input value={draft.email} readOnly disabled />
             </label>
