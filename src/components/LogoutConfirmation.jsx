@@ -2,9 +2,8 @@ import {useEffect,useRef,useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {clearSession} from '../utils/auth.js'
 import {logoutAccount} from '../services/accountSecurity.js'
-import OwnerIcon from './OwnerIcon.jsx'
 
-export default function LogoutConfirmation({roleLabel,apiEnabled,onDismiss}){
+export default function LogoutConfirmation({apiEnabled,onDismiss}){
  const dialog=useRef(null),back=useRef(null),pending=useRef(false)
  const [busy,setBusy]=useState(false)
  const nav=useNavigate()
@@ -24,13 +23,11 @@ export default function LogoutConfirmation({roleLabel,apiEnabled,onDismiss}){
   nav('/',{replace:true})
  }
  return <dialog ref={dialog} className="bnr-logout-dialog" role="alertdialog" aria-labelledby="bnr-logout-title" aria-describedby="bnr-logout-description" aria-busy={busy} onCancel={e=>{e.preventDefault();dismiss()}}>
-  <div className="bnr-logout-symbol"><OwnerIcon name="logout" size={25}/></div>
   <h2 id="bnr-logout-title">Keluar dari portal?</h2>
-  <p id="bnr-logout-description">Apakah Anda yakin ingin keluar dari portal {roleLabel}? Anda perlu masuk kembali untuk mengakses akun.{apiEnabled?' Semua sesi akun akan diakhiri.':''}</p>
+  <p id="bnr-logout-description">Yakin ingin keluar dari portal ini?</p>
   <div className="bnr-logout-actions">
    <button ref={back} type="button" className="bnr-logout-back" disabled={busy} onClick={dismiss}>Kembali</button>
-   <button type="button" className="bnr-logout-confirm" disabled={busy} onClick={confirm}>{busy?<><span className="bnr-logout-spinner" aria-hidden="true"/> Memproses…</>:<>Iya, keluar</>}</button>
+   <button type="button" className="bnr-logout-confirm" disabled={busy} onClick={confirm}>Iya</button>
   </div>
-  {busy&&<span className="bnr-logout-live" role="status">Sedang mengakhiri sesi akun.</span>}
  </dialog>
 }

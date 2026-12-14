@@ -324,26 +324,21 @@
 
 /* FM-02.10 — shared logout confirmation, native modal/top layer. */
 :root[data-theme] .bnr-logout-dialog{
- position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);
+ position:fixed;inset:0;margin:auto;width:min(360px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);
  padding:24px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);
  box-sizing:border-box;overflow:auto;box-shadow:0 18px 60px #0004;text-align:left;
 }
 .bnr-logout-dialog::backdrop{background:rgba(8,14,24,.65)}
 :root[data-theme] .bnr-logout-dialog[open]{animation:bnr-logout-in .18s ease-out both}
-.bnr-logout-symbol{display:grid;place-items:center;width:48px;height:48px;border-radius:11px;background:#fff0f1;color:#b92c3c;margin:0 0 16px}
-:root[data-theme='dark'] .bnr-logout-symbol{background:#38252d;color:#ff9ca3}
-:root[data-theme] .bnr-logout-dialog h2{font-size:21px;font-weight:750;line-height:1.3;letter-spacing:-.025em;margin:0 0 10px}
+:root[data-theme] .bnr-logout-dialog h2{font-size:20px;font-weight:750;line-height:1.3;letter-spacing:-.025em;margin:0 0 8px}
 :root[data-theme] .bnr-logout-dialog p{font-size:14px;line-height:1.65;color:var(--mut);margin:0}
-.bnr-logout-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+.bnr-logout-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 :root[data-theme] .bnr-logout-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:9px;font:inherit;font-size:14px;font-weight:700;color:#fff;cursor:pointer;line-height:1.35}
 :root[data-theme] .bnr-logout-back{background:var(--bnr-solid-secondary)}
 :root[data-theme] .bnr-logout-confirm{background:var(--bnr-solid-red)}
 :root[data-theme] .bnr-logout-actions button:not(:disabled):hover{filter:brightness(.94)}
 :root[data-theme] .bnr-logout-actions button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 :root[data-theme] .bnr-logout-actions button:disabled{opacity:.75;cursor:wait}
-.bnr-logout-spinner{width:14px;height:14px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:bnr-logout-spin .7s linear infinite}
-.bnr-logout-live{display:block;font-size:12px;margin-top:10px;color:var(--mut)}
 @keyframes bnr-logout-in{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes bnr-logout-spin{to{transform:rotate(360deg)}}
 @media(max-width:360px){:root[data-theme] .bnr-logout-dialog{padding:20px;width:calc(100% - 24px)}.bnr-logout-actions{gap:8px}}
-@media(prefers-reduced-motion:reduce){:root[data-theme] .bnr-logout-dialog[open],.bnr-logout-spinner{animation:none}}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .bnr-logout-dialog[open]{animation:none}}
