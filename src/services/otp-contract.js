@@ -4,12 +4,18 @@ export const normalizeEmail=e=>String(e??'').trim().toLowerCase()
 export const validOtpEmail=(email,localApi=false)=>GMAIL_RE.test(normalizeEmail(email))||(localApi&&TEST_RE.test(normalizeEmail(email)))
 export const validInvitation=token=>/^[A-Za-z0-9_-]{43}$/.test(String(token??'').trim())
 export const normalizeApiBase=base=>String(base??'').trim().replace(/\/+$/,'').replace(/\/api\/v1$/,'')
-export async function apiRequest(base,path,{method='POST',body,token,fetcher=fetch}={}){
+const inFlight=new Map()
+export function apiRequest(base,path,options={}){
+ const method=options.method||'POST';if(method!=='GET')return performRequest(base,path,options).finally(()=>{inFlight.clear()});if(options.fetcher||options.signal)return performRequest(base,path,options);
+ const key=JSON.stringify([normalizeApiBase(base),path,options.token||'']);if(inFlight.has(key))return inFlight.get(key);
+ const promise=performRequest(base,path,options).finally(()=>{if(inFlight.get(key)===promise)inFlight.delete(key)});inFlight.set(key,promise);return promise;
+}
+async function performRequest(base,path,{method='POST',body,token,fetcher=fetch,signal}={}){
  if(!normalizeApiBase(base))throw new Error('Backend belum dikonfigurasi.');
- let r
- try{r=await fetcher(normalizeApiBase(base)+path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})})}
- catch{throw new Error('Backend tidak dapat dijangkau. Periksa URL API, status server dan izin CORS.')}
- const data=await r.json().catch(()=>null)
+ let r,data;const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,method==='GET'?15000:45000)
+ try{r=await fetcher(normalizeApiBase(base)+path,{method,signal:controller.signal,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});data=await r.json().catch(e=>{if(controller.signal.aborted)throw e;return null})}
+ catch{throw new Error(controller.signal.aborted?'Permintaan belum selesai. Periksa kembali sebelum mencoba ulang.':'Layanan belum dapat dijangkau. Periksa koneksi Anda.')}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
  if(!r.ok)throw Object.assign(new Error(data?.message||'Permintaan API gagal (HTTP '+r.status+').'),{status:r.status})
  if(!data||data.ok===false)throw new Error(data?.message||'Respons backend tidak valid.')
  return data

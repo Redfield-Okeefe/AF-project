@@ -1,6 +1,6 @@
 // Navigation only: group existing routes without changing authorization or URLs.
 const groups={
- owner:[['Ringkasan',['dashboard']],['Akademi',['pelatih','pemain','akademi','penilaian']],['Keuangan',['keuangan']],['Konten',['pengumuman','berita','media']]],
+ owner:[['Ringkasan',['dashboard']],['Akademi',['pelatih','pemain','akademi','penilaian']],['Keuangan',['keuangan']],['Konten',['pengumuman','berita','media','schedule']]],
  pelatih:[['Ringkasan',['beranda']],['Latihan',['jadwal','absensi','penilaian']],['Komunikasi',['pengumuman']],['Akun',['profil']]],
  pemain:[['Ringkasan',['ringkasan']],['Latihan',['jadwal','kehadiran','penilaian']],['Informasi',['pengumuman','bayar']],['Akun',['biodata']]]
 }

@@ -10,5 +10,5 @@ export function useToast() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setTeks(''), 2600)
   }
-  return [<div key="toast" className={`toast${teks ? ' show' : ''}`}>{teks}</div>, info]
+  return [teks?<div key="toast" className="toast show" role="status">{teks}</div>:null, info]
 }

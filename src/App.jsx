@@ -37,6 +37,7 @@ const OwnerPelatih=lazy(()=>import('./pages/owner/Pelatih.jsx'))
 const OwnerPemain=lazy(()=>import('./pages/owner/Pemain.jsx'))
 const OwnerKeuangan=lazy(()=>import('./pages/owner/Keuangan.jsx'))
 const OwnerBerita=lazy(()=>import('./pages/owner/Berita.jsx'))
+const OwnerSchedule=lazy(()=>import('./pages/owner/ContentSchedule.jsx'))
 const OwnerMedia=lazy(()=>import('./pages/owner/Media.jsx'))
 const OwnerOperations=lazy(()=>import('./pages/academy/Operations.jsx').then(m=>({default:m.OwnerOperations})))
 const Assessments=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({default:m.Assessments})))
@@ -113,6 +114,7 @@ export default function App() {
           <Route path="berita" element={<OwnerBerita />} />
           {academyApiEnabled&&<><Route path="penilaian" element={<Assessments role="owner"/>}/><Route path="pengumuman" element={<Announcements role="owner"/>}/></>}
           <Route path="media" element={<OwnerMedia />} />
+          <Route path="schedule" element={<OwnerSchedule/>}/>
           <Route path="pengaturan" element={<Navigate to="/owner/dashboard" replace/>} />
           {academyWorkspaceEnabled&&<Route path="akademi" element={<OwnerOperations/>}/>}
         </Route>

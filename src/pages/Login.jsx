@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import Reveal from '../components/Reveal.jsx'
+import BrandLogo from '../components/BrandLogo.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import OwnerIcon from '../components/OwnerIcon.jsx'
 import { loginUser } from '../services/api.js'
@@ -10,15 +10,15 @@ import { normalizeBackendOrigin } from '../services/auth-contract.js'
 // Form login per peran. Alamat: /login/pemain, /login/owner, /login/pelatih
 const PERAN = {
   pemain: {
-    role: 'player', judul: 'Login Pemain', sub: 'Masuk sebagai pemain atau orang tua.',
+    role: 'player', judul: 'Masuk sebagai Pemain', sub: 'Masuk untuk mengakses kegiatan latihan.',
     daftar: { to: '/daftar-akun', teks: 'Belum punya akun?', aksi: 'Buat akun' },
   },
   pelatih: {
-    role: 'pelatih', judul: 'Login Pelatih', sub: 'Masuk ke portal pelatih.',
+    role: 'pelatih', judul: 'Masuk sebagai Pelatih', sub: 'Masuk ke portal pelatih.',
     daftar: { to: '/daftar-akun?peran=pelatih', teks: 'Pelatih baru?', aksi: 'Daftar sebagai pelatih' },
   },
   owner: {
-    role: 'owner', judul: 'Login Owner', sub: 'Khusus pemilik akademi. Akun owner tidak bisa didaftarkan sendiri.',
+    role: 'owner', judul: 'Masuk sebagai Owner', sub: 'Gunakan akun pemilik akademi.',
     daftar: null,
   },
 }
@@ -38,6 +38,7 @@ export default function Login() {
 
   const submit = async (e) => {
     e.preventDefault()
+    if(loading)return
     setLoading(true)
     setError('')
     try {
@@ -52,18 +53,18 @@ export default function Login() {
       setSession(res.token, role, res.user)
       nav(homeFor(role))
     } catch (err) {
-      setError(err.message)
+      setError(err.status===401?'Email atau password tidak sesuai.':err.status===429?'Terlalu banyak percobaan. Coba kembali sebentar lagi.':err.status===403?'Akun belum memiliki akses ke portal ini.':'Tidak dapat masuk. Periksa koneksi atau informasi akun, lalu coba lagi.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="login auth-login-page">
+    <div className="login auth-login-page bnr-auth-v2" data-role={peran}>
       <div className="login-theme-toggle"><ThemeToggle /></div>
-      <Reveal as="form" key={peran} anim="zoom" className="card auth-login-card" onSubmit={submit}>
-        <div className="auth-login-mark"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'ball'} size={32} strokeWidth={1.7}/></div>
-        <span className="auth-login-eyebrow">B.N.R FUTSAL ACADEMY · PORTAL {peran.toUpperCase()}</span>
+      <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading}>
+        <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><Link className="bnr-auth-back" to="/login"><OwnerIcon name="arrow-left" size={16}/> Semua portal</Link>
+        <div className="auth-login-mark"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'ball'} size={25} strokeWidth={1.7}/></div>
         <h2>{cfg.judul}</h2>
         <p className="sub">{cfg.sub}</p>
         {!BACKEND&&<p className="mut small" role="status">Layanan masuk belum tersedia. Silakan coba kembali nanti.</p>}
@@ -77,8 +78,7 @@ export default function Login() {
         <button className="btn big auth-login-submit" type="submit" disabled={loading || !BACKEND}>{loading?<span className="bnr-spinner" aria-hidden="true"/>:<OwnerIcon name="log-in" size={19}/>} {loading ? 'Memproses…' : 'Masuk ke Portal'}</button>
         {BACKEND && <p className="foot"><Link to={'/lupa-password/'+peran}>Lupa password?</Link></p>}
         {cfg.daftar && <p className="foot">{cfg.daftar.teks} <Link to={cfg.daftar.to}>{cfg.daftar.aksi}</Link></p>}
-        <p className="foot auth-login-back"><Link to="/login"><OwnerIcon name="arrow-left" size={16}/> Pilih portal lain</Link></p>
-      </Reveal>
+      </form></div>
     </div>
   )
 }

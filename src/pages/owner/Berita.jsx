@@ -9,7 +9,7 @@ import OwnerIcon from '../../components/OwnerIcon.jsx'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
 
 const kosong = () => ({
-  status:'belum_terbit', judul: '', kategori: KATEGORI_BERITA[0], tanggal: iso(),
+  status:'belum_terbit', publish_at:'', judul: '', kategori: KATEGORI_BERITA[0], tanggal: iso(),
   ringkas: '', isi: '', emoji: '📰', warna: WARNA_BERITA[0].value, gambar: '',
 })
 
@@ -89,12 +89,13 @@ export default function KelolaBerita() {
       setError('Tautan gambar harus menggunakan HTTPS atau unggah gambar dari perangkat.')
       return
     }
+    if(form.status==='terjadwal'&&(!form.publish_at||Date.parse(form.publish_at+':00+07:00')<=Date.now())){setError('Pilih waktu publikasi mendatang (WIB).');return}
     setSaving(true)
     setError('')
     try {
       await saveNews({ ...form, judul: form.judul.trim(), ringkas: form.ringkas.trim(), isi: form.isi.trim() })
       await muat()
-      info(form.id ? 'Berita diperbarui ✓' : form.status!=='terbit'?'Berita disimpan ✓':'Berita diterbitkan ✓')
+      info(form.status==='terjadwal'?'Berita dijadwalkan ✓':form.id ? 'Berita diperbarui ✓' : form.status!=='terbit'?'Berita disimpan ✓':'Berita diterbitkan ✓')
       setForm(null)
     } catch (err) {
       setError(err.message)
@@ -138,7 +139,7 @@ export default function KelolaBerita() {
             </label>
           </div>
 
-          {<label>Status<select value={form.status} onChange={set('status')}><option value="belum_terbit">Belum terbit</option><option value="terbit">Terbit</option></select></label>}
+          {<label>Status<select value={form.status} onChange={set('status')}><option value="belum_terbit">Belum terbit</option><option value="terbit">Terbit sekarang</option>{newsApiEnabled&&<option value="terjadwal">Jadwalkan</option>}</select></label>}{form.status==='terjadwal'&&<label>Waktu publikasi (WIB)<input type="datetime-local" required value={form.publish_at||''} onChange={set('publish_at')}/><small className="mut">Berita tampil otomatis pada waktu yang dipilih.</small></label>}
           <label>Ringkasan (tampil di daftar berita)
             <textarea rows={2} value={form.ringkas} onChange={set('ringkas')} maxLength={220} />
           </label>
@@ -170,7 +171,7 @@ export default function KelolaBerita() {
           {form.gambar && <button type="button" className="abtn ghost" onClick={() => setForm((f) => ({ ...f, gambar: '' }))}>Hapus gambar</button>}
 
           <div className="adm-actions">
-            <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : form.id ? 'Simpan Perubahan' : form.status!=='terbit'?'Simpan':'Terbitkan'}</button>
+            <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : form.status==='terjadwal'?'Jadwalkan':form.id ? 'Simpan Perubahan' : form.status!=='terbit'?'Simpan':'Terbitkan'}</button>
             <button type="button" className="abtn ghost" onClick={() => setForm(null)} disabled={saving}>Batal</button>
           </div>
         </form>
@@ -188,25 +189,25 @@ export default function KelolaBerita() {
       {loading && <LoadingState label="Menyiapkan daftar berita…"/>}
       {!loading && daftar.length === 0 && <div className="card"><p className="mut">Belum ada berita. Klik "Tulis Berita" untuk membuat yang pertama.</p></div>}
 
-      <div className="owner-content-summary"><div><span>Seluruh berita</span><strong>{loading?'—':daftar.length}</strong></div><div><span>Terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='terbit').length}</strong></div><div><span>Belum terbit</span><strong>{loading?'—':daftar.filter(b=>b.status!=='terbit').length}</strong></div></div>
-      <div className="owner-content-filters"><input type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option></select></div>
+      <div className="owner-content-summary"><div><span>Seluruh berita</span><strong>{loading?'—':daftar.length}</strong></div><div><span>Terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='terbit').length}</strong></div><div><span>Belum terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='belum_terbit').length}</strong></div><div><span>Terjadwal</span><strong>{loading?'—':daftar.filter(b=>b.status==='terjadwal').length}</strong></div></div>
+      <div className="owner-content-filters"><input type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option><option value="terjadwal">Terjadwal</option></select></div>
       {!loading&&daftar.length>0&&!visible.length&&<p className="mut">Tidak ada berita yang cocok.</p>}
       <div className="owner-news-grid">{visible.map((b) => (
         <div key={b.id} className="card adm-row owner-news-row">
           <div className="ncover adm-thumb" style={coverStyle(b)}>{!b.gambar && b.emoji}</div>
           <div className="adm-info">
             <b>{b.judul}</b>
-            <small className="mut">{b.kategori} · {fmtTanggal(b.tanggal)}  · {b.status==='terbit'?'Terbit':'Belum terbit'}</small>
+            <small className="mut">{b.kategori} · {fmtTanggal(b.tanggal)}  · {b.status==='terjadwal'?'Terjadwal · '+b.publish_at.replace('T',' ')+' WIB':b.status==='terbit'?'Terbit':'Belum terbit'}</small>
           </div>
           <div className="adm-btns">
             {b.status==='terbit'&&<Link className="abtn ghost" to={`/berita/${b.slug}`} target="_blank">Lihat</Link>}
             <button type="button" className="abtn academy-edit" onClick={() => bukaForm(b)}>Ubah</button>
-            {b.status==='terbit'&&<button type="button" className="abtn danger academy-danger" onClick={() => hapus(b)}>Tarik publikasi</button>}
+            {['terbit','terjadwal'].includes(b.status)&&<button type="button" className="abtn danger academy-danger" onClick={() => hapus(b)}>Tarik publikasi</button>}
           </div>
         </div>
       ))}</div>
 
-      <div className={`toast${toast ? ' show' : ''}`}>{toast}</div>
+      {toast&&<div className="toast show" role="status">{toast}</div>}
     </div>
   )
 }

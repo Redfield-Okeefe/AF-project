@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {useNavigate} from 'react-router-dom'
-import {normalizeApiBase} from '../services/otp-contract.js'
+import {content} from '../services/content.js'
 import {getRole,getToken} from '../utils/auth.js'
 import {nextBroadcast} from '../utils/announcement-popup.js'
 import OwnerIcon from './OwnerIcon.jsx'
@@ -9,10 +9,10 @@ export default function AnnouncementPopup({userId,paused}){
  const [seen]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(v)?v.filter(x=>typeof x==='string'):[])}catch{return new Set()}})
  const [items,setItems]=useState([]),[current,setCurrent]=useState(null),[tick,setTick]=useState(0)
  useEffect(()=>{
-  let live=true,busy=false,token=getToken(),controller=null
-  async function refresh(){if(busy||!token||document.visibilityState!=='visible')return;busy=true;controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),12000);try{const response=await fetch(normalizeApiBase(import.meta.env.VITE_API_URL)+'/api/v1/me/announcements',{headers:{Authorization:'Bearer '+token},signal:controller.signal,cache:'no-store'});if(!response.ok)throw Error('Unavailable');const r=await response.json();if(live&&getToken()===token)setItems(r.ok&&Array.isArray(r.items)?r.items:[])}catch{if(live)setItems([])}finally{clearTimeout(timeout);busy=false;controller=null}}
+  let live=true,busy=false,token=getToken()
+  async function refresh(){if(busy||!token||document.visibilityState!=='visible')return;busy=true;try{const r=await content.announcements();if(live&&getToken()===token)setItems(r.ok&&Array.isArray(r.items)?r.items:[])}catch{if(live)setItems([])}finally{busy=false}}
   refresh();const timer=setInterval(refresh,15000);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh)
-  return()=>{live=false;controller?.abort();clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+  return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
  },[])
  useEffect(()=>{const t=setInterval(()=>setTick(v=>v+1),1500);return()=>clearInterval(t)},[])
  useEffect(()=>{

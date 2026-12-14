@@ -69,7 +69,7 @@ async function request(path, options = {}) {
 /* ---------- Fungsi publik ---------- */
 const remote=(path,method='GET',body)=>apiRequest(API_URL,'/api/v1'+path,{method,body,token:getToken()})
 export const newsApiEnabled=Boolean(API_URL)
-const mapNews=b=>({id:b.id,slug:b.slug,judul:b.title,kategori:b.category,tanggal:b.date,ringkas:b.summary||'',isi:b.content,gambar:b.cover_path||'',status:b.status,emoji:'📰',warna:'#e86b29,#7c3f17'})
+const mapNews=b=>({id:b.id,slug:b.slug,judul:b.title,kategori:b.category,tanggal:b.date,ringkas:b.summary||'',isi:b.content,gambar:b.cover_path||'',status:b.status,publish_at:b.publish_at||'',emoji:'📰',warna:'#e86b29,#7c3f17'})
 export async function listNews(owner=false) {
   if (API_URL) return (await remote(owner?'/owner/news':'/public/news')).items.map(mapNews)
   await wait()
@@ -86,7 +86,7 @@ export async function getNews(slug) {
 
 export async function saveNews(item) {
   if (API_URL) {
-    const b={title:item.judul,category:item.kategori,summary:item.ringkas,content:paragraf(item.isi).join('\n'),cover_path:item.gambar||'',date:item.tanggal,status:item.status||'belum_terbit'}
+    const b={title:item.judul,category:item.kategori,summary:item.ringkas,content:paragraf(item.isi).join('\n'),cover_path:item.gambar||'',date:item.tanggal,status:item.status||'belum_terbit',...(item.status==='terjadwal'?{publish_at:item.publish_at}:{})}
     return remote('/owner/news'+(item.id?'/'+item.id:''),item.id?'PUT':'POST',b)
   }
   await wait(300)

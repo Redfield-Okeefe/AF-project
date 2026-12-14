@@ -255,3 +255,39 @@
 @media(prefers-reduced-motion:reduce){.dash.bnr-hybrid[data-portal-role='owner'] .portal-main-content *,.bnr-broadcast,.bnr-section-enter{animation:none!important;transition:none!important}}
 
 .owner-program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}.dash.bnr-hybrid .owner-program-card{display:flex;flex-direction:column;gap:13px;margin:0;padding:16px;border-radius:12px}.owner-program-title{display:flex;align-items:center;gap:10px}.owner-program-title>div{flex:1;min-width:0;overflow-wrap:anywhere}.owner-program-title p{margin:2px 0 0}.owner-program-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;background:var(--bg2);border-radius:8px}.owner-program-meta>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.owner-program-meta small{font-size:11px;color:var(--mut)}.owner-program-meta b{font-size:13px}.owner-program-desc{white-space:pre-wrap;overflow-wrap:anywhere}.owner-program-card .adm-btns{margin-top:auto;justify-content:flex-start;flex-wrap:wrap}.dash.bnr-hybrid[data-portal-role='owner'] .academy-refined .abtn.academy-edit:not(:disabled):hover{background:var(--owner-edit);color:var(--owner-edit-ink);filter:brightness(.94)}
+
+/* FM-02.5 — responsive foundations and auth layout. */
+.dash.bnr-hybrid .toast:not(.show),.dash.bnr-hybrid .toast:empty{display:none!important}
+.dash.bnr-hybrid .toast.show{position:fixed;left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 32px));transform:none!important;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:12px 16px;box-shadow:0 8px 24px #0003;overflow-wrap:anywhere;animation:bnr-owner-in .2s ease-out both;z-index:90}
+.dash.owner-portal.bnr-hybrid .main{width:auto!important;min-width:0;max-width:calc(100% - var(--side));box-sizing:border-box}
+.dash.owner-portal.bnr-hybrid .portal-main-content{width:100%;min-width:0;box-sizing:border-box}
+.dash.bnr-hybrid .portal-main-content>.bnr-enter,.dash.bnr-hybrid .portal-main-content .view{min-width:0;max-width:100%}
+.dash.bnr-hybrid .owner-content-summary>div{min-width:0}
+.dash.bnr-hybrid .owner-content-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);min-width:0}
+.dash.bnr-hybrid .owner-content-filters :is(input,select){width:100%;max-width:100%;min-width:0}
+.dash.bnr-hybrid .owner-people-refined .adm-row{flex-wrap:wrap;min-width:0}
+.dash.bnr-hybrid .owner-people-refined .adm-info{flex:1 1 230px;min-width:0}
+.dash.bnr-hybrid .owner-people-refined .adm-btns{flex-wrap:wrap;max-width:100%}
+.dash.owner-portal.bnr-hybrid[data-portal-role='owner'] .academy-refined .abtn.academy-edit:not(:disabled){background:#2864ab!important;border-color:#2864ab!important;color:#fff!important}
+.dash.owner-portal.bnr-hybrid[data-theme='dark'][data-portal-role='owner'] .academy-refined .abtn.academy-edit:not(:disabled){background:#397ac9!important;border-color:#397ac9!important;color:#fff!important}
+.dash.owner-portal.bnr-hybrid[data-portal-role='owner'] .academy-refined .abtn.academy-edit:not(:disabled):hover{filter:brightness(1.12)}
+.login.auth-login-page.bnr-auth-v2{padding:28px clamp(14px,4vw,44px);min-height:calc(100dvh - 85px)}
+.bnr-auth-shell{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1fr);width:min(940px,100%);border:1px solid var(--bd);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 12px 40px #0001}
+.bnr-auth-aside{display:flex;flex-direction:column;justify-content:space-between;gap:38px;background:#152335;color:#f4f7fc;padding:36px;min-height:480px}
+.bnr-auth-brand,.bnr-auth-mobile-brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.025em}.bnr-auth-brand .logo-img,.bnr-auth-mobile-brand .logo-img{width:34px;height:42px;object-fit:contain}
+.bnr-auth-aside h1{font-size:clamp(26px,3vw,40px);line-height:1.12;letter-spacing:-.04em;margin:12px 0 16px;font-weight:780}
+.bnr-auth-aside p{line-height:1.65;color:#bac8d9;font-size:15px}.bnr-auth-aside span{font-size:11px;letter-spacing:.12em;font-weight:750;color:#ffad75}.bnr-auth-aside small{color:#aebdd0;font-size:12px}
+.login.auth-login-page.bnr-auth-v2 .auth-login-card{width:100%;margin:0;padding:clamp(24px,4vw,42px);border:0;border-radius:0;box-shadow:none;min-width:0}
+.bnr-auth-v2 .auth-login-card .auth-login-mark{margin:16px 0 10px;width:42px;height:42px;border-radius:10px}
+.login.bnr-auth-v2 .auth-login-card h2{text-align:left;font-size:clamp(24px,3vw,30px);letter-spacing:-.03em}
+.login.bnr-auth-v2 .auth-login-card .sub{text-align:left;margin:8px 0 22px}
+.bnr-auth-back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);align-self:flex-start;text-decoration:none}
+.bnr-auth-mobile-brand{display:none}.bnr-auth-v2 .auth-input-wrap{min-width:0}.bnr-auth-v2 .auth-input-wrap input{min-width:0;width:100%}
+.login.bnr-auth-v2 .auth-login-submit{border-radius:9px;background:#f47e35!important;color:#242018!important;min-height:48px}
+.bnr-portal-v2 .portal-card{border-radius:12px;box-shadow:none;transition:background-color .18s,border-color .18s,transform .18s}
+.bnr-portal-v2 .portal-card:hover{transform:translateY(-3px);border-color:var(--ac)}
+@media(max-width:900px){.dash.owner-portal.bnr-hybrid .main{max-width:100%}}
+@media(max-width:650px){.bnr-auth-shell{grid-template-columns:1fr;max-width:440px}.bnr-auth-aside{display:none}.bnr-auth-mobile-brand{display:flex;margin-bottom:15px}.dash.bnr-hybrid .owner-content-filters{grid-template-columns:1fr}.dash.bnr-hybrid .toast.show{right:12px;max-width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){.bnr-auth-v2 *,.bnr-portal-v2 *,.dash.bnr-hybrid .toast.show{animation:none!important;transition:none!important}}
+
+.dash.bnr-hybrid .toast.show{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto}.dash.bnr-hybrid .owner-content-summary>a{align-self:center}.dash.bnr-hybrid .academy-toolbar{flex-wrap:wrap}.dash.bnr-hybrid .owner-content-summary a.abtn{white-space:normal}

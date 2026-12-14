@@ -17,7 +17,7 @@ export default function LoginPortal() {
   useEffect(() => { document.title = `Portal Login — ${SITE.name} Academy` }, [])
 
   return (
-    <div className="portal">
+    <div className="portal bnr-portal-v2">
       <div className="portal-theme-toggle"><ThemeToggle /></div>
       <Link className="portal-back" to="/">← Beranda</Link>
       <div className="portal-in">
