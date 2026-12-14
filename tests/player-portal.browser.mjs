@@ -13,7 +13,7 @@ const invoice={id:'inv-paid',title:'Iuran latihan lunas',full_name:user.nama,inv
 const unpaid={...invoice,id:'inv-unpaid',title:'Iuran belum lunas',invoice_number:'BNR-UJI-002',status:'diterbitkan',verified_amount:'0',payments:[]}
 const dashboard={period:month,classes:[klass],sessions:{total:1,scheduled:0,completed:1,canceled:0},attendance:{hadir:1,izin:0,sakit:0,alpa:0,recorded:1,unrecorded:1,percentage:100},weeks:[{label:'1–7',recorded:1,hadir:1},{label:'8–14',recorded:0,hadir:0}],upcoming_count:0,upcoming:[],assessments:{count:1,average:7.5},announcements:{active:0,latest:[]}}
 export async function runPlayerPortalChecks(browser,origin){
- for(const width of [360,390,1440])for(const theme of ['light','dark']){
+ for(const width of [320,360,390,430,768,1440])for(const theme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',isMobile:width<500,hasTouch:width<500})
   try{
    await context.addInitScript(({key,user,theme})=>{localStorage.setItem(key,JSON.stringify({token:'fixture.test.token',role:'player',user}));localStorage.setItem('bnr_academy_theme',theme)},{key:sessionKey,user,theme})
@@ -28,14 +28,15 @@ export async function runPlayerPortalChecks(browser,origin){
    })
    const page=await context.newPage(),errors=[]
    page.on('pageerror',e=>errors.push(e.message))
-   for(const [path,selector] of [['ringkasan','.op-kpis'],['jadwal','.player-agenda-row'],['kehadiran','.player-attendance-summary'],['penilaian','.player-assessment'],['bayar','.finance-invoice'],['biodata','.bnr-player-bio .profile']]){
+   for(const [path,selector] of [['ringkasan','.player-home-stats'],['jadwal','.player-agenda-row'],['kehadiran','.player-attendance-summary'],['penilaian','.player-assessment'],['bayar','.finance-invoice'],['biodata','.bnr-player-bio .profile']]){
     await page.goto(origin+'/dashboard/'+path)
     await page.locator(selector).first().waitFor()
     await page.locator('html[data-theme="'+theme+'"]').waitFor()
     await page.evaluate(()=>document.fonts.ready)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,path+' overflow '+width+'/'+theme)
     const heading=await page.locator('.portal-topbar-heading').boundingBox(),actions=await page.locator('.portal-header-actions').boundingBox()
-    if(width<500)assert.ok(heading.x+heading.width<=actions.x+1,path+' mobile header overlap')
+    if(width<=900){assert.ok(heading.x+heading.width<=actions.x+1,path+' mobile header overlap');assert.equal(await page.locator('.bnr-mobile-quick').count(),0,'no player bottom navigation');assert.ok(parseFloat(await page.locator('.portal-main-content').evaluate(el=>getComputedStyle(el).paddingBottom))<50,'no bottom navigation spacer')}
+    if(path==='ringkasan'&&width<=900){await page.getByRole('button',{name:'Buka menu portal'}).click();await page.getByRole('navigation',{name:'Menu Pemain'}).getByRole('link',{name:'Jadwal',exact:true}).click();await page.waitForURL('**/dashboard/jadwal');await page.locator('.player-agenda-row').first().waitFor();await page.goto(origin+'/dashboard/ringkasan');await page.locator('.player-home-stats').waitFor()}
     if(path==='jadwal'){
      const date=await page.locator('.player-date-tile').first().boundingBox(),copy=await page.locator('.player-row-copy').first().boundingBox()
      assert.ok(copy.x-date.x-date.width>=0&&copy.x-date.x-date.width<=20,'schedule date gap')
@@ -56,7 +57,7 @@ export async function runPlayerPortalChecks(browser,origin){
      assert.equal(await due.locator('.bnr-qris-method').count(),1)
     }
     if(path==='biodata'){await page.getByRole('button',{name:'Ubah data pribadi',exact:true}).click();await page.getByLabel('Nama lengkap').waitFor();assert.equal(await page.getByLabel('Tanggal lahir').isDisabled(),true);await page.getByRole('button',{name:'Batal',exact:true}).click()}
-    if(width!==360)await page.screenshot({path:'artifacts/login-mobile/player-'+width+'-'+theme+'-'+path+'.png',fullPage:true})
+    if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-'+width+'-'+theme+'-'+path+'.png',fullPage:true})
     console.log('PASS player',width,theme,path)
    }
    assert.equal(writes,0,'Fixture must not write')

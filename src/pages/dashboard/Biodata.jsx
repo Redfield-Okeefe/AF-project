@@ -139,7 +139,7 @@ export default function Biodata() {
             <h3 ref={editHeading} tabIndex={-1}>Ubah data pribadi</h3>
             {error && <div className="alert err">{error}</div>}
 
-            <p className="sec-title">Informasi pemain</p>{import.meta.env.VITE_API_URL&&<p className="mut small">Tanggal lahir dan jenis kelamin dikunci agar aturan usia/kategori kelas tetap konsisten.</p>}
+            <p className="sec-title">Informasi pemain</p>{import.meta.env.VITE_API_URL&&<p className="mut small">Untuk mengubah tanggal lahir atau jenis kelamin, hubungi Owner.</p>}
             <label>Nama lengkap
               <input value={draft.nama} onChange={set('nama')} maxLength={80} autoComplete="name" />
             </label>
@@ -186,9 +186,9 @@ export default function Biodata() {
               <textarea rows={3} value={draft.alamat} onChange={set('alamat')} maxLength={250} />
             </label>
 
-            <div className="adm-actions">
-              <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</button>
+            <div className="adm-actions player-bio-actions">
               <button type="button" className="abtn ghost" onClick={() => setEdit(false)} disabled={saving}>Batal</button>
+              <button type="submit" className="abtn academy-success success" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
             </div>
           </form>
         ) : (

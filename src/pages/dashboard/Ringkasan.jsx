@@ -1,4 +1,4 @@
-import OperationalDashboard from '../academy/OperationalDashboard.jsx'
+import PlayerOverview from './PlayerOverview.jsx'
 import {academyApiEnabled} from '../../services/academy.js'
 import { Link, useOutletContext } from 'react-router-dom'
 import Reveal from '../../components/Reveal.jsx'
@@ -7,7 +7,7 @@ import OwnerLiveClock from '../../components/OwnerLiveClock.jsx'
 import { ambilAkun, ambilKelas, bulanIni, iso, listSesi, listTagihan, statPemain, useDb } from '../../services/db.js'
 import { fmtTanggal, rupiah } from '../../utils/format.js'
 
-export default function Ringkasan(){return academyApiEnabled?<OperationalDashboard role="pemain"/>:<RingkasanDemo/>}
+export default function Ringkasan(){return academyApiEnabled?<PlayerOverview/>:<RingkasanDemo/>}
 function RingkasanDemo() {
   useDb()
   const { profil } = useOutletContext()
