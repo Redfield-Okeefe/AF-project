@@ -62,14 +62,16 @@ export default function Login() {
   return (
     <div className="login auth-login-page bnr-auth-v2" data-role={peran}>
       <LoginNavigation to="/login" label="Semua portal"/>
-      <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading}>
+      <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading} aria-labelledby="bnr-login-title">
         <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div>
-        <div className="auth-login-mark"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'ball'} size={25} strokeWidth={1.7}/></div>
-        <h2>{cfg.judul}</h2>
-        <p className="sub">{cfg.sub}</p>
+        <div className="bnr-auth-intro">
+          <div className="auth-login-mark" aria-hidden="true"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'jersey'} size={25} strokeWidth={1.7}/></div>
+          <h2 id="bnr-login-title">{cfg.judul}</h2>
+          <p className="sub">{cfg.sub}</p>
+        </div>
         {!BACKEND&&<p className="mut small" role="status">Layanan masuk belum tersedia. Silakan coba kembali nanti.</p>}
         <label className="auth-input-label" htmlFor="auth-email">Email</label>
-        <div className="auth-input-wrap"><OwnerIcon name="mail" size={20}/><input id="auth-email" name="email" type="email" required value={form.email} placeholder="nama@email.com" autoComplete="username"
+        <div className="auth-input-wrap"><OwnerIcon name="mail" size={20}/><input id="auth-email" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} required value={form.email} placeholder="nama@email.com" autoComplete="username"
           onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
         <label className="auth-input-label" htmlFor="auth-password">Password</label>
         <div className="auth-input-wrap"><OwnerIcon name="lock" size={20}/><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} required value={form.password} placeholder="Masukkan password" autoComplete="current-password"

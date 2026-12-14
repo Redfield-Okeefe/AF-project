@@ -195,7 +195,7 @@ img,svg,video,canvas{max-width:100%}
   .portal-txt b{font-size:17px}
   .portal-txt small{font-size:12px}
   .portal-arr{display:none!important}
-  .login.auth-login-page{min-height:calc(100dvh - 68px);padding:28px 14px!important}
+  .login.auth-login-page:not(.bnr-auth-v2){min-height:calc(100dvh - 68px);padding:28px 14px!important}
   .login.auth-login-page .auth-login-card{max-width:100%;padding:25px 19px;border-radius:21px}
   .login .auth-input-wrap{min-height:52px}
   .login .auth-input-wrap input{font-size:16px}

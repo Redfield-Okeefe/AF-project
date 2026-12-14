@@ -1,0 +1,40 @@
+name: Mobile login browser checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/login-mobile.browser.mjs'
+      - '.github/workflows/login-mobile-check.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'index.html'
+      - 'public/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_API_URL: 'https://api.example.test'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Install test-only browser runner
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node tests/login-mobile.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-browser-screenshots
+          path: artifacts/login-mobile/
+          if-no-files-found: ignore
