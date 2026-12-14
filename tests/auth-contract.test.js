@@ -29,3 +29,13 @@ test('legacy demo sessions ignored, separate sessions per backend, no dummy toke
  assert.equal(cloud.read().role,'owner');assert.equal(cloud.read().user.id,user.id);assert.equal(cloud.read().user.email,user.email);assert.equal(cloud.read().user.nama,'Updated');
  cloud.clear();assert.equal(cloud.read(),null);assert.equal(s.getItem('af_token'),'demo');
 });
+
+import {sessionCheckMessage,sessionMustSignOut} from '../src/utils/session-check.js';
+test('session verification distinguishes invalid credentials from temporary failures',()=>{
+ for(const status of [401,403])assert.equal(sessionMustSignOut({status}),true);
+ for(const status of [undefined,429,500,502,503,504])assert.equal(sessionMustSignOut({status}),false);
+ assert.match(sessionCheckMessage(new Error('network'),true),/belum selesai/);
+ assert.match(sessionCheckMessage({status:429}),/Terlalu banyak/);
+ assert.match(sessionCheckMessage({status:401}),/tidak lagi berlaku/);
+ assert.doesNotMatch(sessionCheckMessage(new Error('internal backend hostname')),/backend|hostname/);
+});
