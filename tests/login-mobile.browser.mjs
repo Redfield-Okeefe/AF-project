@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
+import {runLogoutChecks} from './logout-confirmation.browser.mjs'
 
 const origin='http://127.0.0.1:4175'
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4175','--strictPort'],{stdio:'inherit'})
@@ -13,6 +14,7 @@ try {
  assert.ok(ready,'Vite preview did not start')
  browser=await chromium.launch({headless:true})
  await mkdir('artifacts/login-mobile',{recursive:true})
+ await runLogoutChecks(browser,origin)
  for(const width of [320,360,390,430,768,1440]){
   for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height:width<=430?740:900},deviceScaleFactor:1,isMobile:width<=430,hasTouch:width<=430,reducedMotion:'reduce'})

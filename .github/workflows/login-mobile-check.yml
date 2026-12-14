@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/login-mobile.browser.mjs'
+      - 'tests/logout-confirmation.browser.mjs'
       - '.github/workflows/login-mobile-check.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -16,7 +17,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
       VITE_API_URL: 'https://api.example.test'

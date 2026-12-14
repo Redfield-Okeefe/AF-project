@@ -1,11 +1,10 @@
 import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import PortalLayout from '../../components/PortalLayout.jsx'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
 import { ambilAkun, useDb } from '../../services/db.js'
-import { clearSession, getUser, setSession } from '../../utils/auth.js'
-import { logoutAccount } from '../../services/accountSecurity.js'
+import { getUser, setSession } from '../../utils/auth.js'
+import LogoutConfirmation from '../../components/LogoutConfirmation.jsx'
 import { coachApiEnabled, coachStatus } from '../../services/coach.js'
 
 const menu = [
@@ -25,7 +24,7 @@ const PESAN = {
 
 export default function PelatihLayout() {
   useDb() // status berubah otomatis saat owner menyetujui
-  const nav = useNavigate()
+  const [logoutOpen,setLogoutOpen]=useState(false)
   const [remote, setRemote] = useState(null)
   const [remoteError, setRemoteError] = useState('')
   useEffect(() => {
@@ -53,7 +52,6 @@ export default function PelatihLayout() {
   if(coachApiEnabled&&!akun&&!remoteError)return <div className="wait-page"><LoadingState label="Memeriksa akun Anda…" variant="panel"/></div>
 
   const [ikon, judul, isi] = akun ? PESAN[akun.status] || PESAN.menunggu : ['user', 'Akun tidak ditemukan', 'Silakan login ulang atau daftar sebagai pelatih.']
-  const keluar = async () => { if(coachApiEnabled) {try{await logoutAccount()}catch(e){if(e.status!==401)window.alert('Server tidak dapat mencabut seluruh sesi. Sesi browser ini akan diakhiri.')}} clearSession(); nav('/') }
   return (
     <div className="wait-page">
       <div className="card">
@@ -63,7 +61,8 @@ export default function PelatihLayout() {
         {akun?.status === 'ditolak' && akun.alasan && <div className="alert err">Alasan: {akun.alasan}</div>}
         {coachApiEnabled && !akun && <p className="mut">{remoteError || 'Memeriksa status akun...'}</p>}
         {akun && <p className="mut small">Terdaftar sebagai <b>{akun.nama}</b> ({akun.email})</p>}
-        <button type="button" className="abtn ghost" onClick={keluar}>Keluar</button>
+        <button type="button" className="abtn ghost" aria-haspopup="dialog" onClick={()=>setLogoutOpen(true)}>Keluar</button>
+        {logoutOpen&&<LogoutConfirmation roleLabel="Pelatih" apiEnabled={coachApiEnabled} onDismiss={()=>setLogoutOpen(false)}/>}
       </div>
     </div>
   )

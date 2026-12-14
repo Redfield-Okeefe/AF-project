@@ -3,7 +3,8 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import AnnouncementPopup from './AnnouncementPopup.jsx'
 import { clearSession, getUser } from '../utils/auth.js'
-import { accountApiEnabled, logoutAccount } from '../services/accountSecurity.js'
+import { accountApiEnabled } from '../services/accountSecurity.js'
+import LogoutConfirmation from './LogoutConfirmation.jsx'
 import ChangePassword from './ChangePassword.jsx'
 import { SITE } from '../data/config.js'
 import Avatar from './Avatar.jsx'
@@ -23,7 +24,8 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   const sidebar=useRef(null), main=useRef(null), trigger=useRef(null), closeButton=useRef(null)
   const drawer=mobile&&open
   const [security,setSecurity]=useState(false)
-  const [logoutBusy,setLogoutBusy]=useState(false)
+  const [logoutOpen,setLogoutOpen]=useState(false)
+  const logoutButton=useRef(null)
   const { pathname } = useLocation()
   const nav = useNavigate()
   const { setTheme, theme } = useTheme()
@@ -77,12 +79,8 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   const quickMenu=ownerMode?[]:menu.filter(m=>(roleLabel.toLowerCase()==='pelatih'?['beranda','jadwal','absensi']:['ringkasan','jadwal','bayar']).includes(m.to))
 
   const finishLogout=()=>{clearSession();nav('/login')}
-  const logout = async () => {
-    if (logoutBusy || !window.confirm(accountApiEnabled?'Keluar dari semua sesi akun?':'Yakin ingin keluar?')) return
-    setLogoutBusy(true)
-    if(accountApiEnabled){try{await logoutAccount()}catch(e){if(e.status!==401)window.alert('Server tidak dapat mencabut seluruh sesi. Sesi browser ini akan diakhiri.')}}
-    clearSession();nav('/')
-  }
+  const askLogout=()=>{setOpen(false);setLogoutOpen(true)}
+  const cancelLogout=()=>{setLogoutOpen(false);requestAnimationFrame(()=>{(window.matchMedia('(max-width: 900px)').matches?trigger.current:logoutButton.current)?.focus({preventScroll:true})})}
 
   return (
     <div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}>
@@ -104,7 +102,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
         </nav>
         <div className="sidebar-bottom"><span className="sidebar-version">{SITE.name} Academy · Portal</span>
         {accountApiEnabled && <button type="button" className="item" onClick={()=>{setSecurity(x=>!x);setOpen(false)}}><span className="menu-icon"><OwnerIcon name="lock" size={19}/></span><span className="menu-label">Ubah Password</span></button>}
-        <button disabled={logoutBusy} className="item logout" onClick={logout}><span className="menu-icon"><OwnerIcon name="logout" size={19} /></span><span className="menu-label">Keluar</span></button></div>
+        <button ref={logoutButton} type="button" className="item logout" aria-haspopup="dialog" onClick={askLogout}><span className="menu-icon"><OwnerIcon name="logout" size={19} /></span><span className="menu-label">Keluar</span></button></div>
       </aside>
       <div className={`overlay${drawer ? ' show' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
 
@@ -129,7 +127,8 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
         </div>
       </main>
       {!ownerMode&&mobile&&!drawer&&<nav className="bnr-mobile-quick" aria-label="Navigasi cepat">{quickMenu.map(m=><NavLink key={m.to} to={m.to} className={({isActive})=>isActive?'is-active':''}><OwnerIcon name={m.ownerIcon||'overview'} size={20}/><span>{m.to==='ringkasan'||m.to==='beranda'?'Beranda':m.to==='bayar'?'Tagihan':m.label}</span></NavLink>)}<button type="button" onClick={()=>setOpen(true)} aria-controls="portal-sidebar" aria-expanded={drawer}><OwnerIcon name="menu" size={20}/><span>Menu</span></button></nav>}
-      {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security}/>}
+      {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security||logoutOpen}/>}
+      {logoutOpen&&<LogoutConfirmation roleLabel={roleLabel} apiEnabled={accountApiEnabled} onDismiss={cancelLogout}/>}
     </div>
   )
 }
