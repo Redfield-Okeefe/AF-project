@@ -86,10 +86,10 @@ export default function Pelatih() {
               {p.status === 'ditolak' && p.alasan && <small className="mut">Alasan: {p.alasan}</small>}
             </div>
             <div className="adm-btns">
-              {coachApiEnabled&&p.status==='aktif'&&<Link className="abtn ghost" to="/owner/akademi">Atur penugasan</Link>}
+              {coachApiEnabled&&p.status==='aktif'&&<Link className="abtn academy-edit" to="/owner/akademi">Atur penugasan</Link>}
               {p.status === 'aktif'
                 ? <button type="button" disabled={busy} className="abtn danger" onClick={() => ubah(p, 'nonaktif')}>Nonaktifkan</button>
-                : <button type="button" disabled={busy} className="abtn ghost" onClick={() => ubah(p, 'aktif')}>{p.status === 'ditolak' ? 'Setujui' : 'Aktifkan'}</button>}
+                : <button type="button" disabled={busy} className="abtn success academy-success" onClick={() => ubah(p, 'aktif')}>{p.status === 'ditolak' ? 'Setujui' : 'Aktifkan'}</button>}
             </div>
           </div>
         )

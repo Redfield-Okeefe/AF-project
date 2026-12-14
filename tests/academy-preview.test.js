@@ -12,3 +12,12 @@ test('hybrid navigation retains every existing route and badge exactly once',()=
 
 import {scheduleError,wibLocal} from '../src/utils/content-schedule.js';
 test('publication validation matches WIB without device timezone dependency',()=>{const now=Date.parse('2026-12-14T05:00:00Z');assert.equal(wibLocal(now),'2026-12-14T12:00');assert.equal(scheduleError('2026-12-14T12:01',now),'');for(const v of ['', '2026-12-14T12:00','2026-12-14T11:59','2026-02-30T12:00','2026-12-14T24:00','2028-01-01T12:00','2026-12-15T09:00Z'])assert.notEqual(scheduleError(v,now),'');});
+
+import {readFileSync as readPaletteFile} from 'node:fs';
+test('solid action palette keeps normal text contrast >= 4.5 in both themes',()=>{
+ const source=readPaletteFile(new URL('../src/styles/bnr-workspace-polish.css',import.meta.url),'utf8');
+ const tokens=selector=>Object.fromEntries([...source.split(selector+'{').at(-1).split('}')[0].matchAll(/(--bnr-[\w-]+):#([0-9a-f]{6})/gi)].map(m=>[m[1],m[2]]));
+ const light=tokens(':root[data-theme]'),dark={...light,...tokens(":root[data-theme='dark']")};
+ const luminance=hex=>{const v=hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+ for(const palette of [light,dark])for(const action of ['orange','orange-hover','blue','green','red','purple','secondary']){const bg=luminance(palette['--bnr-solid-'+action]),fg=luminance(palette[action.startsWith('orange')?'--bnr-solid-ink':'--bnr-action-white']);assert.ok((Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5,action);}
+});
