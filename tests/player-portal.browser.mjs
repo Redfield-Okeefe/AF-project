@@ -37,6 +37,8 @@ export async function runPlayerPortalChecks(browser,origin){
     const heading=await page.locator('.portal-topbar-heading').boundingBox(),actions=await page.locator('.portal-header-actions').boundingBox()
     if(width<=900){assert.ok(heading.x+heading.width<=actions.x+1,path+' mobile header overlap');assert.equal(await page.locator('.bnr-mobile-quick').count(),0,'no player bottom navigation');assert.ok(parseFloat(await page.locator('.portal-main-content').evaluate(el=>getComputedStyle(el).paddingBottom))<50,'no bottom navigation spacer')}
     if(path==='ringkasan'&&width<=900){await page.getByRole('button',{name:'Buka menu portal'}).click();await page.getByRole('navigation',{name:'Menu Pemain'}).getByRole('link',{name:'Jadwal',exact:true}).click();await page.waitForURL('**/dashboard/jadwal');await page.locator('.player-agenda-row').first().waitFor();await page.goto(origin+'/dashboard/ringkasan');await page.locator('.player-home-stats').waitFor()}
+    const reload=page.locator('button.bnr-reload').first()
+    if(await reload.count()){assert.equal(await reload.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','reload transparent');if(path==='ringkasan'&&width>360){const monthBox=await page.getByLabel('Bulan ringkasan').boundingBox(),reloadBox=await reload.boundingBox();assert.ok(Math.abs(monthBox.y+monthBox.height-reloadBox.y-reloadBox.height)<=2,'aligned month and refresh')}}
     if(path==='jadwal'){
      const date=await page.locator('.player-date-tile').first().boundingBox(),copy=await page.locator('.player-row-copy').first().boundingBox()
      assert.ok(copy.x-date.x-date.width>=0&&copy.x-date.x-date.width<=20,'schedule date gap')
@@ -52,6 +54,10 @@ export async function runPlayerPortalChecks(browser,origin){
      await paid.getByRole('button',{name:'Lihat rincian',exact:true}).click()
      assert.equal(await paid.locator('.bnr-qris-method').count(),0)
      assert.match(await paid.locator('.finance-payment').innerText(),/Terverifikasi/)
+     assert.equal(await paid.getByRole('heading',{name:'Rincian tagihan',exact:true}).count(),1)
+     assert.equal(await paid.getByRole('heading',{name:'Riwayat pembayaran',exact:true}).count(),1)
+     assert.equal(await paid.locator('.player-payment-meta').count(),1)
+     assert.equal(await paid.locator('.player-payment-reference').count(),1)
      const due=page.locator('.finance-invoice').filter({hasText:'Iuran belum lunas'})
      await due.getByRole('button',{name:'Bayar / rincian',exact:true}).click()
      assert.equal(await due.locator('.bnr-qris-method').count(),1)

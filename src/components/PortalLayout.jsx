@@ -122,7 +122,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
         <div className="portal-main-content">
           {/* key = pathname supaya animasi masuk ulang tiap pindah menu */}
           {security&&<ChangePassword onComplete={finishLogout} onClose={()=>setSecurity(false)}/>}
-          {profileError&&<div className="alert err" role="alert">{profileError} <button className="abtn ghost" onClick={()=>setProfileRevision(v=>v+1)}>Muat ulang profil</button></div>}
+          {profileError&&<div className="alert err" role="alert">{profileError} <button className="abtn ghost bnr-reload" onClick={()=>setProfileRevision(v=>v+1)}>Muat ulang profil</button></div>}
           {!profileReady&&!profileError?<LoadingState label="Menyiapkan profil Anda…" variant="panel"/>:<div className="bnr-enter" key={pathname}><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet context={{ profil, simpan, profileReady }} /></Suspense></div>}
         </div>
       </main>

@@ -8,7 +8,7 @@ import {playerDate,playerMonth,playerTime,scoreFields,scoreAverage,attendanceTot
 const statuses={terjadwal:'Terjadwal',selesai:'Selesai',dibatalkan:'Dibatalkan',hadir:'Hadir',izin:'Izin',sakit:'Sakit',alpa:'Alpa'}
 const tone={terjadwal:'blue',selesai:'green',dibatalkan:'red',hadir:'green',izin:'blue',sakit:'amber',alpa:'red'}
 function Status({value}){return <span className={'player-status tone-'+(tone[value]||'neutral')}><i aria-hidden="true"/>{statuses[value]||'Belum dicatat'}</span>}
-function Head({title,description,state}){return <header className="player-section-head"><div><h2>{title}</h2><p>{description}</p></div><button type="button" className="abtn ghost" disabled={state.loading} onClick={state.reload}>Muat ulang</button></header>}
+function Head({title,description,state}){return <header className="player-section-head"><div><h2>{title}</h2><p>{description}</p></div><button type="button" className="abtn ghost bnr-reload" disabled={state.loading} onClick={state.reload}>Muat ulang</button></header>}
 function Empty({text}){return <div className="player-empty"><OwnerIcon name="calendar" size={22}/><p>{text}</p></div>}
 function DateTile({day}){return <time dateTime={day} className="player-date-tile"><b>{playerDate(day,{day:'numeric'})}</b><small>{playerDate(day,{month:'short'})}</small></time>}
 function MonthFilter({value,onChange,months}){return <label>Periode<select aria-label="Periode" value={value} onChange={e=>onChange(e.target.value)}><option value="">Semua periode</option>{months.map(m=><option key={m} value={m}>{playerMonth(m)}</option>)}</select></label>}

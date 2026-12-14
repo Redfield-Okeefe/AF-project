@@ -24,5 +24,5 @@ export function Empty({when,children}){return when?<div className="card"><p clas
 
 // Shared heading and action group, not three independently spaced flex items.
 export function AcademyToolbar({title,description,loading,onReload,children}){
- return <div className="academy-toolbar academy-list-heading academy-toolbar-grouped"><div className="academy-toolbar-copy"><h3>{title}</h3>{description&&<p className="mut small">{description}</p>}</div><div className="academy-toolbar-actions">{onReload&&<button type="button" className="abtn ghost" disabled={loading} onClick={onReload}>{loading?'Memuat…':'Muat ulang'}</button>}{children}</div></div>
+ return <div className="academy-toolbar academy-list-heading academy-toolbar-grouped"><div className="academy-toolbar-copy"><h3>{title}</h3>{description&&<p className="mut small">{description}</p>}</div><div className="academy-toolbar-actions">{onReload&&<button type="button" className="abtn ghost bnr-reload" disabled={loading} onClick={onReload}>{loading?'Memuat…':'Muat ulang'}</button>}{children}</div></div>
 }

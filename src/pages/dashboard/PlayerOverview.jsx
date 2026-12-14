@@ -15,7 +15,7 @@ export default function PlayerOverview(){
  return <div className="view active player-screen player-home">
   <header className="player-home-welcome"><div><h2>Halo, {profil?.nama||'Pemain'}</h2><p>Siap untuk latihan berikutnya?</p></div><time dateTime={localDay()}>{playerDate(localDay(),{weekday:'long',day:'numeric',month:'long'})}</time></header>
   <Notice state={state}/>
-  {state.error&&<button type="button" className="abtn ghost player-retry" onClick={state.reload}>Muat ulang</button>}
+  {state.error&&<button type="button" className="abtn ghost player-retry bnr-reload" onClick={state.reload}>Muat ulang</button>}
   {d&&<>
    <div className="player-home-grid">
     <section className="player-home-panel player-next">
@@ -25,7 +25,7 @@ export default function PlayerOverview(){
     <section className="player-home-panel player-home-class"><div className="player-home-heading"><h3>Kelas saya</h3><OwnerIcon name="layers" size={20}/></div>{d.classes.length?d.classes.map(c=><div className="player-home-class-row" key={c.id}><OwnerIcon name="jersey" size={21}/><b>{c.name}</b></div>):<p>Belum ditempatkan di kelas.</p>}<Link to="/dashboard/jadwal">Lihat jadwal kelas <OwnerIcon name="chevron" size={15}/></Link></section>
    </div>
    <section className="player-home-panel player-period-panel">
-    <header className="player-home-heading player-period-heading"><div><h3>Ringkasan latihan</h3><p>{playerMonth(month)}</p></div><div className="player-period-controls"><label><span>Bulan</span><input type="month" aria-label="Bulan ringkasan" value={month} max={localDay().slice(0,7)} onChange={e=>{if(e.target.value)setMonth(e.target.value)}}/></label><button type="button" className="abtn ghost" disabled={state.loading} onClick={state.reload}>Muat ulang</button></div></header>
+    <header className="player-home-heading player-period-heading"><div><h3>Ringkasan latihan</h3><p>{playerMonth(month)}</p></div><div className="player-period-controls"><label><span>Bulan</span><input type="month" aria-label="Bulan ringkasan" value={month} max={localDay().slice(0,7)} onChange={e=>{if(e.target.value)setMonth(e.target.value)}}/></label><button type="button" className="abtn ghost bnr-reload" disabled={state.loading} onClick={state.reload}>Muat ulang</button></div></header>
     <div className="player-home-stats">{stats.map(([icon,label,value,to])=><Link to={'/dashboard/'+to} key={label} className="player-home-stat"><OwnerIcon name={icon} size={20}/><div><span>{label}</span><strong>{value}</strong></div><OwnerIcon name="chevron" size={15}/></Link>)}</div>
     <div className="player-home-attendance"><div><h4>Kehadiran</h4><p>{a.hadir} dari {a.recorded} sesi tercatat</p></div><strong>{a.percentage==null?'—':a.percentage+'%'}</strong><progress className="player-progress" aria-label="Persentase kehadiran" max="100" value={a.percentage??0}/><Link to="/dashboard/kehadiran">Riwayat kehadiran <OwnerIcon name="chevron" size={15}/></Link></div>
    </section>
