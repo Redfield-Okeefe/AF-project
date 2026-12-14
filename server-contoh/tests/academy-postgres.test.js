@@ -30,6 +30,15 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   const {program:{id:pid}}=await call('owner','POST','/owner/programs',201,{name:'Junior test',min_age_years:6,max_age_years:14,weekly_sessions:2,display_fee:200000});
   async function child(u,name){const birth=(await db.query("SELECT ((clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date-interval '10 years')::date AS d")).rows[0].d;const {rows:[p]}=await db.query("INSERT INTO players(user_id,full_name,gender,birth_date,status) VALUES($1,$2,'Laki-laki',$3,'aktif') RETURNING id",[u.id,name,birth]);await db.query("INSERT INTO registrations(player_id,program_id,status) VALUES($1,$2,'diterima')",[p.id,pid]);return p.id;}
   const playerId=await child(player,'Player'),outsiderId=await child(outsider,'Outsider');
+  const {program:{id:unusedProgram}}=await call('owner','POST','/owner/programs',201,{name:'Unused program'});
+  const {class:{id:unusedClass}}=await call('owner','POST','/owner/classes',201,{name:'Unused class',program_id:unusedProgram,gender_category:'campuran'});
+  await call('coach','DELETE','/owner/classes/'+unusedClass,403);
+  await call('player','DELETE','/owner/programs/'+unusedProgram,403);
+  await call('owner','DELETE','/owner/programs/'+unusedProgram,409);
+  await call('owner','DELETE','/owner/classes/'+unusedClass,200);
+  await call('owner','DELETE','/owner/classes/'+unusedClass,404);
+  await call('owner','DELETE','/owner/programs/'+unusedProgram,200);
+  await call('owner','DELETE','/owner/programs/'+pid,409);
   const klass={name:'U-12 test',program_id:pid,min_age_years:6,max_age_years:14,gender_category:'campuran',capacity:1};
   const {class:{id:cid}}=await call('owner','POST','/owner/classes',201,klass);
   const {class:{id:cid2}}=await call('owner','POST','/owner/classes',201,{...klass,name:'U-12 test B'});
@@ -43,6 +52,7 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   await call('owner','POST',root+'/players',409,{player_id:outsiderId,start_date:day});
   await call('owner','POST','/owner/classes/'+cid2+'/players',409,{player_id:playerId,start_date:day});
   await call('owner','GET',root+'/members',200);
+  await call('owner','DELETE',root,409);
   const summary=(await call('owner','GET','/me/classes',200)).items.find(c=>c.id===cid);assert.equal(summary.enrolled_count,1);assert.equal(summary.coach_name,'Coach');
   // Legacy assistant must not gain access even if an old assignment remains.
   await db.query("INSERT INTO coach_assignments(class_id,coach_user_id,assignment_type,start_date) VALUES($1,$2,'asisten',$3)",[cid,other.id,day]);
@@ -96,6 +106,9 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   const ds=(await call('player','GET','/me/dashboard?month='+score.month,200)).dashboard;assert.equal(ds.assessments.count,1);assert.equal(ds.assessments.average,8.3);assert.equal(ds.announcements.active,1);
   await call('coach','POST','/announcements',400,{...notice,audience:'orang_tua'});
   await call('coach','POST','/announcements',400,{...notice,duration_days:0});
+  const globalNotice=(await call('owner','POST','/announcements',201,{...notice,target_class_id:null,audience:'semua'})).announcement;
+  for(const role of ['coach','other','player','outsider']){const a=(await call(role,'GET','/me/announcements',200)).items.find(a=>a.id===globalNotice.id);assert.equal(a.author_role,'owner');assert.equal(a.target_class_id,null);assert.equal(a.audience,'semua');}
+  await call('owner','DELETE','/announcements/'+globalNotice.id,200);
   const coachOnly=(await call('owner','POST','/announcements',201,{...notice,audience:'pelatih',duration_days:null})).announcement;
   assert.equal(coachOnly.recipients.players,0);assert.equal(coachOnly.expires_at,null);
   assert.equal((await call('player','GET','/me/announcements',200)).items.length,1);

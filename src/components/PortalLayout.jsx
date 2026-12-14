@@ -1,7 +1,8 @@
 import LoadingState from '../components/LoadingState.jsx'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { clearSession } from '../utils/auth.js'
+import AnnouncementPopup from './AnnouncementPopup.jsx'
+import { clearSession, getUser } from '../utils/auth.js'
 import { accountApiEnabled, logoutAccount } from '../services/accountSecurity.js'
 import ChangePassword from './ChangePassword.jsx'
 import { SITE } from '../data/config.js'
@@ -126,6 +127,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           {!profileReady&&!profileError?<LoadingState label="Menyiapkan profil Anda…" variant="panel"/>:<div className="bnr-enter" key={pathname}><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet context={{ profil, simpan, profileReady }} /></Suspense></div>}
         </div>
       </main>
+      {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security}/>}
     </div>
   )
 }

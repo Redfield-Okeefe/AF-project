@@ -1,3 +1,4 @@
+import LoadingState from '../../components/LoadingState.jsx'
 import {Link} from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { coachApiEnabled, ownerCoaches, ownerReviewCoach } from '../../services/coach.js'
@@ -16,10 +17,11 @@ export default function Pelatih() {
   const [remote, setRemote] = useState([])
   const [remoteError, setRemoteError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [loading,setLoading]=useState(coachApiEnabled),[query,setQuery]=useState(''),[filter,setFilter]=useState('')
   useEffect(() => {
     if (!coachApiEnabled) return
     let live = true
-    ownerCoaches().then(r => { if (live) setRemote(r.coaches) }).catch(e => { if (live) setRemoteError(e.message) })
+    ownerCoaches().then(r => { if (live) setRemote(r.coaches) }).catch(e => { if (live) setRemoteError(e.message) }).finally(()=>{if(live)setLoading(false)})
     return () => { live = false }
   }, [])
   const semua = coachApiEnabled ? remote : daftarPelatih()
@@ -33,8 +35,9 @@ export default function Pelatih() {
     } catch (e) { setRemoteError(e.message); return false }
     finally { setBusy(false) }
   }
-  const menunggu = semua.filter((p) => p.status === 'menunggu')
-  const lain = semua.filter((p) => p.status !== 'menunggu')
+  const visible=semua.filter(p=>(!filter||p.status===filter)&&[p.nama,p.email].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase())))
+  const menunggu = visible.filter((p) => p.status === 'menunggu')
+  const lain = visible.filter((p) => p.status !== 'menunggu')
 
   const setuju = async (p) => { if (await change(p, 'aktif')) info(`${p.nama} disetujui ✓`) }
   const tolak = async (p) => {
@@ -49,11 +52,13 @@ export default function Pelatih() {
   }
 
   return (
-    <div className="view active adm owner-admin-page">
+    <div className="view active adm owner-admin-page owner-people-refined">
       <OwnerPageHeading icon="coaches" title="Manajemen pelatih" description="Tinjau pendaftaran pelatih dan kelola status mengajar." meta={`${semua.length} total pelatih`}/>
+      <div className="owner-content-summary">{[['Total',semua.length],['Aktif',semua.filter(p=>p.status==='aktif').length],['Menunggu',semua.filter(p=>p.status==='menunggu').length]].map(([label,value])=><div key={label}><span>{label}</span><strong>{loading?'—':value}</strong></div>)}</div><div className="owner-content-filters"><input type="search" placeholder="Cari pelatih..." aria-label="Cari pelatih" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Status pelatih" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option>{['aktif','menunggu','ditolak','nonaktif'].map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+      {loading&&<LoadingState label="Menyiapkan daftar pelatih…"/>}
       {remoteError && <div className="alert err">{remoteError}</div>}
       <div className="owner-page-section-title"><div><h3>Menunggu persetujuan</h3><p>Pendaftar yang membutuhkan keputusan Owner</p></div><span className="owner-counter">{menunggu.length} menunggu</span></div>
-      {menunggu.length === 0 && <div className="card"><p className="mut">Tidak ada pendaftar baru.</p></div>}
+      {!loading && menunggu.length === 0 && <div className="card"><p className="mut">Tidak ada pendaftar baru.</p></div>}
       {menunggu.map((p) => (
         <Reveal key={p.email} anim="left" className="card adm-row">
           <div className="adm-info">
@@ -62,14 +67,14 @@ export default function Pelatih() {
             <small className="mut">Lisensi: {p.lisensi || '–'} · Mendaftar {fmtTanggal(p.dibuat.slice(0, 10))}</small>
           </div>
           <div className="adm-btns">
-            <button type="button" disabled={busy} className="abtn" onClick={() => setuju(p)}>Setujui</button>
+            <button type="button" disabled={busy} className="abtn success academy-success" onClick={() => setuju(p)}>Setujui</button>
             <button type="button" disabled={busy} className="abtn danger" onClick={() => tolak(p)}>Tolak</button>
           </div>
         </Reveal>
       ))}
 
       <div className="owner-page-section-title"><div><h3>Daftar pelatih</h3><p>Status akun dan penempatan kelas</p></div><span className="owner-counter">{lain.length} pelatih</span></div>
-      {lain.length === 0 && <div className="card"><p className="mut">Belum ada pelatih.</p></div>}
+      {!loading && lain.length === 0 && <div className="card"><p className="mut">Belum ada pelatih.</p></div>}
       {lain.map((p) => {
         const kls = coachApiEnabled ? [] : kelasPelatih(p.email)
         return (
@@ -77,7 +82,7 @@ export default function Pelatih() {
             <div className="adm-info">
               <b>{p.nama} <span className={`pill ${PILL[p.status]}`}>{p.status}</span></b>
               <small className="mut">{p.email} · {p.wa || '–'} · Lisensi: {p.lisensi || '–'}</small>
-              <small className="mut">Kelas: {kls.length ? kls.map((k) => k.nama).join(', ') : coachApiEnabled ? 'Lihat penugasan di Akademi & Kelas' : 'belum ada (atur di Pengaturan)'}</small>
+              <small className="mut">Kelas: {kls.length ? kls.map((k) => k.nama).join(', ') : coachApiEnabled ? 'Lihat penugasan di Akademi & Kelas' : 'Belum ditugaskan'}</small>
               {p.status === 'ditolak' && p.alasan && <small className="mut">Alasan: {p.alasan}</small>}
             </div>
             <div className="adm-btns">

@@ -43,6 +43,8 @@ export default function KelolaBerita() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
+  const [query,setQuery]=useState(''),[filter,setFilter]=useState('')
+  const visible=daftar.filter(b=>(!filter||b.status===filter)&&[b.judul,b.kategori].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase())))
   const timer = useRef(null)
 
   const muat = () =>
@@ -115,7 +117,7 @@ export default function KelolaBerita() {
   /* ---------- Form tambah / ubah ---------- */
   if (form) {
     return (
-      <div className="view active adm owner-admin-page">
+      <div className="view active adm owner-admin-page owner-news-refined">
         <OwnerPageHeading icon="news" title={form.id ? 'Edit berita' : 'Berita baru'} description="Siapkan judul, konten, dan sampul sebelum diterbitkan." actions={<button type="button" className="abtn ghost" onClick={() => setForm(null)} disabled={saving}>Kembali ke daftar</button>}/>
         <form className="card owner-news-editor" onSubmit={simpan} noValidate>
           <h3>{form.id ? 'Ubah Berita' : 'Tulis Berita Baru'}</h3>
@@ -178,7 +180,7 @@ export default function KelolaBerita() {
 
   /* ---------- Daftar berita ---------- */
   return (
-    <div className="view active adm owner-admin-page">
+    <div className="view active adm owner-admin-page owner-news-refined">
       <OwnerPageHeading icon="news" title="Kelola berita" description="Publikasikan informasi dan kabar terbaru akademi." meta={`${daftar.length} berita`} actions={<button type="button" className="abtn" onClick={() => bukaForm()}><OwnerIcon name="news" size={16}/> Tulis Berita</button>}/>
       <div className="owner-page-section-title"><div><h3>Daftar berita</h3><p>Kelola publikasi yang sudah dibuat</p></div></div>
 
@@ -186,7 +188,10 @@ export default function KelolaBerita() {
       {loading && <LoadingState label="Menyiapkan daftar berita…"/>}
       {!loading && daftar.length === 0 && <div className="card"><p className="mut">Belum ada berita. Klik "Tulis Berita" untuk membuat yang pertama.</p></div>}
 
-      {daftar.map((b) => (
+      <div className="owner-content-summary"><div><span>Seluruh berita</span><strong>{loading?'—':daftar.length}</strong></div><div><span>Terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='terbit').length}</strong></div><div><span>Belum terbit</span><strong>{loading?'—':daftar.filter(b=>b.status!=='terbit').length}</strong></div></div>
+      <div className="owner-content-filters"><input type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option></select></div>
+      {!loading&&daftar.length>0&&!visible.length&&<p className="mut">Tidak ada berita yang cocok.</p>}
+      <div className="owner-news-grid">{visible.map((b) => (
         <div key={b.id} className="card adm-row owner-news-row">
           <div className="ncover adm-thumb" style={coverStyle(b)}>{!b.gambar && b.emoji}</div>
           <div className="adm-info">
@@ -195,11 +200,11 @@ export default function KelolaBerita() {
           </div>
           <div className="adm-btns">
             {b.status==='terbit'&&<Link className="abtn ghost" to={`/berita/${b.slug}`} target="_blank">Lihat</Link>}
-            <button type="button" className="abtn ghost" onClick={() => bukaForm(b)}>Ubah</button>
-            {b.status==='terbit'&&<button type="button" className="abtn ghost" onClick={() => hapus(b)}>Tarik publikasi</button>}
+            <button type="button" className="abtn academy-edit" onClick={() => bukaForm(b)}>Ubah</button>
+            {b.status==='terbit'&&<button type="button" className="abtn danger academy-danger" onClick={() => hapus(b)}>Tarik publikasi</button>}
           </div>
         </div>
-      ))}
+      ))}</div>
 
       <div className={`toast${toast ? ' show' : ''}`}>{toast}</div>
     </div>

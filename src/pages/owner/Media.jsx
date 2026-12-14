@@ -53,7 +53,7 @@ export default function OwnerMedia() {
 
   async function uploadGallery(e) {
     e.preventDefault()
-    if(!galleryFiles.length){setError('Pilih foto Gallery terlebih dahulu.');return}
+    if(!galleryFiles.length){setError('Pilih foto Galeri terlebih dahulu.');return}
     if(galleryFiles.length>20){setError('Unggah maksimal 20 foto dalam satu proses.');return}
     const formElement=e.currentTarget
     setBusy(true);setError('');setNotice('')
@@ -73,7 +73,7 @@ export default function OwnerMedia() {
     }finally{setBusy(false)}
   }
   async function deleteGallery(id,title) {
-    if(!window.confirm(`Hapus foto "${title}" dari Gallery?`))return
+    if(!window.confirm(`Hapus foto "${title}" dari Galeri?`))return
     setBusy(true);setError('');setNotice('')
     try{
       await removeGalleryMedia(id)
@@ -104,22 +104,23 @@ export default function OwnerMedia() {
     finally{setBusy(false)}
   }
   return <div className="view active adm owner-admin-page owner-media-admin">
-    <OwnerPageHeading icon="camera" title="Media & Foto" description="Kelola Gallery dan Sorotan Beranda secara terpisah. Perubahan tidak memengaruhi berita."/>
+    <OwnerPageHeading icon="camera" title="Media & Foto" description="Kelola Galeri dan Sorotan Beranda secara terpisah. Perubahan tidak memengaruhi berita."/>
     <div className="owner-media-mode" role="status">
       {mediaMode==='local-demo'
         ? <><strong>Pratinjau:</strong> perubahan foto hanya terlihat di perangkat ini.</>
         : <>Foto yang dipublikasikan dapat dilihat pengunjung website.</>}
     </div>
+    <div className="owner-content-summary"><div><span>Foto galeri</span><strong>{loading?'—':gallery.length}</strong></div><div><span>Sorotan beranda</span><strong>{loading?'—':home?'1':'0'}</strong></div></div>
     <div className="owner-media-tabs" role="tablist" aria-label="Pengelolaan foto">
-      <button type="button" role="tab" aria-selected={tab==='gallery'} className={tab==='gallery'?'active':''} onClick={()=>setTab('gallery')}>Gallery</button>
-      <button type="button" role="tab" aria-selected={tab==='home'} className={tab==='home'?'active':''} onClick={()=>setTab('home')}>Beranda</button>
+      <button type="button" role="tab" aria-selected={tab==='gallery'} className={tab==='gallery'?'active':''} disabled={busy} onClick={()=>setTab('gallery')}>Galeri</button>
+      <button type="button" role="tab" aria-selected={tab==='home'} className={tab==='home'?'active':''} disabled={busy} onClick={()=>setTab('home')}>Beranda</button>
     </div>
     {error&&<p className="owner-media-error" role="alert">{error}</p>}
     {notice&&<p className="owner-media-success" role="status">{notice}</p>}
     {loading?<LoadingState label="Menyiapkan koleksi foto…" variant="panel"/>:tab==='gallery'?<>
-      <section className="card owner-media-card" aria-label="Unggah foto Gallery">
-        <h3><OwnerIcon name="camera" size={19}/> Tambah foto Gallery</h3>
-        <p className="mut">Foto yang Anda unggah akan menggantikan foto ilustrasi Pexels dalam Gallery. Anda bisa memilih beberapa foto sekaligus.</p>
+      <section className="card owner-media-card" aria-label="Unggah foto Galeri">
+        <h3><OwnerIcon name="camera" size={19}/> Tambah foto Galeri</h3>
+        <p className="mut">Foto yang Anda unggah akan menggantikan foto ilustrasi Pexels dalam Galeri. Anda bisa memilih beberapa foto sekaligus.</p>
         <form onSubmit={uploadGallery} className="owner-media-form">
           <label>Foto (JPG, PNG, WebP; maksimal 8 MB per foto)
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>setGalleryFiles(Array.from(e.target.files||[]))}/>
@@ -128,12 +129,12 @@ export default function OwnerMedia() {
             <input type="text" maxLength={100} placeholder="Contoh: Latihan Futsal Junior" value={galleryTitle} onChange={e=>setGalleryTitle(e.target.value)} disabled={busy}/>
           </label>
           {galleryFiles.length>0&&<p className="mut">{galleryFiles.length} foto dipilih. Jika lebih dari satu, judul mengikuti nama file.</p>}
-          <button type="submit" className="abtn" disabled={busy||!galleryFiles.length}>{busy?'Memproses…':'Unggah ke Gallery'}</button>
+          <button type="submit" className="abtn" disabled={busy||!galleryFiles.length}>{busy?'Memproses…':'Unggah ke Galeri'}</button>
         </form>
       </section>
-      <section className="owner-media-list" aria-label="Foto Gallery tersimpan">
-        <h3>Foto Gallery tersimpan</h3>
-        {gallery.length===0?<div className="card"><p className="mut">Belum ada foto Owner. Gallery publik masih menggunakan foto ilustrasi.</p></div>:<div className="owner-media-grid">
+      <section className="owner-media-list" aria-label="Foto Galeri tersimpan">
+        <h3>Foto Galeri tersimpan</h3>
+        {gallery.length===0?<div className="card"><p className="mut">Belum ada foto Owner. Galeri publik masih menggunakan foto ilustrasi.</p></div>:<div className="owner-media-grid">
           {gallery.map(item=><article key={item.id} className="card owner-media-thumb">
             <img src={item.img} alt={item.title||'Foto Academy'} loading="lazy"/>
             <div className="owner-media-thumb-footer">
@@ -146,7 +147,7 @@ export default function OwnerMedia() {
     </>:<>
       <section className="card owner-media-card" aria-label="Sorotan foto Beranda">
         <h3><OwnerIcon name="camera" size={19}/> Foto Sorotan Beranda</h3>
-        <p className="mut">Foto Beranda dikelola sendiri, tidak tercampur dengan Gallery. Saat dipublikasikan, foto tampil di bagian Sorotan Akademi setelah hero Beranda; DriftWall dan logo B.N.R tetap ada.</p>
+        <p className="mut">Foto Beranda dikelola sendiri, tidak tercampur dengan Galeri. Saat dipublikasikan, foto tampil di bagian Sorotan Akademi setelah hero Beranda; DriftWall dan logo B.N.R tetap ada.</p>
         <form onSubmit={updateHome} className="owner-media-form">
           <label>Pilih foto unggulan (JPG, PNG, WebP; maksimal 8 MB)
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setHomeFile(e.target.files?.[0]||null)} disabled={busy}/>

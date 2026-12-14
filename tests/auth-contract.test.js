@@ -39,3 +39,6 @@ test('session verification distinguishes invalid credentials from temporary fail
  assert.match(sessionCheckMessage({status:401}),/tidak lagi berlaku/);
  assert.doesNotMatch(sessionCheckMessage(new Error('internal backend hostname')),/backend|hostname/);
 });
+
+import {nextBroadcast} from '../src/utils/announcement-popup.js';
+test('popup only accepts active academy-wide Owner broadcasts; dismissal is per user',()=>{const a={id:'a',author_role:'owner',target_class_id:null,audience:'semua',is_active:true,created_at:'2026-12-14T01:00:00Z',expires_at:'2026-12-15T00:00:00Z'},now=Date.parse('2026-12-14T03:00:00Z');assert.equal(nextBroadcast([a],new Set(),now),a);assert.equal(nextBroadcast([a],new Set(['a']),now),null);for(const patch of [{author_role:'pelatih'},{audience:'pemain'},{target_class_id:'class'},{is_active:false},{expires_at:'2026-12-13T00:00:00Z'}])assert.equal(nextBroadcast([{...a,...patch}],new Set(),now),null);});

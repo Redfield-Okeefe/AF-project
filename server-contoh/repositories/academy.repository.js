@@ -14,7 +14,7 @@ const accepted="EXISTS(SELECT 1 FROM public.registrations r WHERE r.player_id=p.
 async function actorCheck(db,u){const actor=await one(db,"SELECT id FROM public.users WHERE id=$1 AND role=$2 AND status='aktif' AND session_version=$3 AND email_verified_at IS NOT NULL FOR SHARE",[u.id,u.role,u.session_version]);if(!actor)fail(401,'Sesi tidak berlaku.');}
 async function locked(pool,u,fn){
  try{return await tx(pool,async db=>{await db.query("SELECT pg_advisory_xact_lock(hashtext('bnr-academy-phase-456'))");await actorCheck(db,u);return fn(db);});}
- catch(e){if(e.code==='23505')fail(409,'Data sudah ada atau relasi aktif bertabrakan.');if(e.code==='40P01'||e.code==='40001')fail(409,'Data sedang berubah. Muat ulang dan coba lagi.');throw e;}
+ catch(e){if(e.code==='23503')fail(409,'Data masih memiliki riwayat atau relasi dan tidak dapat dihapus.');if(e.code==='23505')fail(409,'Data sudah ada atau relasi aktif bertabrakan.');if(e.code==='40P01'||e.code==='40001')fail(409,'Data sedang berubah. Muat ulang dan coba lagi.');throw e;}
 }
 function owner(u){if(u.role!=='owner')fail(403,'Hanya Owner.');}
 function coach(u){if(u.role!=='pelatih')fail(403,'Hanya Pelatih.');}
@@ -50,6 +50,11 @@ export function createAcademyRepository(pool){
    const r=pid?await one(db,"UPDATE public.programs SET name=$1,description=$2,min_age_years=$3,max_age_years=$4,weekly_sessions=$5,display_fee=$6 WHERE id=$7 RETURNING id",[...args,pid]):await one(db,"INSERT INTO public.programs(name,description,min_age_years,max_age_years,weekly_sessions,display_fee) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",args);
    await audit(db,u.id,pid?'program.update':'program.create','programs',r.id);return r;
  });},
+ deleteProgram(u,pid){owner(u);return locked(pool,u,async db=>{
+   const item=await one(db,"SELECT id,name FROM public.programs WHERE id=$1 FOR UPDATE",[pid]);if(!item)fail(404,'Program tidak ditemukan.');
+   if(await one(db,"SELECT id FROM public.classes WHERE program_id=$1 UNION ALL SELECT id FROM public.registrations WHERE program_id=$1 LIMIT 1",[pid]))fail(409,'Program masih memiliki kelas atau riwayat pendaftaran. Tidak dapat dihapus.');
+   await db.query("DELETE FROM public.programs WHERE id=$1",[pid]);await audit(db,u.id,'program.delete','programs',pid,{name:item.name});return {id:pid};
+ });},
  programStatus(u,pid,status){owner(u);return locked(pool,u,async db=>{
    const p=await one(db,"SELECT id,status FROM public.programs WHERE id=$1 FOR UPDATE",[pid]);if(!p)fail(404,'Program tidak ditemukan.');if(status==='arsip'&&(await one(db,"SELECT id FROM public.classes WHERE program_id=$1 AND status='aktif' LIMIT 1",[pid])||await one(db,"SELECT id FROM public.registrations WHERE program_id=$1 AND status='menunggu' LIMIT 1",[pid])))fail(409,'Masih ada kelas aktif atau pendaftaran menunggu.');
    await db.query("UPDATE public.programs SET status=$2 WHERE id=$1",[pid,status]);await audit(db,u.id,'program.status','programs',pid,{status});return {id:pid,status};
@@ -64,6 +69,11 @@ export function createAcademyRepository(pool){
    const args=[v.program_id,v.name,v.min_age_years,v.max_age_years,v.gender_category,v.capacity];
    const r=cid?await one(db,"UPDATE public.classes SET program_id=$1,name=$2,min_age_years=$3,max_age_years=$4,gender_category=$5,capacity=$6 WHERE id=$7 RETURNING id",[...args,cid]):await one(db,"INSERT INTO public.classes(program_id,name,min_age_years,max_age_years,gender_category,capacity,created_by) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[...args,u.id]);
    await audit(db,u.id,cid?'class.update':'class.create','classes',r.id);return r;
+ });},
+ deleteClass(u,cid){owner(u);return locked(pool,u,async db=>{
+   const item=await klass(db,cid);
+   if(await one(db,"SELECT id FROM public.class_enrollments WHERE class_id=$1 UNION ALL SELECT id FROM public.coach_assignments WHERE class_id=$1 UNION ALL SELECT id FROM public.training_sessions WHERE class_id=$1 UNION ALL SELECT id FROM public.assessments WHERE class_id=$1 UNION ALL SELECT id FROM public.announcements WHERE target_class_id=$1 LIMIT 1",[cid]))fail(409,'Kelas memiliki riwayat anggota, pelatih, jadwal, penilaian atau pengumuman. Tidak dapat dihapus.');
+   await db.query("DELETE FROM public.classes WHERE id=$1",[cid]);await audit(db,u.id,'class.delete','classes',cid,{name:item.name});return {id:cid};
  });},
  classStatus(u,cid,status){owner(u);return locked(pool,u,async db=>{
    const c=await klass(db,cid);

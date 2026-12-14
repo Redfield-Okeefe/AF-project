@@ -10,5 +10,5 @@ export function OwnerOperations(){
  return <div className="view active adm owner-admin-page academy-ops academy-workspace academy-refined"><div className="academy-intro"><span>Manajemen akademi</span><p>Pilih bagian yang ingin Anda kelola.</p></div>
  {!academyApiEnabled&&<div className="academy-preview-note"><OwnerIcon name="monitor" size={18}/> Perubahan dalam pratinjau tidak disimpan ke akun.</div>}
  <nav className="academy-nav" aria-label="Manajemen akademi">{tabs.map(([k,icon,t,sub])=><button key={k} type="button" className={'academy-nav-item '+(tab===k?'is-active':'')} aria-pressed={tab===k} onClick={()=>setTab(k)}><span className="academy-nav-icon"><OwnerIcon name={icon} size={20}/></span><span><b>{t}</b><small>{sub}</small></span></button>)}</nav>
- <section key={tab} aria-label={tabs.find(t=>t[0]===tab)[2]} className="academy-panel bnr-enter">{tab==='kelas'?<Classes preselect={search.get('player')||''}/>:tab==='program'?<Programs/>:tab==='jadwal'?<Sessions mode="owner"/>:<AttendanceReport/>}</section></div>
+ <section key={tab} aria-label={tabs.find(t=>t[0]===tab)[2]} className="academy-panel bnr-enter">{tab==='kelas'?<Classes preselect={search.get('player')||''}/>:tab==='program'?<Programs/>:tab==='jadwal'?<Sessions mode="owner"/>:<AttendanceReport owner/>}</section></div>
 }

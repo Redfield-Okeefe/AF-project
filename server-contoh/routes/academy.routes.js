@@ -10,12 +10,14 @@ export function mountAcademy(app,authenticate,pool){
  app.get(O+'/programs',...owner,handle(async q=>({items:await r.programs(q.user)})));
  app.post(O+'/programs',...owner,json,handle(async q=>({program:await r.saveProgram(q.user,programInput(q.body))}),201));
  app.put(O+'/programs/:id',...owner,json,handle(async q=>({program:await r.saveProgram(q.user,programInput(q.body),id(q.params.id))})));
+ app.delete(O+'/programs/:id',...owner,handle(async q=>({program:await r.deleteProgram(q.user,id(q.params.id))})));
  app.patch(O+'/programs/:id/status',...owner,json,handle(async q=>({program:await r.programStatus(q.user,id(q.params.id),stateInput(q.body))})));
  app.get(M+'/classes',...all,handle(async q=>({items:await r.classes(q.user)})));
  app.get(O+'/classes/options',...owner,handle(q=>r.options(q.user)));
  app.get(O+'/classes/:id/members',...owner,handle(q=>r.members(q.user,id(q.params.id))));
  app.post(O+'/classes',...owner,json,handle(async q=>({class:await r.saveClass(q.user,classInput(q.body))}),201));
  app.put(O+'/classes/:id',...owner,json,handle(async q=>({class:await r.saveClass(q.user,classInput(q.body),id(q.params.id))})));
+ app.delete(O+'/classes/:id',...owner,handle(async q=>({class:await r.deleteClass(q.user,id(q.params.id))})));
  app.patch(O+'/classes/:id/status',...owner,json,handle(async q=>({class:await r.classStatus(q.user,id(q.params.id),stateInput(q.body))})));
  app.post(O+'/classes/:id/coaches',...owner,json,handle(async q=>({assignment:await r.assign(q.user,id(q.params.id),assignmentInput(q.body,true))}),201));
  app.post(O+'/classes/:id/players',...owner,json,handle(async q=>({enrollment:await r.enroll(q.user,id(q.params.id),assignmentInput(q.body,false))}),201));
