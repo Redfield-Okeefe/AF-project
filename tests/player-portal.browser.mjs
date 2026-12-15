@@ -76,6 +76,25 @@ export async function runPlayerPortalChecks(browser,origin){
     if(path==='penilaian'){assert.match(await page.locator('.player-score').innerText(),/7.5/);assert.equal(await page.locator('.player-skills progress').count(),4)}
     if(path==='bayar'){
      const filter=page.getByLabel('Status',{exact:true})
+     const pickerStyle=await filter.evaluate(el=>{
+       const supported=CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))')
+       const style=getComputedStyle(el),picker=supported?getComputedStyle(el,'::picker(select)'):null
+       return {supported,appearance:style.appearance,height:el.getBoundingClientRect().height,scheme:style.colorScheme,pickerAppearance:picker?.appearance,radius:picker?.borderTopLeftRadius,reduced:getComputedStyle(el).transitionDuration}
+     })
+     assert.ok(pickerStyle.height>=44,'select touch target')
+     assert.equal(pickerStyle.scheme,theme)
+     assert.equal(pickerStyle.reduced,'0s','reduced motion respected')
+     if(pickerStyle.supported){
+       assert.equal(pickerStyle.appearance,'base-select')
+       assert.equal(pickerStyle.pickerAppearance,'base-select')
+       assert.equal(pickerStyle.radius,'10px')
+       await filter.click()
+       assert.equal(await filter.evaluate(el=>el.matches(':open')),true)
+       if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-select-'+width+'-'+theme+'.png'})
+       await page.keyboard.press('Escape')
+       assert.equal(await filter.evaluate(el=>el.matches(':open')),false)
+       assert.equal(await filter.inputValue(),'semua')
+     }
      assert.deepEqual(await filter.locator('option').allTextContents(),['Semua','Lunas','Belum lunas','Dibatalkan','Menunggu verifikasi'])
      for(const [value,count] of [['lunas',1],['diterbitkan',2],['dibatalkan',1],['menunggu',1],['semua',5]]){await filter.selectOption(value);assert.equal(await page.locator('.finance-invoice').count(),count)}
      const metric=page.locator('.player-finance-summary .finance-kpi')

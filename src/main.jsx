@@ -22,6 +22,7 @@ import './styles/bnr-workspace-polish.css'
 import './styles/player-portal.css'
 import './styles/portal-controls.css'
 import './styles/portal-date-picker.css'
+import './styles/portal-select.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
