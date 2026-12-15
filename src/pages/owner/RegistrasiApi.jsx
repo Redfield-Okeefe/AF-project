@@ -1,3 +1,4 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {useEffect,useState} from 'react'
@@ -9,12 +10,13 @@ export default function RegistrasiApi(){
  return <div className="view active adm owner-admin-page owner-people-refined"><OwnerPageHeading icon="players" title="Manajemen pemain" description="Kelola status pemain, pendaftaran dan undangan aktivasi."/><div className="tabs bnr-segment-tabs" role="group" aria-label="Jenis data pemain"><button type="button" className={tab==='pemain'?'on':''} aria-pressed={tab==='pemain'} onClick={()=>setTab('pemain')}>Daftar pemain</button><button type="button" className={tab==='registrasi'?'on':''} aria-pressed={tab==='registrasi'} onClick={()=>setTab('registrasi')}>Pendaftaran &amp; undangan</button></div>{tab==='pemain'?<AkunPemainApi/>:<PendaftaranApi/>}</div>
 }
 function PendaftaranApi(){
+ const confirm=useConfirm()
  const [rows,setRows]=useState([]),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState(''),[detail,setDetail]=useState(null),[q,setQ]=useState(''),[filter,setFilter]=useState('')
  const [revision,setRevision]=useState(0)
  useEffect(()=>{let live=true;setBusy(true);setError('');registrations(offset).then(r=>{if(live)setRows(r.items)}).catch(e=>{if(live){setRows([]);setError(e.message)}}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[offset,revision])
  async function action(fn,message){if(busy)return;setBusy(true);setError('');setInfo('');try{await fn();setInfo(message);setDetail(null);setRevision(n=>n+1)}catch(e){setError(e.message)}finally{setBusy(false)}}
  async function show(id){if(busy)return;setBusy(true);setError('');try{const r=await registrationDetail(id);setDetail(r.registration)}catch(e){setError(e.message)}finally{setBusy(false)}}
- function reject(id){const note=window.prompt('Alasan penolakan (minimal 3 karakter):');if(note&&note.trim().length>=3)action(()=>reviewRegistration(id,'reject',note.trim()),'Pendaftaran ditolak.')}
+ async function reject(id){const note=window.prompt('Alasan penolakan (minimal 3 karakter):');if(note&&note.trim().length>=3&&await confirm('Tolak pendaftaran ini?'))action(()=>reviewRegistration(id,'reject',note.trim()),'Pendaftaran ditolak.')}
  const items=rows.filter(r=>(!filter||r.status===filter)&&(!q.trim()||[r.full_name,r.registration_number,r.program_name].some(v=>String(v??'').toLowerCase().includes(q.trim().toLowerCase()))))
  return <>
   <div className="card owner-filter-card"><p className="mut">Tinjau pendaftaran, terima atau tolak, lalu kirim undangan ke email kontak. Setelah aktivasi, tempatkan pemain melalui Akademi & Kelas.</p><div className="filter-bar"><PortalSearchInput type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari nama atau nomor pendaftaran (halaman ini)" aria-label="Cari pendaftaran"/><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Status pendaftaran"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="diterima">Diterima</option><option value="ditolak">Ditolak</option><option value="dibatalkan">Dibatalkan</option></select><button className="abtn ghost bnr-reload" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Muat ulang</button></div></div>

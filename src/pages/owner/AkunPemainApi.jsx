@@ -1,14 +1,16 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {Link} from 'react-router-dom'
 import {useEffect,useState} from 'react'
 import {ownerPlayers,ownerPlayerDetail,changePlayerStatus} from '../../services/registrations.js'
 export default function AkunPemainApi(){
+ const confirm=useConfirm()
  const [rows,setRows]=useState([]),[offset,setOffset]=useState(0),[status,setStatus]=useState(''),[q,setQ]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0),[error,setError]=useState(''),[info,setInfo]=useState(''),[detail,setDetail]=useState(null)
  useEffect(()=>{let live=true;setBusy(true);setError('');ownerPlayers(offset,status).then(r=>{if(live)setRows(r.items)}).catch(e=>{if(live){setRows([]);setError(e.message)}}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[offset,status,revision])
  const items=rows.filter(p=>!q.trim()||[p.full_name,p.contact_email,p.student_code].some(v=>String(v||'').toLowerCase().includes(q.trim().toLowerCase())))
  async function show(p){if(busy)return;if(detail?.id===p.id){setDetail(null);return}setBusy(true);setError('');try{setDetail((await ownerPlayerDetail(p.id)).player)}catch(e){setError(e.message)}finally{setBusy(false)}}
- async function change(p){if(busy)return;const next=p.status==='aktif'?'nonaktif':'aktif';if(!window.confirm((next==='nonaktif'?'Nonaktifkan ':'Aktifkan kembali ')+p.full_name+'? '+(next==='nonaktif'?'Akses akun dan sesi lama akan dicabut.':'Pemain harus login kembali.')))return;setBusy(true);setError('');setInfo('');try{await changePlayerStatus(p.id,next);setInfo('Status pemain diperbarui menjadi '+next+'.');setDetail(null);setRevision(v=>v+1)}catch(e){setError(e.message)}finally{setBusy(false)}}
+ async function change(p){if(busy)return;const next=p.status==='aktif'?'nonaktif':'aktif';if(!await confirm((next==='nonaktif'?'Nonaktifkan ':'Aktifkan kembali ')+p.full_name+'? '+(next==='nonaktif'?'Akses akun dan sesi lama akan dicabut.':'Pemain harus login kembali.')))return;setBusy(true);setError('');setInfo('');try{await changePlayerStatus(p.id,next);setInfo('Status pemain diperbarui menjadi '+next+'.');setDetail(null);setRevision(v=>v+1)}catch(e){setError(e.message)}finally{setBusy(false)}}
  return <>
  <div className="card owner-filter-card"><p className="mut">Kelola status akun dan penempatan kelas. Menonaktifkan pemain tidak menghapus biodata atau riwayatnya.</p><div className="filter-bar"><PortalSearchInput type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Cari pemain (halaman ini)" aria-label="Cari pemain"/><select aria-label="Filter status pemain" value={status} onChange={e=>{setRows([]);setOffset(0);setStatus(e.target.value);setDetail(null)}}><option value="">Semua status</option><option value="calon">Calon</option><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select><button type="button" className="abtn ghost bnr-reload" disabled={busy} onClick={()=>setRevision(v=>v+1)}>Muat ulang</button></div></div>
  {error&&<div className="alert err" role="alert">{error}</div>}{info&&<div className="alert ok" role="status">{info}</div>}

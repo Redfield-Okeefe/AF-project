@@ -1,3 +1,4 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useState } from 'react'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
@@ -11,6 +12,7 @@ import './Media.css'
 const fileTitle = file => file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g,' ').trim().slice(0,100) || 'Kegiatan Akademi'
 
 export default function OwnerMedia() {
+ const confirm=useConfirm()
   const [tab,setTab]=useState('gallery')
   const [gallery,setGallery]=useState([])
   const [home,setHome]=useState(null)
@@ -73,7 +75,7 @@ export default function OwnerMedia() {
     }finally{setBusy(false)}
   }
   async function deleteGallery(id,title) {
-    if(!window.confirm(`Hapus foto "${title}" dari Galeri?`))return
+    if(!await confirm(`Hapus foto "${title}" dari Galeri?`))return
     setBusy(true);setError('');setNotice('')
     try{
       await removeGalleryMedia(id)
@@ -94,7 +96,7 @@ export default function OwnerMedia() {
     finally{setBusy(false)}
   }
   async function deleteHome() {
-    if(!window.confirm('Hapus foto Sorotan Beranda?'))return
+    if(!await confirm('Hapus foto Sorotan Beranda?'))return
     setBusy(true);setError('');setNotice('')
     try{
       await removeHomeMedia()

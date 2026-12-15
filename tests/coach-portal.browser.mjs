@@ -36,7 +36,7 @@ export async function runCoachPortalChecks(browser,origin){
     if(route==='jadwal'){
      await page.getByRole('button',{name:'+ Tambah jadwal'}).click()
      const dialog=page.getByRole('dialog',{name:'Tambah jadwal'})
-     await dialog.waitFor();await dialog.getByRole('button',{name:'Batal',exact:true}).click();await dialog.waitFor({state:'hidden'})
+     await dialog.waitFor();await dialog.getByRole('button',{name:'Batal',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'Ya',exact:true}).click();await dialog.waitFor({state:'hidden'})
     }
     if(route==='absensi'){
      await page.locator('.coach-step select option[value="session-1"]').waitFor({state:'attached'})
@@ -52,7 +52,7 @@ export async function runCoachPortalChecks(browser,origin){
      assert.equal(await search.inputValue(),'')
     }
     if(route==='profil'){
-     await page.getByRole('button',{name:'Ubah data pribadi'}).click();await page.getByRole('heading',{name:'Ubah data pribadi'}).waitFor();await page.getByRole('button',{name:'Batal',exact:true}).click()
+     await page.getByRole('button',{name:'Ubah data pribadi'}).click();await page.getByRole('heading',{name:'Ubah data pribadi'}).waitFor();await page.getByRole('button',{name:'Batal',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'Ya',exact:true}).click()
     }
     if(route==='pengumuman'){
      await page.getByRole('button',{name:'Buat pengumuman'}).click()
@@ -62,6 +62,13 @@ export async function runCoachPortalChecks(browser,origin){
      assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)')
      assert.equal(await cancel.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)')
      await cancel.click()
+     const confirmation=page.getByRole('alertdialog')
+     await confirmation.waitFor()
+     assert.equal(await confirmation.getByRole('button',{name:'Tidak',exact:true}).evaluate(el=>el===document.activeElement),true)
+     await confirmation.getByRole('button',{name:'Tidak',exact:true}).click()
+     await dialog.waitFor()
+     await cancel.click()
+     await confirmation.getByRole('button',{name:'Ya',exact:true}).click()
      await dialog.waitFor({state:'hidden'})
      assert.equal(await page.getByRole('button',{name:'Buat pengumuman'}).evaluate(el=>el===document.activeElement),true)
     }
@@ -79,12 +86,14 @@ export async function runOwnerAnnouncementChecks(browser,origin){
   try{
    const owner={id:'owner-fixture',role:'owner',nama:'Owner Uji',email:'owner@example.test',status:'aktif'}
    await context.addInitScript(({key,owner,theme})=>{localStorage.setItem(key,JSON.stringify({token:'fixture.test.token',role:'owner',user:owner}));localStorage.setItem('bnr_academy_theme',theme)},{key:sessionKey,owner,theme})
-   let writes=0
+   let writes=0,deleted=false
+   const fixtureAnnouncement={id:'announcement-fixture',title:'Pengumuman uji',body:'Informasi uji',category:'Info',audience:'semua',is_active:true,is_scheduled:false,can_delete:true,created_at:'2026-12-15T07:00:00Z'}
    await context.route(api+'/**',async route=>{
-    const req=route.request(),p=new URL(req.url()).pathname,headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,content-type'}
+    const req=route.request(),p=new URL(req.url()).pathname,headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,DELETE,OPTIONS','access-control-allow-headers':'authorization,content-type'}
     if(req.method()==='OPTIONS')return route.fulfill({status:204,headers})
+    if(req.method()==='DELETE'&&p.endsWith('/announcements/announcement-fixture')){writes++;deleted=true;return route.fulfill({status:200,headers,json:{ok:true}})}
     if(req.method()!=='GET'){writes++;return route.fulfill({status:405,headers,json:{ok:false}})}
-    const responses={'/api/v1/auth/me':{user:owner},'/api/v1/me/profile':{profile:{...owner,foto:''}},'/api/v1/me/dashboard':{dashboard:{...dashboard,accounts:{}}},'/api/v1/me/classes':{items:[klass]},'/api/v1/me/announcements':{items:[]}}
+    const responses={'/api/v1/auth/me':{user:owner},'/api/v1/me/profile':{profile:{...owner,foto:''}},'/api/v1/me/dashboard':{dashboard:{...dashboard,accounts:{}}},'/api/v1/me/classes':{items:[klass]},'/api/v1/me/announcements':{items:deleted?[]:[fixtureAnnouncement]}}
     return route.fulfill({status:200,headers,json:{ok:true,...(responses[p]||{items:[]})}})
    })
    const page=await context.newPage()
@@ -98,6 +107,13 @@ export async function runOwnerAnnouncementChecks(browser,origin){
    const cancel=dialog.getByRole('button',{name:'Batal',exact:true})
    assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)')
    await cancel.click()
+     const confirmation=page.getByRole('alertdialog')
+     await confirmation.waitFor()
+     assert.equal(await confirmation.getByRole('button',{name:'Tidak',exact:true}).evaluate(el=>el===document.activeElement),true)
+     await confirmation.getByRole('button',{name:'Tidak',exact:true}).click()
+     await dialog.waitFor()
+     await cancel.click()
+     await confirmation.getByRole('button',{name:'Ya',exact:true}).click()
    await dialog.waitFor({state:'hidden'})
    await trigger.click()
    await dialog.waitFor()
@@ -106,6 +122,14 @@ export async function runOwnerAnnouncementChecks(browser,origin){
    await page.keyboard.press('Escape')
    await dialog.waitFor({state:'hidden'})
    assert.equal(writes,0)
+   const remove=page.getByRole('button',{name:'Hapus',exact:true})
+   await remove.click()
+   await page.getByRole('alertdialog').getByRole('button',{name:'Tidak',exact:true}).click()
+   assert.equal(writes,0)
+   await remove.click()
+   await page.getByRole('alertdialog').getByRole('button',{name:'Ya',exact:true}).click()
+   await page.getByRole('heading',{name:'Pengumuman uji',exact:true}).waitFor({state:'hidden'})
+   assert.equal(writes,1)
   }finally{await context.close()}
  }
 }

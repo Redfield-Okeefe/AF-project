@@ -1,3 +1,4 @@
+import {useConfirm,ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
@@ -41,6 +42,7 @@ function kompres(file, lebarMaks = 900) {
 }
 
 export default function KelolaBerita() {
+ const confirm=useConfirm()
   const [daftar, setDaftar] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(null) // null = tampil daftar
@@ -112,7 +114,7 @@ export default function KelolaBerita() {
   }
 
   const hapus = async (b) => {
-    if (!window.confirm(`Tarik berita "${b.judul}" dari publikasi?`)) return
+    if (!await confirm(b.status==='terjadwal'?`Batalkan jadwal berita "${b.judul}"?`:`Tarik berita "${b.judul}" dari publikasi?`)) return
     try {
       await deleteNews(b.id)
       await muat()
@@ -137,10 +139,10 @@ export default function KelolaBerita() {
             <label>Isi berita<textarea required rows={9} value={form.isi} onChange={set('isi')} maxLength={30000} placeholder="Tulis isi berita di sini…"/></label>
           </section>
           <aside className="bnr-editor-side">
-            <section className="card bnr-editor-cover"><h3>Gambar sampul</h3><div className="ncover bnr-cover-preview" style={coverStyle(form)}>{!form.gambar&&<OwnerIcon name="camera" size={28}/>}</div><label>Unggah gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pilihFoto} disabled={saving||uploading}/></label><small className="mut">{uploading?'Menyiapkan gambar…':'JPG, PNG, WEBP atau GIF · Maks. 8 MB'}</small><label>Tautan gambar (opsional)<input value={form.gambar.startsWith('data:')?'':form.gambar} onChange={set('gambar')} placeholder="https://..."/></label>{form.gambar&&<button type="button" className="abtn ghost" onClick={()=>setForm(f=>({...f,gambar:''}))} disabled={saving||uploading}>Hapus gambar</button>}</section>
+            <section className="card bnr-editor-cover"><h3>Gambar sampul</h3><div className="ncover bnr-cover-preview" style={coverStyle(form)}>{!form.gambar&&<OwnerIcon name="camera" size={28}/>}</div><label>Unggah gambar<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={pilihFoto} disabled={saving||uploading}/></label><small className="mut">{uploading?'Menyiapkan gambar…':'JPG, PNG, WEBP atau GIF · Maks. 8 MB'}</small><label>Tautan gambar (opsional)<input value={form.gambar.startsWith('data:')?'':form.gambar} onChange={set('gambar')} placeholder="https://..."/></label>{form.gambar&&<ConfirmButton question="Hapus gambar ini?" confirmTitle="Hapus gambar?" type="button" className="abtn ghost" onClick={()=>setForm(f=>({...f,gambar:''}))} disabled={saving||uploading}>Hapus gambar</ConfirmButton>}</section>
             <section className="card bnr-editor-publish"><PublicationFields mode={form.status} onMode={status=>setForm(f=>({...f,status,...(status!=='terjadwal'?{publish_at:'',tanggal:f.tanggal>wibLocal().slice(0,10)?wibLocal().slice(0,10):f.tanggal}:{})}))} at={form.publish_at} onAt={publish_at=>setForm(f=>({...f,publish_at}))} allowDraft allowSchedule={newsApiEnabled} disabled={saving||uploading}/>{form.status!=='terjadwal'&&<label>Tanggal berita<PortalDateInput type="date" value={form.tanggal} max={wibLocal().slice(0,10)} onChange={set('tanggal')}/></label>}</section>
           </aside>
-          <div className="bnr-editor-footer"><button type="button" className="abtn danger bnr-cancel" onClick={()=>setForm(null)} disabled={saving||uploading}>Batal</button><button type="submit" className="abtn" disabled={saving||uploading}>{uploading?'Menyiapkan gambar…':saving?'Menyimpan…':form.status==='terjadwal'?'Jadwalkan berita':form.status==='belum_terbit'?'Simpan draf':'Terbitkan berita'}</button></div>
+          <div className="bnr-editor-footer"><ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={()=>setForm(null)} disabled={saving||uploading}>Batal</ConfirmButton><button type="submit" className="abtn" disabled={saving||uploading}>{uploading?'Menyiapkan gambar…':saving?'Menyimpan…':form.status==='terjadwal'?'Jadwalkan berita':form.status==='belum_terbit'?'Simpan draf':'Terbitkan berita'}</button></div>
         </form>
       </div>
     )

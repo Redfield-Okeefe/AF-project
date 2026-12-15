@@ -1,3 +1,4 @@
+import {ConfirmationProvider} from './ActionConfirmation.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -82,7 +83,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   const cancelLogout=()=>{setLogoutOpen(false);requestAnimationFrame(()=>{(window.matchMedia('(max-width: 900px)').matches?trigger.current:logoutButton.current)?.focus({preventScroll:true})})}
 
   return (
-    <div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}>
+    <ConfirmationProvider><div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}>
       <a className="bnr-skip-link" href="#portal-content">Lewati ke konten</a>
       <aside ref={sidebar} id="portal-sidebar" className={`sidebar${drawer ? ' open' : ''}`} role={drawer?'dialog':undefined} aria-modal={drawer?true:undefined} aria-label={drawer?'Navigasi '+roleLabel:undefined}>
         <div className="logo"><BrandLogo /><span className="portal-brand-text">B.N.R <b>ACADEMY</b></span></div>
@@ -127,6 +128,6 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
       </main>
       {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security||logoutOpen}/>}
       {logoutOpen&&<LogoutConfirmation roleLabel={roleLabel} apiEnabled={accountApiEnabled} onDismiss={cancelLogout}/>}
-    </div>
+    </div></ConfirmationProvider>
   )
 }

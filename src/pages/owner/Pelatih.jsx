@@ -1,3 +1,4 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {Link} from 'react-router-dom'
@@ -13,6 +14,7 @@ import { useToast } from '../../utils/useToast.jsx'
 const PILL = { aktif: 'ok', menunggu: 'warn', ditolak: 'err', nonaktif: 'mut' }
 
 export default function Pelatih() {
+ const confirm=useConfirm()
   useDb()
   const [toast, info] = useToast()
   const [remote, setRemote] = useState([])
@@ -45,10 +47,11 @@ export default function Pelatih() {
     const alasan = window.prompt(`Alasan menolak ${p.nama}? (akan terlihat oleh pelatih)`)
     if (alasan === null) return
     if (!alasan.trim()) return info('Alasan penolakan wajib diisi')
+    if (!await confirm('Tolak pendaftaran '+p.nama+'?')) return
     if (await change(p, 'ditolak', alasan.trim())) info('Pendaftaran ditolak')
   }
   const ubah = async (p, status) => {
-    if (status === 'nonaktif' && !window.confirm(`Nonaktifkan ${p.nama}? Ia tidak bisa membuka portal pelatih.`)) return
+    if (!await confirm(status==='nonaktif'?`Nonaktifkan ${p.nama}? Ia tidak bisa membuka portal pelatih.`:`Aktifkan kembali ${p.nama}?`)) return
     if (await change(p, status)) info(status === 'aktif' ? `${p.nama} diaktifkan` : `${p.nama} dinonaktifkan`)
   }
 

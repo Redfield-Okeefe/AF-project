@@ -1,3 +1,4 @@
+import {ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {useEffect,useState,useRef} from 'react'
@@ -19,7 +20,7 @@ export function useAction(done){
 export function Notice({state}){return <>{state.loading&&<LoadingState variant={state.data?'inline':'panel'} label={state.data?'Memperbarui data…':'Menyiapkan data…'}/>}{state.error&&<div className="alert err" role="alert">{state.error}</div>}{state.info&&<div className="alert ok" role="status">{state.info}</div>}</>}
 export function Input({title,k,data,set,type='text',required=false,min,max,maxLength}){return <label>{title}<PortalDateInput type={type} value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))} required={required} min={min} max={max} maxLength={maxLength}/></label>}
 export function Select({title,k,data,set,children}){return <label>{title}<select required value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))}>{children}</select></label>}
-export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn danger bnr-cancel" onClick={close} disabled={busy}>Batal</button></div>}
+export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={close} disabled={busy}>Batal</ConfirmButton></div>}
 export function State({value}){return <span className={'pill '+(['aktif','selesai','hadir'].includes(value)?'ok':value==='terjadwal'?'warn':'mut')}>{label(value)}</span>}
 export function Empty({when,children}){return when?<div className="card"><p className="mut">{children}</p></div>:null}
 

@@ -1,3 +1,4 @@
+import {ConfirmButton} from './ActionConfirmation.jsx'
 import { useEffect, useRef, useState } from 'react'
 import OwnerIcon from './OwnerIcon.jsx'
 
@@ -106,7 +107,7 @@ export default function OwnerHeaderActions({ setMode, theme, profil, simpan }) {
             <button type="button" className="owner-photo-upload" disabled={saving} onClick={() => input.current?.click()}>
               <OwnerIcon name="camera" size={17}/>{saving ? 'Menyimpan foto...' : profil.foto ? 'Ganti foto profil' : 'Unggah foto profil'}
             </button>
-            <label>Nama Owner<input value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label><button type="button" className="owner-photo-upload" disabled={saving} onClick={async()=>{setSaving(true);setError('');try{await simpan({...profil,nama:name})}catch(e){setError(e.message)}finally{setSaving(false)}}}>Simpan nama</button>{profil.foto&&<button type="button" className="owner-photo-upload" disabled={saving} onClick={async()=>{setSaving(true);setError('');try{await simpan({...profil,foto:''})}catch(e){setError(e.message)}finally{setSaving(false)}}}>Hapus foto</button>}
+            <label>Nama Owner<input value={name} maxLength={100} onChange={e=>setName(e.target.value)}/></label><button type="button" className="owner-photo-upload" disabled={saving} onClick={async()=>{setSaving(true);setError('');try{await simpan({...profil,nama:name})}catch(e){setError(e.message)}finally{setSaving(false)}}}>Simpan nama</button>{profil.foto&&<ConfirmButton question="Hapus gambar ini?" confirmTitle="Hapus gambar?" type="button" className="owner-photo-upload" disabled={saving} onClick={async()=>{setSaving(true);setError('');try{await simpan({...profil,foto:''})}catch(e){setError(e.message)}finally{setSaving(false)}}}>Hapus foto</ConfirmButton>}
             {error && <p className="owner-photo-error" role="alert">{error}</p>}
             <p className="owner-photo-help">Foto ditampilkan dalam lingkaran. JPG, PNG, atau WebP (maks. 4 MB).</p>
           </div>

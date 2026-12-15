@@ -1,3 +1,4 @@
+import {ConfirmButton} from './ActionConfirmation.jsx'
 import {useState} from 'react'
 import {changePassword,passwordError} from '../services/accountSecurity.js'
 export default function ChangePassword({onComplete,onClose}){
@@ -12,6 +13,6 @@ export default function ChangePassword({onComplete,onClose}){
    <label>Password baru<input type="password" autoComplete="new-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
    <label>Konfirmasi password<input type="password" autoComplete="new-password" required value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
    {error&&<div className="alert err" role="alert">{error}</div>}
-   <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn danger bnr-cancel" disabled={busy} onClick={onClose}>Batal</button></div>
+   <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" disabled={busy} onClick={onClose}>Batal</ConfirmButton></div>
   </form></div>
 }

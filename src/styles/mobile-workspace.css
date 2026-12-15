@@ -62,3 +62,32 @@
 }
 @media(max-height:500px) and (max-width:900px){.dash.bnr-hybrid .bnr-drawer-identity{display:none}}
 @media(prefers-reduced-motion:reduce){.dash.bnr-hybrid .sidebar,.dash.bnr-hybrid .overlay,.bnr-session-recovery .bnr-session-card{transition:none!important;animation:none!important}}
+
+/* FM-04.1: plain menu icon, full accessible touch area, no box. */
+@media(max-width:900px){
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar>.burger,
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar>.burger:is(:hover,:active){
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--tx);border-radius:6px
+ }
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar>.burger .bnr-menu-mark{width:26px;height:26px}
+}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role=owner] .portal-main-content :is(button.abtn,a.abtn){
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;vertical-align:middle;box-sizing:border-box;line-height:1.35!important;font-size:14px;font-weight:650;min-height:44px;padding:10px 14px;gap:7px;text-decoration:none;max-width:100%;white-space:normal;overflow-wrap:anywhere
+}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role=owner] .portal-main-content :is(.adm-btns,.adm-actions,.academy-class-actions,.finance-actions,.owner-content-actions){align-items:center;gap:9px;flex-wrap:wrap}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role=owner] .portal-main-content .owner-player-card .adm-btns>a.abtn{margin:0!important;align-self:center;line-height:1.35!important}
+.bnr-action-confirm{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:24px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);box-shadow:0 16px 60px #0003;text-align:left;animation:bnr-enter .18s ease-out both}
+.bnr-action-confirm::backdrop{background:rgba(8,15,25,.62)}
+.bnr-action-confirm h2{font-size:21px;line-height:1.3;margin:0 0 10px;font-weight:750;letter-spacing:-.025em}
+.bnr-action-confirm p{font-size:14px;line-height:1.6;color:var(--mut);margin:0;overflow-wrap:anywhere}
+.bnr-action-confirm-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.bnr-action-confirm-buttons button{display:grid;place-items:center;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:650;cursor:pointer;transition:background-color .15s}
+.bnr-confirm-no{background:color-mix(in srgb,#ff873b 13%,var(--card));color:var(--tx);border-color:color-mix(in srgb,#ff873b 38%,var(--bd))!important}
+.bnr-confirm-yes{background:#c23843;color:white}.bnr-confirm-yes:hover{background:#ae2f3b}
+.bnr-confirm-yes.is-positive{background:#16784a;color:white}.bnr-confirm-yes.is-positive:hover{background:#12653f}
+.bnr-action-confirm-buttons button:focus-visible{outline:2px solid #ff873b;outline-offset:2px}
+@media(max-width:430px){.bnr-action-confirm{padding:20px}.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role=owner] .portal-main-content .adm-btns>.abtn{flex:1 1 110px}}
+@media(prefers-reduced-motion:reduce){.bnr-action-confirm,.bnr-action-confirm-buttons button{animation:none;transition:none}}
+
+@media(max-width:900px){.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .sidebar.open .bnr-drawer-identity{display:flex!important;visibility:visible!important}}
+html:has(.bnr-action-confirm[open]){overflow:hidden}

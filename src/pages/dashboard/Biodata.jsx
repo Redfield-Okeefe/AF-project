@@ -1,3 +1,4 @@
+import {ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -121,9 +122,9 @@ export default function Biodata() {
         <span className="pill ok">● Aktif</span>
         {(edit ? draft.foto : profil.foto) && (
           <p>
-            <button type="button" className="linkbtn small" onClick={edit ? () => setDraft((d) => ({ ...d, foto: '' })) : hapusFotoLangsung}>
+            <ConfirmButton question="Hapus gambar ini?" confirmTitle="Hapus gambar?" type="button" className="linkbtn small" onClick={edit ? () => setDraft((d) => ({ ...d, foto: '' })) : hapusFotoLangsung}>
               Hapus foto
-            </button>
+            </ConfirmButton>
           </p>
         )}
         </div></div><div className="mini">
@@ -188,7 +189,7 @@ export default function Biodata() {
             </label>
 
             <div className="adm-actions player-bio-actions">
-              <button type="button" className="abtn danger bnr-cancel" onClick={() => setEdit(false)} disabled={saving}>Batal</button>
+              <ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={() => setEdit(false)} disabled={saving}>Batal</ConfirmButton>
               <button type="submit" className="abtn academy-success success" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
             </div>
           </form>

@@ -133,7 +133,7 @@ export async function runPlayerPortalChecks(browser,origin){
      await payModal.getByRole('button',{name:'Tutup',exact:true}).click()
      await payModal.waitFor({state:'hidden'})
     }
-    if(path==='biodata'){await page.getByRole('button',{name:'Ubah data pribadi',exact:true}).click();await page.getByLabel('Nama lengkap').waitFor();assert.equal(await page.getByLabel('Tanggal lahir').isDisabled(),true);const cancel=page.getByRole('button',{name:'Batal',exact:true});assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)');await cancel.click()}
+    if(path==='biodata'){await page.getByRole('button',{name:'Ubah data pribadi',exact:true}).click();await page.getByLabel('Nama lengkap').waitFor();assert.equal(await page.getByLabel('Tanggal lahir').isDisabled(),true);const cancel=page.getByRole('button',{name:'Batal',exact:true});assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)');await cancel.click();await page.getByRole('alertdialog').getByRole('button',{name:'Ya',exact:true}).click()}
     if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-'+width+'-'+theme+'-'+path+'.png',fullPage:true})
     console.log('PASS player',width,theme,path)
    }
