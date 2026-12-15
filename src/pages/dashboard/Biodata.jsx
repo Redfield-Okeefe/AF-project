@@ -188,7 +188,7 @@ export default function Biodata() {
             </label>
 
             <div className="adm-actions player-bio-actions">
-              <button type="button" className="abtn ghost" onClick={() => setEdit(false)} disabled={saving}>Batal</button>
+              <button type="button" className="abtn danger bnr-cancel" onClick={() => setEdit(false)} disabled={saving}>Batal</button>
               <button type="submit" className="abtn academy-success success" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
             </div>
           </form>

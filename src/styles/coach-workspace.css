@@ -149,3 +149,38 @@ html:has(.coach-schedule .academy-detail-dialog[open]),.dash:has(.coach-schedule
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-media-tabs button:not(.active):not(:disabled){background:var(--bnr-secondary-bg)!important;border-color:var(--bnr-secondary-border)!important;color:var(--bnr-secondary-ink)!important}
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .avatar-edit{background:var(--bnr-solid-orange)!important;color:var(--bnr-solid-ink)!important}
 :root[data-theme] .bnr-logout-back,:root[data-theme] .bnr-transfer-dialog .bnr-logout-back{background:#ff873b;color:#18212c}
+
+/* FM-03.9.1: cancel is a solid destructive-colored secondary action;
+   ordinary reload and back actions remain warm/outlined. */
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] button.bnr-cancel:not(:disabled),
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] button.bnr-date-cancel:not(:disabled){
+ background:#c23843!important;color:#fff!important;border-color:#c23843!important;box-shadow:none!important;opacity:1
+}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] button.bnr-cancel:not(:disabled):hover,
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] button.bnr-date-cancel:not(:disabled):hover{
+ background:#ae2f3b!important;border-color:#ae2f3b!important;filter:none
+}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .academy-detail-dialog{
+ width:min(700px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #0005;animation:bnr-enter .2s ease-out both
+}
+.announcement-page .academy-detail-dialog::backdrop{background:#050b16a0;backdrop-filter:blur(3px)}
+.announcement-page .academy-dialog-header{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:20px 22px 12px}
+.announcement-page .academy-dialog-header h2{margin:4px 0;font-size:21px;line-height:1.35}
+.announcement-page .academy-dialog-header p{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
+.announcement-page .academy-eyebrow{font-size:12px;color:var(--mut)}
+.announcement-page .academy-dialog-close{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:var(--bg);color:var(--tx);cursor:pointer}
+.announcement-page .academy-dialog-close:focus-visible{outline:2px solid var(--bnr-solid-blue);outline-offset:2px}
+.announcement-page .academy-dialog-body{padding:8px 22px 22px;min-width:0}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .bnr-announcement-form{display:grid;gap:14px;min-width:0;padding:0;margin:0;background:none;border:0;box-shadow:none}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .bnr-announcement-form label{display:grid;gap:6px;margin:0;min-width:0;font-size:13px}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .bnr-announcement-form :is(input:not([type=radio]):not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%;box-sizing:border-box;margin:0}
+.announcement-page .bnr-announcement-form .owner-content-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.announcement-page .bnr-announcement-form .owner-content-actions button{min-height:44px}
+html:has(.announcement-page .academy-detail-dialog[open]),.dash:has(.announcement-page .academy-detail-dialog[open]) .portal-main-content{overflow:hidden}
+@media(max-width:650px){
+ .announcement-page .academy-dialog-header,.announcement-page .academy-dialog-body{padding:14px}
+ .announcement-page .bnr-announcement-form .academy-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .announcement-page .bnr-announcement-form .owner-content-actions button{flex:1 1 auto}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .bnr-announcement-form :is(input:not([type=radio]):not([type=checkbox]),select,textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .announcement-page .academy-detail-dialog{animation:none}}

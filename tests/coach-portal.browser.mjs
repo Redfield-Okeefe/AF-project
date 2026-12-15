@@ -56,14 +56,56 @@ export async function runCoachPortalChecks(browser,origin){
     }
     if(route==='pengumuman'){
      await page.getByRole('button',{name:'Buat pengumuman'}).click()
-     await page.getByRole('heading',{name:'Kirim pengumuman'}).waitFor()
-     await page.getByRole('button',{name:'Batal',exact:true}).click()
-     await page.getByRole('heading',{name:'Kirim pengumuman'}).waitFor({state:'hidden'})
+     const dialog=page.getByRole('dialog',{name:'Buat pengumuman'})
+     await dialog.waitFor()
+     const cancel=dialog.getByRole('button',{name:'Batal',exact:true})
+     assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)')
+     assert.equal(await cancel.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)')
+     await cancel.click()
+     await dialog.waitFor({state:'hidden'})
+     assert.equal(await page.getByRole('button',{name:'Buat pengumuman'}).evaluate(el=>el===document.activeElement),true)
     }
     if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/coach-'+route+'-'+width+'-'+theme+'.png'})
    }
    assert.equal(writes,0);assert.deepEqual(errors,[])
    console.log('PASS coach workspace',width,theme)
+  }finally{await context.close()}
+ }
+}
+
+export async function runOwnerAnnouncementChecks(browser,origin){
+ for(const width of [390,1440])for(const theme of ['light','dark']){
+  const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',isMobile:width<500,hasTouch:width<500})
+  try{
+   const owner={id:'owner-fixture',role:'owner',nama:'Owner Uji',email:'owner@example.test',status:'aktif'}
+   await context.addInitScript(({key,owner,theme})=>{localStorage.setItem(key,JSON.stringify({token:'fixture.test.token',role:'owner',user:owner}));localStorage.setItem('bnr_academy_theme',theme)},{key:sessionKey,owner,theme})
+   let writes=0
+   await context.route(api+'/**',async route=>{
+    const req=route.request(),p=new URL(req.url()).pathname,headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,content-type'}
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers})
+    if(req.method()!=='GET'){writes++;return route.fulfill({status:405,headers,json:{ok:false}})}
+    const responses={'/api/v1/auth/me':{user:owner},'/api/v1/me/profile':{profile:{...owner,foto:''}},'/api/v1/me/dashboard':{dashboard:{...dashboard,accounts:{}}},'/api/v1/me/classes':{items:[klass]},'/api/v1/me/announcements':{items:[]}}
+    return route.fulfill({status:200,headers,json:{ok:true,...(responses[p]||{items:[]})}})
+   })
+   const page=await context.newPage()
+   await page.goto(origin+'/owner/pengumuman')
+   const trigger=page.getByRole('button',{name:'Buat pengumuman'})
+   await trigger.click()
+   const dialog=page.getByRole('dialog',{name:'Buat pengumuman'})
+   await dialog.waitFor()
+   assert.ok(await dialog.getByRole('radio',{name:/Jadwalkan/}).count())
+   await dialog.getByLabel('Judul',{exact:true}).fill('Draf pengumuman')
+   const cancel=dialog.getByRole('button',{name:'Batal',exact:true})
+   assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)')
+   await cancel.click()
+   await dialog.waitFor({state:'hidden'})
+   await trigger.click()
+   await dialog.waitFor()
+   assert.equal(await dialog.getByLabel('Judul',{exact:true}).inputValue(),'Draf pengumuman')
+   assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth+1),false)
+   await page.keyboard.press('Escape')
+   await dialog.waitFor({state:'hidden'})
+   assert.equal(writes,0)
   }finally{await context.close()}
  }
 }

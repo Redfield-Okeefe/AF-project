@@ -151,7 +151,7 @@ export default function KelolaBerita() {
 
           <div className="adm-actions">
             <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : form.id ? 'Simpan Perubahan' : 'Terbitkan'}</button>
-            <button type="button" className="abtn ghost" onClick={() => setForm(null)} disabled={saving}>Batal</button>
+            <button type="button" className="abtn danger bnr-cancel" onClick={() => setForm(null)} disabled={saving}>Batal</button>
           </div>
         </form>
       </div>

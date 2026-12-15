@@ -39,7 +39,7 @@ export async function runPlayerPortalChecks(browser,origin){
     if(width<=900){assert.ok(heading.x+heading.width<=actions.x+1,path+' mobile header overlap');assert.equal(await page.locator('.bnr-mobile-quick').count(),0,'no player bottom navigation');assert.ok(parseFloat(await page.locator('.portal-main-content').evaluate(el=>getComputedStyle(el).paddingBottom))<50,'no bottom navigation spacer')}
     if(path==='ringkasan'&&width<=900){await page.getByRole('button',{name:'Buka menu portal'}).click();await page.getByRole('navigation',{name:'Menu Pemain'}).getByRole('link',{name:'Jadwal',exact:true}).click();await page.waitForURL('**/dashboard/jadwal');await page.locator('.player-agenda-row').first().waitFor();await page.goto(origin+'/dashboard/ringkasan');await page.locator('.player-home-stats').waitFor()}
     const reload=page.locator('button.bnr-reload').first()
-    if(await reload.count()){assert.equal(await reload.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','reload transparent');if(path==='ringkasan'&&width>360){const monthBox=await page.getByLabel('Bulan ringkasan').boundingBox(),reloadBox=await reload.boundingBox();assert.ok(Math.abs(monthBox.y+monthBox.height-reloadBox.y-reloadBox.height)<=2,'aligned month and refresh')}}
+    if(await reload.count()){assert.match(await reload.evaluate(el=>getComputedStyle(el).backgroundColor),/\/ 0\.13\)|rgba\([^)]*, 0\.13\)$/,'reload uses translucent orange');if(path==='ringkasan'&&width>360){const monthBox=await page.getByLabel('Bulan ringkasan').boundingBox(),reloadBox=await reload.boundingBox();assert.ok(Math.abs(monthBox.y+monthBox.height-reloadBox.y-reloadBox.height)<=2,'aligned month and refresh')}}
     if(path==='ringkasan'){
      const trigger=page.getByRole('button',{name:'Pilih bulan dan tahun',exact:true})
      await trigger.click()
@@ -133,7 +133,7 @@ export async function runPlayerPortalChecks(browser,origin){
      await payModal.getByRole('button',{name:'Tutup',exact:true}).click()
      await payModal.waitFor({state:'hidden'})
     }
-    if(path==='biodata'){await page.getByRole('button',{name:'Ubah data pribadi',exact:true}).click();await page.getByLabel('Nama lengkap').waitFor();assert.equal(await page.getByLabel('Tanggal lahir').isDisabled(),true);await page.getByRole('button',{name:'Batal',exact:true}).click()}
+    if(path==='biodata'){await page.getByRole('button',{name:'Ubah data pribadi',exact:true}).click();await page.getByLabel('Nama lengkap').waitFor();assert.equal(await page.getByLabel('Tanggal lahir').isDisabled(),true);const cancel=page.getByRole('button',{name:'Batal',exact:true});assert.equal(await cancel.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(194, 56, 67)');await cancel.click()}
     if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-'+width+'-'+theme+'-'+path+'.png',fullPage:true})
     console.log('PASS player',width,theme,path)
    }
