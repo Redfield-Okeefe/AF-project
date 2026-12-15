@@ -21,7 +21,8 @@
  transition:border-color .16s ease,background-color .16s ease;
 }
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):not(:disabled):hover{border-color:var(--mut)}
-.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):focus-visible{outline:2px solid var(--bnr-solid-blue,#3778bd);outline-offset:2px}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):focus-visible{outline:2px solid var(--bnr-solid-blue,#3778bd);outline-offset:2px;box-shadow:none}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):focus:not(:focus-visible){outline:none;box-shadow:none}
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):disabled{cursor:not-allowed;opacity:.65}
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]) option{background-color:var(--card);color:var(--tx)}
 /* CSS-native top layer: no JS event interception or custom form serialization. */
@@ -31,15 +32,19 @@
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   background-image:none!important;
  }
- .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):not(.bnr-date-select){padding-inline:12px!important}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):not(.bnr-date-select){padding-inline:12px!important;background-image:none!important}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]).bnr-date-select{padding-inline:10px!important;background-image:none!important}
  .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size])::picker-icon{
-  content:"";width:9px;height:9px;box-sizing:border-box;flex:none;
-  border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;
-  margin:0 3px 4px auto;opacity:.8;transform:rotate(45deg);
-  transition:transform .16s ease,opacity .16s ease;
+  content:var(--bnr-select-chevron);display:block;width:18px;height:18px;
+  box-sizing:border-box;flex:0 0 18px;border:0;padding:0;background:none;
+  margin:0 0 0 auto;opacity:1;transform:rotate(0deg);
+  transform-origin:center;transition:transform .16s ease;
  }
- .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):open::picker-icon{transform:rotate(225deg);opacity:1}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):open::picker-icon{transform:rotate(180deg)}
  .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]):open{border-color:var(--mut)}
+ /* Calendar fields have less space but use the same single arrow. */
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]).bnr-date-select{gap:5px}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]).bnr-date-select::picker(select){max-height:min(260px,40dvh)}
  .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size])::picker(select){
   box-sizing:border-box;min-width:anchor-size(width);max-width:calc(100vw - 24px);
   max-height:min(320px,45dvh);padding:5px;margin-block:5px;
