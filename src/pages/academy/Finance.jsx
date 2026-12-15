@@ -1,3 +1,4 @@
+import PortalDateInput from '../../components/PortalDateInput.jsx'
 import {useState,useRef,useEffect,useId} from 'react'
 import {playerInvoiceStatus,playerInvoiceFilters} from './player-invoice-status.js'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
@@ -20,7 +21,7 @@ const Status=({value})=><span className={'pill '+(['lunas','terverifikasi'].incl
 const payable=i=>i.status==='diterbitkan'&&BigInt(i.total_amount)>0n&&!i.payments.some(p=>['menunggu','terverifikasi'].includes(p.status))
 const blankFee=()=>({code:'',name:'',default_amount:'',description:'',active:true})
 const blankAccount=()=>({method_type:'bank',provider_name:'Bank BTN',account_number:'',account_holder:''})
-function Field({label,value,onChange,type='text',required=true,maxLength,min,max}){return <label>{label}<input type={type} value={value??''} onChange={e=>onChange(e.target.value)} required={required} maxLength={maxLength} min={min} max={max}/></label>}
+function Field({label,value,onChange,type='text',required=true,maxLength,min,max}){return <label>{label}<PortalDateInput type={type} value={value??''} onChange={e=>onChange(e.target.value)} required={required} maxLength={maxLength} min={min} max={max}/></label>}
 function Accounts({data,action}){
  const [form,setForm]=useState(blankAccount),set=k=>v=>setForm(old=>({...old,[k]:v}))
  async function save(e){e.preventDefault();if(await action.run(()=>finance.createAccount(form),'Rekening tersimpan.'))setForm(blankAccount())}

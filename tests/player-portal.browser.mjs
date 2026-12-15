@@ -40,6 +40,21 @@ export async function runPlayerPortalChecks(browser,origin){
     if(path==='ringkasan'&&width<=900){await page.getByRole('button',{name:'Buka menu portal'}).click();await page.getByRole('navigation',{name:'Menu Pemain'}).getByRole('link',{name:'Jadwal',exact:true}).click();await page.waitForURL('**/dashboard/jadwal');await page.locator('.player-agenda-row').first().waitFor();await page.goto(origin+'/dashboard/ringkasan');await page.locator('.player-home-stats').waitFor()}
     const reload=page.locator('button.bnr-reload').first()
     if(await reload.count()){assert.equal(await reload.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','reload transparent');if(path==='ringkasan'&&width>360){const monthBox=await page.getByLabel('Bulan ringkasan').boundingBox(),reloadBox=await reload.boundingBox();assert.ok(Math.abs(monthBox.y+monthBox.height-reloadBox.y-reloadBox.height)<=2,'aligned month and refresh')}}
+    if(path==='ringkasan'){
+     const trigger=page.getByRole('button',{name:'Pilih bulan dan tahun',exact:true})
+     await trigger.click()
+     const picker=page.getByRole('dialog',{name:'Pilih bulan dan tahun'})
+     await picker.waitFor()
+     assert.equal(await picker.locator('.bnr-month-grid button').count(),12)
+     assert.equal(await picker.getByLabel('Tahun kalender').inputValue(),month.slice(0,4))
+     const bounds=await picker.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1)
+     await picker.getByRole('button',{name:'Batal',exact:true}).click()
+     await picker.waitFor({state:'hidden'})
+     assert.equal(await page.getByLabel('Bulan ringkasan').inputValue(),month)
+     await trigger.click()
+     await picker.getByRole('button',{name:'Terapkan',exact:true}).click()
+     await picker.waitFor({state:'hidden'})
+    }
     if(path==='jadwal'){
      const date=await page.locator('.player-date-tile').first().boundingBox(),copy=await page.locator('.player-row-copy').first().boundingBox()
      assert.ok(copy.x-date.x-date.width>=0&&copy.x-date.x-date.width<=20,'schedule date gap')

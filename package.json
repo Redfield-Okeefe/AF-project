@@ -10,7 +10,7 @@
     "test:owner": "node --test tests/ownerDashboard.test.js",
     "dev:api": "vite --mode local-api --host localhost --port 5173 --strictPort",
     "test:otp": "node --test tests/otp-contract.test.js",
-    "test:design": "node --test tests/academy-preview.test.js",
+    "test:design": "node --test tests/academy-preview.test.js tests/portal-date-model.test.mjs",
     "test:auth": "node --test tests/auth-contract.test.js",
     "test:qris": "node --test tests/qris-contract.test.js"
   },

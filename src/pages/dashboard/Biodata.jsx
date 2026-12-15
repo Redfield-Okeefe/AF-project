@@ -1,3 +1,4 @@
+import PortalDateInput from '../../components/PortalDateInput.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Reveal from '../../components/Reveal.jsx'
@@ -160,7 +161,7 @@ export default function Biodata() {
             </div>
             <div className="f2">
               <label>Tanggal lahir
-                <input type="date" disabled={Boolean(import.meta.env.VITE_API_URL)} value={draft.tglLahir} onChange={set('tglLahir')} max={new Date().toISOString().slice(0, 10)} />
+                <PortalDateInput type="date" disabled={Boolean(import.meta.env.VITE_API_URL)} value={draft.tglLahir} onChange={set('tglLahir')} max={new Date().toISOString().slice(0, 10)} />
               </label>
               <label>Tempat lahir
                 <input value={draft.tempatLahir} onChange={set('tempatLahir')} maxLength={60} />

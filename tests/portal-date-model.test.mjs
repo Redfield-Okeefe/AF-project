@@ -1,0 +1,4 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {daysInMonth,firstWeekday,isoDay,validChoice,monthAllowed,initialDate} from '../src/components/portal-date-model.js'
+test('leap years, Monday-first and date boundaries',()=>{assert.equal(daysInMonth(2028,1),29);assert.equal(daysInMonth(2026,1),28);assert.equal(firstWeekday(2026,11),1);assert.equal(isoDay(2026,11,15),'2026-12-15');assert.equal(validChoice('2026-02-00',null,null,'date'),false);assert.equal(validChoice('2026-02-29',null,null,'date'),false);assert.equal(validChoice('2028-02-29',null,null,'date'),true);assert.equal(validChoice('2026-12-14','2026-12-15',null,'date'),false);assert.equal(validChoice('2026-12-15T10:30','2026-12-15T10:31',null,'datetime-local'),false);assert.equal(monthAllowed(2026,11,null,'2026-11'),false);assert.equal(initialDate('2026-12','2026-01','2026-11','month','2026-12-15'),'2026-11')})

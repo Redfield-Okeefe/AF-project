@@ -1,3 +1,4 @@
+import PortalDateInput from '../../components/PortalDateInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {useEffect,useState,useRef} from 'react'
 import './operations.css'
@@ -16,7 +17,7 @@ export function useAction(done){
  return {busy,error,info,run}
 }
 export function Notice({state}){return <>{state.loading&&<LoadingState variant={state.data?'inline':'panel'} label={state.data?'Memperbarui data…':'Menyiapkan data…'}/>}{state.error&&<div className="alert err" role="alert">{state.error}</div>}{state.info&&<div className="alert ok" role="status">{state.info}</div>}</>}
-export function Input({title,k,data,set,type='text',required=false,min,max,maxLength}){return <label>{title}<input type={type} value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))} required={required} min={min} max={max} maxLength={maxLength}/></label>}
+export function Input({title,k,data,set,type='text',required=false,min,max,maxLength}){return <label>{title}<PortalDateInput type={type} value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))} required={required} min={min} max={max} maxLength={maxLength}/></label>}
 export function Select({title,k,data,set,children}){return <label>{title}<select required value={data[k]??''} onChange={e=>set(d=>({...d,[k]:e.target.value}))}>{children}</select></label>}
 export function Buttons({busy,close}){return <div className="adm-actions"><button type="submit" className="abtn" disabled={busy}>{busy?'Menyimpan...':'Simpan'}</button><button type="button" className="abtn ghost" onClick={close} disabled={busy}>Batal</button></div>}
 export function State({value}){return <span className={'pill '+(['aktif','selesai','hadir'].includes(value)?'ok':value==='terjadwal'?'warn':'mut')}>{label(value)}</span>}
