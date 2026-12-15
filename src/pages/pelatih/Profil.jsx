@@ -1,3 +1,4 @@
+import OwnerIcon from '../../components/OwnerIcon.jsx'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Avatar from '../../components/Avatar.jsx'
@@ -36,11 +37,11 @@ export default function Profil() {
   }
 
   return (
-    <div className="view active bio">
+    <div className="view active bio coach-profile-page">
       <div className="profile card">
         <div className="avatar-wrap">
           <Avatar big foto={form.foto} nama={form.nama} />
-          <label className="avatar-edit" title="Ganti foto" aria-label="Ganti foto profil">📷<input type="file" accept="image/*" hidden onChange={foto} /></label>
+          <label className="avatar-edit" title="Ganti foto" aria-label="Ganti foto profil"><OwnerIcon name="camera" size={18}/><input type="file" accept="image/*" hidden onChange={foto} /></label>
         </div>
         <h2>{form.nama}</h2>
         <p className="mut">{form.email}</p>
@@ -49,7 +50,7 @@ export default function Profil() {
         {form.foto && <p><button type="button" className="linkbtn small" onClick={() => setForm((f) => ({ ...f, foto: '' }))}>Hapus foto</button></p>}
       </div>
       <form className="card" onSubmit={submit} noValidate>
-        <h3>Data pelatih</h3>
+        <header><h3>Data pelatih</h3><p className="mut small">Perbarui informasi kontak dan lisensi kepelatihan Anda.</p></header>
         {error && <div className="alert err">{error}</div>}
         <label>Nama lengkap<input value={form.nama} onChange={set('nama')} maxLength={80} /></label>
         <label>Email (dari akun)<input value={form.email} disabled readOnly /></label>
@@ -57,7 +58,7 @@ export default function Profil() {
           <label>No WhatsApp<input type="tel" value={form.wa} onChange={set('wa')} placeholder="08xxxxxxxxxx" /></label>
           <label>Lisensi kepelatihan<input value={form.lisensi || ''} onChange={set('lisensi')} maxLength={60} /></label>
         </div>
-        <div className="adm-actions"><button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</button></div>
+        <div className="adm-actions"><button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button></div>
       </form>
       {toast}
     </div>

@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+const api='https://api.example.test'
+const sessionKey='af_session_v2:'+encodeURIComponent(api)
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),month=day.slice(0,7)
+const user={id:'coach-fixture',role:'pelatih',nama:'Pelatih Uji',email:'coach@example.test',status:'aktif'}
+const klass={id:'class-1',name:'Junior 1',status:'aktif'}
+const session={id:'session-1',class_id:klass.id,class_name:klass.name,session_type:'latihan',title:'Latihan teknik',session_date:day,start_time:'10:00',end_time:'11:00',venue:'Lapangan',status:'selesai'}
+const profile={...user,foto:'',wa:'081234567890',lisensi:'Lisensi uji'}
+const dashboard={period:month,classes:[klass],active_players:1,sessions:{total:1,scheduled:0,completed:1,canceled:0},attendance:{hadir:1,izin:0,sakit:0,alpa:0,recorded:1,unrecorded:0,percentage:100},weeks:[{label:'1–7',scheduled:0,completed:1,canceled:0}],upcoming_count:0,upcoming:[],assessments:{count:0,average:null},announcements:{active:0,latest:[]}}
+export async function runCoachPortalChecks(browser,origin){
+ for(const width of [320,390,1440])for(const theme of ['light','dark']){
+  const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',isMobile:width<500,hasTouch:width<500})
+  try{
+   await context.addInitScript(({key,user,theme})=>{localStorage.setItem(key,JSON.stringify({token:'fixture.test.token',role:'pelatih',user}));localStorage.setItem('bnr_academy_theme',theme)},{key:sessionKey,user,theme})
+   let writes=0,release
+   const gate=new Promise(r=>{release=r})
+   await context.route(api+'/**',async route=>{
+    const req=route.request(),p=new URL(req.url()).pathname
+    const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,content-type'}
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers})
+    if(req.method()!=='GET'){writes++;return route.fulfill({status:405,headers,json:{ok:false}})}
+    if(p.endsWith('/auth/coach/status'))await gate
+    const responses={'/api/v1/auth/coach/status':{user},'/api/v1/auth/me':{user},'/api/v1/me/profile':{profile},'/api/v1/me/dashboard':{dashboard},'/api/v1/me/classes':{items:[klass]},'/api/v1/me/sessions':{items:[session]},'/api/v1/me/attendance':{items:[]},'/api/v1/me/assessments':{items:[]},'/api/v1/me/announcements':{items:[]},'/api/v1/coach/sessions/session-1/attendance':{items:[{player_id:'p1',full_name:'Pemain Uji',status:'hadir',notes:''}]}}
+    return route.fulfill({status:200,headers,json:{ok:true,...(responses[p]||{items:[]})}})
+   })
+   const page=await context.newPage(),errors=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   await page.goto(origin+'/pelatih/beranda')
+   const entry=page.locator('.bnr-coach-entry-card')
+   try{await entry.waitFor();assert.ok((await entry.boundingBox()).width<=340);assert.equal(await page.locator('.bnr-skeleton-grid').count(),0)}finally{release()}
+   await page.locator('.coach-quick-actions').waitFor()
+   for(const [route,selector] of [['beranda','.coach-overview .op-kpis'],['jadwal','.coach-session-row'],['absensi','.coach-attendance-report'],['penilaian','.coach-assessment'],['pengumuman','.coach-announcements'],['profil','.coach-profile-page']]){
+    await page.goto(origin+'/pelatih/'+route)
+    await page.locator(selector).first().waitFor()
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,route+' overflow')
+    if(route==='absensi'){
+     await page.getByLabel('Sesi',{exact:true}).selectOption('session-1')
+     await page.getByRole('heading',{name:'Daftar hadir'}).waitFor()
+     await page.getByRole('button',{name:'Hadir',exact:true}).click()
+     assert.equal(await page.getByRole('button',{name:'Hadir',exact:true}).getAttribute('aria-pressed'),'true')
+    }
+    if(route==='penilaian'){
+     const search=page.getByRole('searchbox',{name:'Cari pemain',exact:true})
+     await search.fill('Uji')
+     await page.getByRole('button',{name:'Hapus pencarian'}).click()
+     assert.equal(await search.inputValue(),'')
+    }
+    if(route==='pengumuman'){
+     await page.getByRole('button',{name:'Buat pengumuman'}).click()
+     await page.getByRole('heading',{name:'Kirim pengumuman'}).waitFor()
+     await page.getByRole('button',{name:'Batal',exact:true}).click()
+     await page.getByRole('heading',{name:'Kirim pengumuman'}).waitFor({state:'hidden'})
+    }
+    if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/coach-'+route+'-'+width+'-'+theme+'.png'})
+   }
+   assert.equal(writes,0);assert.deepEqual(errors,[])
+   console.log('PASS coach workspace',width,theme)
+  }finally{await context.close()}
+ }
+}

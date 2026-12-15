@@ -115,7 +115,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           </div>
           {ownerMode
             ? <OwnerHeaderActions setMode={setTheme} theme={theme} profil={profil} simpan={simpan} />
-            : <div className="portal-header-actions"><ThemeToggle />{roleLabel==='Pemain'?<NavLink to="biodata" className="bnr-player-profile" aria-label={'Biodata '+profil.nama}><Avatar foto={profil.foto} nama={profil.nama}/><span className="bnr-player-profile-copy"><b>{profil.nama}</b><small>Pemain</small></span></NavLink>:<div className="user"><Avatar foto={profil.foto} nama={profil.nama}/><div><b>{profil.nama}</b><small className="mut">{roleLabel}</small></div></div>}</div>}
+            : <div className="portal-header-actions"><ThemeToggle />{roleLabel==='Pemain'?<NavLink to="biodata" className="bnr-player-profile" aria-label={'Biodata '+profil.nama}><Avatar foto={profil.foto} nama={profil.nama}/><span className="bnr-player-profile-copy"><b>{profil.nama}</b><small>Pemain</small></span></NavLink>:<NavLink to="profil" className="bnr-coach-profile" aria-label={'Profil '+profil.nama}><Avatar foto={profil.foto} nama={profil.nama}/><span><b>{profil.nama}</b><small>{roleLabel}</small></span></NavLink>}</div>}
         </header>
 
         {/* Bar atas selebar konten; halaman portal tetap punya padding tersendiri. */}

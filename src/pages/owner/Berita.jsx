@@ -1,3 +1,4 @@
+import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -156,7 +157,7 @@ export default function KelolaBerita() {
       {!loading && daftar.length === 0 && <div className="card"><p className="mut">Belum ada berita. Klik "Tulis Berita" untuk membuat yang pertama.</p></div>}
 
       <div className="owner-content-summary"><div><span>Seluruh berita</span><strong>{loading?'—':daftar.length}</strong></div><div><span>Terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='terbit').length}</strong></div><div><span>Belum terbit</span><strong>{loading?'—':daftar.filter(b=>b.status==='belum_terbit').length}</strong></div><div><span>Terjadwal</span><strong>{loading?'—':daftar.filter(b=>b.status==='terjadwal').length}</strong></div></div>
-      <div className="owner-content-filters"><input type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option><option value="terjadwal">Terjadwal</option></select></div>
+      <div className="owner-content-filters"><PortalSearchInput type="search" aria-label="Cari berita" placeholder="Cari judul atau kategori..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter berita" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Semua status</option><option value="terbit">Terbit</option><option value="belum_terbit">Belum terbit</option><option value="terjadwal">Terjadwal</option></select></div>
       {!loading&&daftar.length>0&&!visible.length&&<p className="mut">Tidak ada berita yang cocok.</p>}
       <div className="owner-news-grid bnr-news-list">{visible.map((b) => (
         <div key={b.id} className="card adm-row owner-news-row">
