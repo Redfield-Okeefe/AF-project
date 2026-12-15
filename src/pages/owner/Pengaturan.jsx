@@ -1,3 +1,4 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import {Link} from 'react-router-dom'
 import {academyApiEnabled} from '../../services/academy.js'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import { useToast } from '../../utils/useToast.jsx'
 
 export default function Pengaturan(){return academyApiEnabled?<div className="view active adm owner-admin-page"><OwnerPageHeading icon="settings" title="Pengaturan" description="Atur kebutuhan administrasi akademi."/><div className="card"><h3>Kelas &amp; program</h3><p className="mut">Kelola kelas, program dan penugasan melalui menu Akademi &amp; Kelas.</p><Link className="abtn" to="/owner/akademi">Buka Akademi &amp; Kelas</Link></div><div className="card"><h3>Harga &amp; rekening pembayaran</h3><p className="mut">Kelola jenis biaya dan rekening pembayaran melalui menu Keuangan.</p><Link className="abtn" to="/owner/keuangan">Buka Keuangan</Link></div></div>:<PengaturanDemo/>}
 function PengaturanDemo() {
+  const confirm=useConfirm()
   const [kls, setKls] = useState(() => listKelas())
   const [st, setSt] = useState(() => getSetelan())
   const [error, setError] = useState('')
@@ -25,10 +27,10 @@ function PengaturanDemo() {
       info('Kelas disimpan ✓')
     } catch (err) { setError(err.message) }
   }
-  const hapus = (i) => {
+  const hapus = async (i) => {
     const k = kls[i]
     if (!k.id) return setKls((l) => l.filter((_, j) => j !== i))
-    if (window.confirm(`Hapus kelas ${k.nama}? Pemain di kelas ini jadi belum punya kelas.`)) {
+    if (await confirm(`Hapus kelas ${k.nama}? Pemain di kelas ini jadi belum punya kelas.`,{title:'Hapus kelas?'})) {
       hapusKelas(k.id)
       setKls(listKelas())
       info('Kelas dihapus')
@@ -86,8 +88,8 @@ function PengaturanDemo() {
       <div className="card owner-settings-card owner-danger-zone">
         <div className="owner-settings-title"><span className="owner-page-heading-icon"><OwnerIcon name="warning" size={19}/></span><div><h3>Data demo</h3><p className="mut small">Tindakan pengembalian data contoh</p></div></div>
         <p className="mut small">Data portal saat ini tersimpan di browser ini sebagai contoh. Tombol di bawah mengembalikan semuanya ke data contoh awal (akun yang kamu daftarkan ikut terhapus).</p>
-        <button type="button" className="abtn danger" onClick={() => {
-          if (window.confirm('Kembalikan semua data portal ke contoh awal? Tindakan ini tidak bisa dibatalkan.')) {
+        <button type="button" className="abtn danger" onClick={async () => {
+          if (await confirm('Kembalikan semua data portal ke contoh awal? Tindakan ini tidak bisa dibatalkan.')) {
             resetDemo(); setKls(listKelas()); setSt(getSetelan()); info('Data demo direset')
           }
         }}>Reset data demo</button>

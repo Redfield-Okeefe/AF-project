@@ -1,3 +1,4 @@
+import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import {Announcements} from '../academy/Content.jsx'
 import {academyApiEnabled} from '../../services/academy.js'
 import { useState } from 'react'
@@ -10,6 +11,7 @@ const CLS = { Penting: 'warn', Info: 'info', Event: 'ok' }
 
 export default function Pengumuman(){return academyApiEnabled?<Announcements role="pelatih"/>:<Demo/>}
 function Demo() {
+  const confirm=useConfirm()
   const { email, akun, kelas } = useSaya()
   const kosong = { tag: 'Info', judul: '', isi: '', target: kelas[0]?.id || '', untuk: 'semua' }
   const [form, setForm] = useState(kosong)
@@ -67,7 +69,7 @@ function Demo() {
             <b>{i.judul} <span className={`pill ${CLS[i.tag] || 'info'}`}>{i.tag}</span></b>
             <small className="mut">{fmtTanggal(i.tgl)} · {i.target === 'semua' ? 'Semua kelas' : `Kelas ${ambilKelas(i.target)?.nama}`} · {i.untuk === 'semua' ? 'Pemain dan orang tua' : i.untuk}</small>
           </div>
-          <button type="button" className="abtn danger" onClick={() => { if (window.confirm('Hapus pengumuman ini?')) { hapusInfo(i.id); info('Dihapus') } }}>Hapus</button>
+          <button type="button" className="abtn danger" onClick={async () => { if (await confirm('Hapus pengumuman ini?',{title:'Hapus pengumuman?'})) { hapusInfo(i.id); info('Dihapus') } }}>Hapus</button>
         </div>
       ))}
       {toast}

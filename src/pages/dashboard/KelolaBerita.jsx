@@ -1,3 +1,4 @@
+import {useConfirm,ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KATEGORI_BERITA, WARNA_BERITA } from '../../data/config.js'
@@ -30,6 +31,7 @@ function kompres(file, lebarMaks = 900) {
 }
 
 export default function KelolaBerita() {
+  const confirm=useConfirm()
   const [daftar, setDaftar] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(null) // null = tampil daftar
@@ -86,7 +88,7 @@ export default function KelolaBerita() {
   }
 
   const hapus = async (b) => {
-    if (!window.confirm(`Hapus berita "${b.judul}"?`)) return
+    if (!await confirm(`Hapus berita "${b.judul}"?`)) return
     try {
       await deleteNews(b.id)
       setDaftar((d) => d.filter((x) => x.id !== b.id))
@@ -151,7 +153,7 @@ export default function KelolaBerita() {
 
           <div className="adm-actions">
             <button type="submit" className="abtn" disabled={saving}>{saving ? 'Menyimpan...' : form.id ? 'Simpan Perubahan' : 'Terbitkan'}</button>
-            <button type="button" className="abtn danger bnr-cancel" onClick={() => setForm(null)} disabled={saving}>Batal</button>
+            <ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={() => setForm(null)} disabled={saving}>Batal</ConfirmButton>
           </div>
         </form>
       </div>

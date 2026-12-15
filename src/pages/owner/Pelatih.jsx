@@ -42,7 +42,7 @@ export default function Pelatih() {
   const menunggu = visible.filter((p) => p.status === 'menunggu')
   const lain = visible.filter((p) => p.status !== 'menunggu')
 
-  const setuju = async (p) => { if (await change(p, 'aktif')) info(`${p.nama} disetujui ✓`) }
+  const setuju = async (p) => { if (busy||!await confirm(`Setujui pendaftaran ${p.nama}?`,{title:'Setujui pendaftaran pelatih?',positive:true}))return; if (await change(p, 'aktif')) info(`${p.nama} disetujui ✓`) }
   const tolak = async (p) => {
     const alasan = window.prompt(`Alasan menolak ${p.nama}? (akan terlihat oleh pelatih)`)
     if (alasan === null) return

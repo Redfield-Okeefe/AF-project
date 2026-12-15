@@ -1,3 +1,4 @@
+import {useConfirm,ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import {academyApiEnabled} from '../../services/academy.js'
 import {SessionPage} from '../academy/Sessions.jsx'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import { useSaya } from './useSaya.js'
 
 export default function Jadwal(){return academyApiEnabled?<SessionPage mode="coach"/>:<JadwalDemo/>}
 function JadwalDemo() {
+  const confirm=useConfirm()
   const { email, kelas, kelasIds } = useSaya()
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -33,8 +35,8 @@ function JadwalDemo() {
     } catch (err) { setError(err.message) }
   }
 
-  const hapus = (s) => {
-    if (window.confirm(`Hapus sesi "${s.judul}"? Data absensinya ikut terhapus.`)) { hapusSesi(s.id); info('Sesi dihapus') }
+  const hapus = async (s) => {
+    if (await confirm(`Hapus sesi "${s.judul}"? Data absensinya ikut terhapus.`)) { hapusSesi(s.id); info('Sesi dihapus') }
   }
 
   const Baris = ({ s, lampau }) => (
@@ -82,7 +84,7 @@ function JadwalDemo() {
           </div>
           <div className="adm-actions">
             <button type="submit" className="abtn">Simpan</button>
-            <button type="button" className="abtn ghost" onClick={() => setForm(null)}>Batal</button>
+            <ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={() => setForm(null)}>Batal</ConfirmButton>
           </div>
         </form>
         {toast}

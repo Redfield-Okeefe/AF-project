@@ -17,6 +17,10 @@ import ThemeToggle from './ThemeToggle.jsx'
 import OwnerHeaderActions from './OwnerHeaderActions.jsx'
 import { groupPortalMenu } from '../utils/portal-menu.js'
 
+function MenuMark({expanded=false}){
+  return <svg className="bnr-menu-mark" data-expanded={expanded} aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path className="bnr-menu-line bnr-menu-line-top" d="M4 6h16"/><path className="bnr-menu-line bnr-menu-line-middle" d="M4 12h16"/><path className="bnr-menu-line bnr-menu-line-bottom" d="M4 18h16"/></svg>
+}
+
 // Kerangka dashboard (sidebar + topbar) yang dipakai portal pemain, pelatih, dan owner.
 // menu: [{ to, icon, label, title, sub, badge? }]
 export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
@@ -83,11 +87,11 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   const cancelLogout=()=>{setLogoutOpen(false);requestAnimationFrame(()=>{(window.matchMedia('(max-width: 900px)').matches?trigger.current:logoutButton.current)?.focus({preventScroll:true})})}
 
   return (
-    <ConfirmationProvider><div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}>
+    <div className={`dash owner-portal bnr-hybrid${ownerMode ? '' : ' workspace-portal'}`} data-theme={theme} data-portal-role={roleLabel.toLowerCase()}><ConfirmationProvider>
       <a className="bnr-skip-link" href="#portal-content">Lewati ke konten</a>
       <aside ref={sidebar} id="portal-sidebar" className={`sidebar${drawer ? ' open' : ''}`} role={drawer?'dialog':undefined} aria-modal={drawer?true:undefined} aria-label={drawer?'Navigasi '+roleLabel:undefined}>
         <div className="logo"><BrandLogo /><span className="portal-brand-text">B.N.R <b>ACADEMY</b></span></div>
-        <button ref={closeButton} type="button" className="owner-close-sidebar" onClick={() => setOpen(false)} aria-label="Tutup menu portal"><OwnerIcon name="close" size={19}/></button>
+        <button ref={closeButton} type="button" className="owner-close-sidebar" onClick={() => setOpen(false)} aria-label="Tutup menu portal"><MenuMark expanded={drawer}/></button>
         <div className="sidebar-role"><span className="bnr-role-dot" aria-hidden="true"/>{roleLabel} Workspace</div><div className="bnr-drawer-identity"><Avatar foto={profil.foto} nama={profil.nama}/><div><b>{profil.nama||roleLabel}</b><small>{roleLabel}</small></div></div>
         <nav className="side-menu" aria-label={`Menu ${roleLabel}`}>
           {groupPortalMenu(menu,roleLabel).map(group=><section className="bnr-nav-group" key={group.label} aria-label={group.label}>
@@ -108,7 +112,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
 
       <main ref={main} id="portal-content" tabIndex={-1} className="main">
         <header className="topbar">
-          <button ref={trigger} type="button" className="burger" aria-label="Buka menu portal" aria-controls="portal-sidebar" aria-expanded={drawer} onClick={() => setOpen(true)}><svg className="bnr-menu-mark" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button ref={trigger} type="button" className="burger" aria-label="Buka menu portal" aria-controls="portal-sidebar" aria-expanded={drawer} onClick={() => setOpen(v=>!v)}><MenuMark expanded={drawer}/></button>
           <div className="portal-topbar-heading">
             <h1>{current.title}</h1>
             <p className="mut">{current.sub}</p>
@@ -128,6 +132,6 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
       </main>
       {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security||logoutOpen}/>}
       {logoutOpen&&<LogoutConfirmation roleLabel={roleLabel} apiEnabled={accountApiEnabled} onDismiss={cancelLogout}/>}
-    </div></ConfirmationProvider>
+    </ConfirmationProvider></div>
   )
 }

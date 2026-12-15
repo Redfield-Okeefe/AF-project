@@ -79,9 +79,9 @@ function PemainDemo() {
                 {kelasList.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
               </select>
               <div className="adm-btns">
-                {p.status === 'baru' && <button type="button" className="abtn" onClick={() => ubah(p, 'aktif', `${p.nama} diterima ✓`)}>Terima</button>}
-                {p.status === 'aktif' && <ConfirmButton question="Nonaktifkan akun pemain ini?" confirmTitle="Nonaktifkan akun?" type="button" className="abtn ghost" onClick={() => ubah(p, 'nonaktif', `${p.nama} dinonaktifkan`)}>Nonaktifkan</ConfirmButton>}
-                {p.status === 'nonaktif' && <button type="button" className="abtn ghost" onClick={() => ubah(p, 'aktif', `${p.nama} diaktifkan`)}>Aktifkan</button>}
+                {p.status === 'baru' && <ConfirmButton question={`Terima pendaftaran ${p.nama}?`} confirmTitle="Setujui pendaftaran?" positive type="button" className="abtn success academy-success" onClick={() => ubah(p, 'aktif', `${p.nama} diterima ✓`)}>Terima</ConfirmButton>}
+                {p.status === 'aktif' && <ConfirmButton question="Nonaktifkan akun pemain ini?" confirmTitle="Nonaktifkan akun?" type="button" className="abtn danger academy-danger" onClick={() => ubah(p, 'nonaktif', `${p.nama} dinonaktifkan`)}>Nonaktifkan</ConfirmButton>}
+                {p.status === 'nonaktif' && <ConfirmButton question={`Aktifkan kembali ${p.nama}?`} confirmTitle="Aktifkan akun?" positive type="button" className="abtn success academy-success" onClick={() => ubah(p, 'aktif', `${p.nama} diaktifkan`)}>Aktifkan</ConfirmButton>}
                 <button type="button" className="abtn ghost" onClick={() => setBuka(buka === p.email ? '' : p.email)}>{buka === p.email ? 'Tutup' : 'Detail'}</button>
               </div>
             </div>

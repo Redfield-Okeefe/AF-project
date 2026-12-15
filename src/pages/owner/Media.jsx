@@ -166,7 +166,7 @@ export default function OwnerMedia() {
           </figure>}
           <div className="owner-media-buttons">
             <button type="submit" className="abtn" disabled={busy||(!home&&!homeFile)}>{busy?'Menyimpan…':'Simpan Sorotan Beranda'}</button>
-            {home&&<button type="button" className="abtn danger" disabled={busy} onClick={deleteHome}>Hapus Foto Beranda</button>}
+            {home&&<button type="button" className="abtn danger" disabled={busy} onClick={deleteHome}>Hapus foto beranda</button>}
           </div>
         </form>
       </section>
