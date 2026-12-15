@@ -94,6 +94,7 @@ export async function runPlayerPortalChecks(browser,origin){
        const closed=await checkArrow();assert.equal(closed.background,'none','no legacy arrow');assert.match(closed.content,/data:image\/svg/);assert.equal(closed.border,'0px');assert.equal(closed.width,'18px');assert.equal(closed.height,'18px');assert.equal(closed.transform,'matrix(1, 0, 0, 1, 0, 0)')
        await filter.click()
        assert.equal(await filter.evaluate(el=>el.matches(':open')),true)
+       const picked=await filter.locator('option:checked').evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,check:getComputedStyle(el,'::checkmark').color}));assert.equal(picked.background,'rgb(255, 135, 59)');assert.equal(picked.color,'rgb(32, 36, 44)');assert.equal(picked.check,picked.color)
        const opened=await checkArrow();assert.equal(opened.background,'none');assert.equal(opened.transform,'matrix(-1, 0, 0, -1, 0, 0)','arrow rotates without overlapping')
        if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-select-'+width+'-'+theme+'.png'})
        await page.keyboard.press('Escape')
