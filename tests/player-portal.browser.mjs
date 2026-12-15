@@ -81,7 +81,7 @@ export async function runPlayerPortalChecks(browser,origin){
      const pickerStyle=await filter.evaluate(el=>{
        const supported=CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))')
        const style=getComputedStyle(el),picker=supported?getComputedStyle(el,'::picker(select)'):null
-       return {supported,appearance:style.appearance,height:el.getBoundingClientRect().height,scheme:style.colorScheme,pickerAppearance:picker?.appearance,radius:picker?.borderTopLeftRadius,reduced:getComputedStyle(el).transitionDuration}
+       return {supported,appearance:style.appearance,height:el.getBoundingClientRect().height,scheme:style.colorScheme,pickerAppearance:picker?.appearance,radius:picker?.borderTopLeftRadius,pickerBackground:picker?.backgroundColor,pickerColor:picker?.color,pickerScheme:picker?.colorScheme,reduced:getComputedStyle(el).transitionDuration}
      })
      assert.ok(pickerStyle.height>=44,'select touch target')
      assert.equal(pickerStyle.scheme,theme)
@@ -90,11 +90,15 @@ export async function runPlayerPortalChecks(browser,origin){
        assert.equal(pickerStyle.appearance,'base-select')
        assert.equal(pickerStyle.pickerAppearance,'base-select')
        assert.equal(pickerStyle.radius,'10px')
+       assert.equal(pickerStyle.pickerBackground,'rgb(255, 255, 255)')
+       assert.equal(pickerStyle.pickerColor,'rgb(31, 41, 55)')
+       assert.equal(pickerStyle.pickerScheme,'light')
        const checkArrow=()=>filter.evaluate(el=>{const s=getComputedStyle(el),i=getComputedStyle(el,'::picker-icon');return {background:s.backgroundImage,content:i.content,border:i.borderRightWidth,width:i.width,height:i.height,transform:i.transform}})
        const closed=await checkArrow();assert.equal(closed.background,'none','no legacy arrow');assert.match(closed.content,/data:image\/svg/);assert.equal(closed.border,'0px');assert.equal(closed.width,'18px');assert.equal(closed.height,'18px');assert.equal(closed.transform,'matrix(1, 0, 0, 1, 0, 0)')
        await filter.click()
        assert.equal(await filter.evaluate(el=>el.matches(':open')),true)
-       const picked=await filter.locator('option:checked').evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,check:getComputedStyle(el,'::checkmark').color}));assert.equal(picked.background,'rgb(255, 135, 59)');assert.equal(picked.color,'rgb(32, 36, 44)');assert.equal(picked.check,picked.color)
+       const picked=await filter.locator('option:checked').evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,check:getComputedStyle(el,'::checkmark').color}));assert.equal(picked.background,'rgb(255, 255, 255)');assert.equal(picked.color,'rgb(31, 41, 55)');assert.equal(picked.check,'rgb(165, 72, 12)')
+       const selectedOutline=await filter.locator('option:checked').evaluate(el=>getComputedStyle(el).boxShadow);assert.ok(selectedOutline.includes('rgb(255, 135, 59)'))
        const opened=await checkArrow();assert.equal(opened.background,'none');assert.equal(opened.transform,'matrix(-1, 0, 0, -1, 0, 0)','arrow rotates without overlapping')
        if(width===390||width===1440)await page.screenshot({path:'artifacts/login-mobile/player-select-'+width+'-'+theme+'.png'})
        await page.keyboard.press('Escape')
