@@ -76,7 +76,6 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
   },[drawer])
 
   const current = menu.find((m) => pathname.endsWith(m.to)) || menu[0]
-  const quickMenu=ownerMode?[]:menu.filter(m=>(roleLabel.toLowerCase()==='pelatih'?['beranda','jadwal','absensi']:['ringkasan','jadwal','bayar']).includes(m.to))
 
   const finishLogout=()=>{clearSession();nav('/login')}
   const askLogout=()=>{setOpen(false);setLogoutOpen(true)}
@@ -88,7 +87,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
       <aside ref={sidebar} id="portal-sidebar" className={`sidebar${drawer ? ' open' : ''}`} role={drawer?'dialog':undefined} aria-modal={drawer?true:undefined} aria-label={drawer?'Navigasi '+roleLabel:undefined}>
         <div className="logo"><BrandLogo /><span className="portal-brand-text">B.N.R <b>ACADEMY</b></span></div>
         <button ref={closeButton} type="button" className="owner-close-sidebar" onClick={() => setOpen(false)} aria-label="Tutup menu portal"><OwnerIcon name="close" size={19}/></button>
-        <div className="sidebar-role"><span className="bnr-role-dot" aria-hidden="true"/>{roleLabel} Workspace</div>
+        <div className="sidebar-role"><span className="bnr-role-dot" aria-hidden="true"/>{roleLabel} Workspace</div><div className="bnr-drawer-identity"><Avatar foto={profil.foto} nama={profil.nama}/><div><b>{profil.nama||roleLabel}</b><small>{roleLabel}</small></div></div>
         <nav className="side-menu" aria-label={`Menu ${roleLabel}`}>
           {groupPortalMenu(menu,roleLabel).map(group=><section className="bnr-nav-group" key={group.label} aria-label={group.label}>
           <p className="bnr-nav-label" aria-hidden="true">{group.label}</p>
@@ -108,7 +107,7 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
 
       <main ref={main} id="portal-content" tabIndex={-1} className="main">
         <header className="topbar">
-          <button ref={trigger} type="button" className="burger" aria-label="Buka menu portal" aria-controls="portal-sidebar" aria-expanded={drawer} onClick={() => setOpen(true)}><OwnerIcon name="menu" /></button>
+          <button ref={trigger} type="button" className="burger" aria-label="Buka menu portal" aria-controls="portal-sidebar" aria-expanded={drawer} onClick={() => setOpen(true)}><svg className="bnr-menu-mark" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <div className="portal-topbar-heading">
             <h1>{current.title}</h1>
             <p className="mut">{current.sub}</p>
@@ -126,7 +125,6 @@ export default function PortalLayout({ menu, roleLabel, ownerMode = false }) {
           {!profileReady&&!profileError?<LoadingState label="Menyiapkan profil Anda…" variant="panel"/>:<div className="bnr-enter" key={pathname}><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet context={{ profil, simpan, profileReady }} /></Suspense></div>}
         </div>
       </main>
-      {!ownerMode&&roleLabel!=='Pemain'&&mobile&&!drawer&&<nav className="bnr-mobile-quick" aria-label="Navigasi cepat">{quickMenu.map(m=><NavLink key={m.to} to={m.to} className={({isActive})=>isActive?'is-active':''}><OwnerIcon name={m.ownerIcon||'overview'} size={20}/><span>{m.to==='ringkasan'||m.to==='beranda'?'Beranda':m.to==='bayar'?'Tagihan':m.label}</span></NavLink>)}<button type="button" onClick={()=>setOpen(true)} aria-controls="portal-sidebar" aria-expanded={drawer}><OwnerIcon name="menu" size={20}/><span>Menu</span></button></nav>}
       {!ownerMode&&accountApiEnabled&&getUser()?.id&&<AnnouncementPopup key={getUser().id} userId={getUser().id} paused={drawer||security||logoutOpen}/>}
       {logoutOpen&&<LogoutConfirmation roleLabel={roleLabel} apiEnabled={accountApiEnabled} onDismiss={cancelLogout}/>}
     </div>

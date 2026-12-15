@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process'
 import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {runLogoutChecks} from './logout-confirmation.browser.mjs'
+import {runMobileShellChecks} from './mobile-shell.browser.mjs'
 import {runPlayerPortalChecks} from './player-portal.browser.mjs'
 import {runCoachPortalChecks,runOwnerAnnouncementChecks} from './coach-portal.browser.mjs'
 
@@ -17,6 +18,7 @@ try {
  browser=await chromium.launch({headless:true})
  await mkdir('artifacts/login-mobile',{recursive:true})
  await runLogoutChecks(browser,origin)
+ await runMobileShellChecks(browser,origin)
  await runPlayerPortalChecks(browser,origin)
  await runCoachPortalChecks(browser,origin)
  await runOwnerAnnouncementChecks(browser,origin)

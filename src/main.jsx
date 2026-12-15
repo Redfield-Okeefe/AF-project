@@ -24,6 +24,7 @@ import './styles/portal-controls.css'
 import './styles/portal-date-picker.css'
 import './styles/portal-select.css'
 import './styles/coach-workspace.css'
+import './styles/mobile-workspace.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

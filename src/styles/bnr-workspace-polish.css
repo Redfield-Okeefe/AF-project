@@ -79,7 +79,6 @@
 .dash.owner-portal.bnr-hybrid .op-kpi.tone-neutral .op-icon{background:var(--bg2);color:var(--mut)}
 @media(min-width:1550px){.dash.owner-portal.bnr-hybrid .finance-kpis.bnr-finance-five{grid-template-columns:repeat(5,minmax(0,1fr))}.dash.owner-portal.bnr-hybrid .bnr-finance-five>.finance-kpi,.dash.owner-portal.bnr-hybrid .bnr-finance-five>.finance-kpi:nth-last-child(-n+2){grid-column:auto}}
 /* Shared mobile foundations across Owner, Player and Coach. */
-.bnr-mobile-quick{display:none}
 .dash.owner-portal.bnr-hybrid .portal-main-content :is(.card,.op-panel,.finance-section,.academy-panel,.academy-grid,.adm-info,.op-kpi){min-width:0;max-width:100%;box-sizing:border-box}
 .dash.owner-portal.bnr-hybrid .portal-main-content :is(input,select,textarea){min-width:0;max-width:100%}
 .dash.owner-portal.bnr-hybrid .portal-main-content img{max-width:100%}
@@ -87,11 +86,8 @@
 @media(max-width:900px){
  .dash.owner-portal.bnr-hybrid .main{width:100%!important;max-width:100%;margin-left:0!important}
  .dash.owner-portal.bnr-hybrid .portal-main-content{padding:16px 14px 32px}
- .dash.owner-portal.bnr-hybrid.workspace-portal .portal-main-content{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ .dash.owner-portal.bnr-hybrid.workspace-portal .portal-main-content{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
  .dash.owner-portal.bnr-hybrid .topbar{position:relative;min-height:64px;gap:8px;padding:12px 14px!important}
- .dash.owner-portal.bnr-hybrid .bnr-mobile-quick{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;z-index:20;padding:5px 7px calc(5px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -4px 20px #0001}
- .bnr-mobile-quick :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;min-width:0;padding:5px 2px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:inherit;font-size:10px;line-height:1.2;text-decoration:none;cursor:pointer}
- .bnr-mobile-quick a.is-active{color:var(--bnr-accent-text);background:var(--bnr-accent-soft);font-weight:700}
  .dash.owner-portal.bnr-hybrid .bnr-news-editor{grid-template-columns:minmax(0,1fr)}
  .dash.owner-portal.bnr-hybrid .bnr-news-editor .card{padding:14px}
  .dash.owner-portal.bnr-hybrid .finance-charts,.dash.owner-portal.bnr-hybrid .op-chart-grid,.dash.owner-portal.bnr-hybrid .op-bottom-grid{grid-template-columns:minmax(0,1fr)}
@@ -126,7 +122,6 @@
 
 /* Stronger news editor mobile controls and compact status rows. */
 .dash.owner-portal.bnr-hybrid .bnr-news-editor input[type=file]{font-size:12px;padding:8px}.dash.owner-portal.bnr-hybrid .bnr-news-editor input[type=file]::file-selector-button{padding:7px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);color:var(--tx);margin-right:8px}
-.dash.owner-portal.bnr-hybrid .bnr-mobile-quick :is(a,button):focus-visible{outline:2px solid var(--bnr-primary);outline-offset:-2px}
 
 /* FM-02.7/02.8 — semantic action surfaces with accessible foreground pairs.
    --ac remains a readable foreground accent, never a solid action fill. */

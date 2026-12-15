@@ -1,0 +1,64 @@
+/* FM-04 — single mobile navigation shell for every portal. */
+.dash.bnr-hybrid .bnr-drawer-identity{display:none}
+.bnr-session-recovery{box-sizing:border-box;padding:24px 16px;min-height:100dvh}
+.bnr-session-recovery .bnr-session-card{box-sizing:border-box;width:min(100%,390px);padding:28px 24px;gap:20px;border-radius:14px;box-shadow:none}
+.bnr-session-recovery .bnr-session-warning{width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,#ff873b 14%,var(--card));color:var(--tx)}
+.bnr-session-recovery .bnr-session-copy{display:grid;gap:8px}
+.bnr-session-recovery .bnr-session-copy h1{margin:0;font-size:clamp(22px,5vw,26px);line-height:1.25;overflow-wrap:anywhere}
+.bnr-session-recovery .bnr-session-copy p{font-size:14px;line-height:1.6;max-width:34ch;margin:auto}
+.bnr-session-recovery .bnr-session-actions{gap:10px}
+.bnr-session-recovery .bnr-session-actions button{min-height:48px;padding:12px 14px;box-sizing:border-box}
+.bnr-session-recovery .bnr-session-primary{background:#ff873b;border-color:#ff873b;color:#18212c}
+.bnr-session-recovery .bnr-session-secondary{background:transparent;color:var(--tx);border-color:var(--bd)}
+/* Solid red explicit cancel wins over older theme-specific danger variants. */
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .portal-main-content button.abtn.danger.bnr-cancel:not(:disabled),
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .portal-main-content button.abtn.danger.academy-danger-outline:not(:disabled){
+ background:#c23843!important;border-color:#c23843!important;color:#fff!important;opacity:1
+}
+@media(max-width:900px){
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;grid-template-rows:auto!important;grid-template-areas:"menu heading actions"!important;align-items:center!important;gap:8px!important;padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))!important;min-height:68px;box-sizing:border-box
+ }
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar>.burger{
+  display:grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px;min-height:44px;padding:0;margin:0;border-radius:10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);box-shadow:none;align-self:center!important
+ }
+ .dash.bnr-hybrid .burger .bnr-menu-mark{display:block;width:24px;height:24px;flex:none}
+ .dash.bnr-hybrid .burger:hover,.dash.bnr-hybrid .burger:active{background:color-mix(in srgb,#ff873b 14%,var(--card))}
+ .dash.bnr-hybrid .burger:focus-visible,.dash.bnr-hybrid .owner-close-sidebar:focus-visible{outline:2px solid #ff873b;outline-offset:2px}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar .portal-topbar-heading h1{font-size:clamp(16px,4.4vw,21px)!important;line-height:1.24!important;overflow-wrap:anywhere;white-space:normal!important;letter-spacing:-.025em}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar .portal-topbar-heading>.mut{display:none!important}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar>:is(.portal-header-actions,.owner-header-actions){display:flex!important;grid-area:actions;align-items:center;justify-content:flex-end;gap:6px!important;width:auto!important;min-width:0;margin:0!important}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar .owner-profile-name,
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar :is(.bnr-coach-profile,.bnr-player-profile)>span:not(.avatar){display:none!important}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar :is(.theme-toggle,.owner-theme-icon-btn,.owner-photo-button,.bnr-coach-profile,.bnr-player-profile){display:grid!important;place-items:center;min-width:44px;min-height:44px;width:44px!important;height:44px!important;padding:0!important;margin:0!important;border:0;flex:none}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar :is(.owner-photo,.avatar){width:36px;height:36px;margin:0;border-radius:50%}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .sidebar{
+  width:min(310px,calc(100vw - 28px));max-width:100%;height:100dvh;box-sizing:border-box;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;overflow:hidden;overscroll-behavior:contain;transition:transform .22s ease,visibility .22s
+ }
+ .dash.bnr-hybrid .sidebar .logo{min-height:44px;margin-bottom:12px}
+ .dash.owner-portal.bnr-hybrid .sidebar .owner-close-sidebar{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:10px;box-shadow:none}
+ .dash.bnr-hybrid .sidebar-role{margin-bottom:10px}
+ .dash.bnr-hybrid .bnr-drawer-identity{display:flex;align-items:center;gap:10px;min-width:0;margin:0 4px 10px;padding:10px;background:var(--card);border:1px solid var(--bd);border-radius:10px;flex:none}
+ .dash.bnr-hybrid .bnr-drawer-identity .avatar{width:38px;height:38px;border-radius:50%;flex:none}
+ .dash.bnr-hybrid .bnr-drawer-identity>div:last-child{min-width:0;display:grid;gap:2px}
+ .dash.bnr-hybrid .bnr-drawer-identity b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+ .dash.bnr-hybrid .bnr-drawer-identity small{font-size:12px;color:var(--mut)}
+ .dash.owner-portal.bnr-hybrid .side-menu{gap:8px;overscroll-behavior:contain;scrollbar-width:thin}
+ .dash.owner-portal.bnr-hybrid .sidebar .item{min-height:46px;gap:10px;padding:9px 10px;font-size:14px}
+ .dash.owner-portal.bnr-hybrid .sidebar-bottom{padding-top:8px;margin-top:4px}
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .portal-main-content{padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))!important;min-width:0}
+ .dash.bnr-hybrid .portal-main-content :is(.view,.card,.academy-form,.academy-grid,.academy-row,.op-panel,.finance-invoice){min-width:0;max-width:100%;box-sizing:border-box}
+ .dash.bnr-hybrid .portal-main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){max-width:100%;min-width:0;box-sizing:border-box}
+ .dash.bnr-hybrid .portal-main-content :is(.academy-toolbar-actions,.adm-actions,.owner-content-actions,.finance-actions){gap:8px;flex-wrap:wrap}
+ .dash.bnr-hybrid .portal-main-content :is(.academy-row,.finance-invoice,.announcement-entry) p{overflow-wrap:anywhere}
+ .dash.bnr-hybrid .portal-main-content .bnr-search-field>input[type=search]{font-size:16px}
+}
+@media(max-width:430px){
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .portal-main-content{padding-inline:12px!important}
+ .dash.bnr-hybrid .portal-main-content :is(.academy-form,.op-panel,.finance-section){padding:14px}
+ .dash.bnr-hybrid .portal-main-content :is(.academy-grid,.owner-content-filters){grid-template-columns:minmax(0,1fr)}
+ .dash.bnr-hybrid .portal-main-content :is(.academy-metrics,.op-kpis)>*{min-width:0;overflow-wrap:anywhere}
+ .bnr-session-recovery .bnr-session-card{padding:24px 18px;gap:18px}
+}
+@media(max-height:500px) and (max-width:900px){.dash.bnr-hybrid .bnr-drawer-identity{display:none}}
+@media(prefers-reduced-motion:reduce){.dash.bnr-hybrid .sidebar,.dash.bnr-hybrid .overlay,.bnr-session-recovery .bnr-session-card{transition:none!important;animation:none!important}}

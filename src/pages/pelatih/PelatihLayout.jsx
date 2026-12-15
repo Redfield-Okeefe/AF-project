@@ -1,9 +1,11 @@
+import PortalSessionState from '../../components/PortalSessionState.jsx'
+import {sessionCheckMessage,sessionMustSignOut} from '../../utils/session-check.js'
 import PortalEntryLoading from '../../components/PortalEntryLoading.jsx'
 import { useEffect, useState } from 'react'
 import PortalLayout from '../../components/PortalLayout.jsx'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
 import { ambilAkun, useDb } from '../../services/db.js'
-import { getUser, setSession } from '../../utils/auth.js'
+import { getUser, getToken, setSession, clearSession } from '../../utils/auth.js'
 import LogoutConfirmation from '../../components/LogoutConfirmation.jsx'
 import { coachApiEnabled, coachStatus } from '../../services/coach.js'
 
@@ -26,27 +28,32 @@ export default function PelatihLayout() {
   useDb() // status berubah otomatis saat owner menyetujui
   const [logoutOpen,setLogoutOpen]=useState(false)
   const [remote, setRemote] = useState(null)
-  const [remoteError, setRemoteError] = useState('')
+  const [remoteError, setRemoteError] = useState(''),[expired,setExpired]=useState(false),[revision,setRevision]=useState(0)
   useEffect(() => {
     if (!coachApiEnabled) return
-    let live = true, busy = false
+    let live = true, busy = false, terminal=false, controller=null
     const refresh = async () => {
-      if (busy) return
+      if (busy||terminal) return
       busy = true
+      const token=getToken();controller=new AbortController()
+      const deadline=setTimeout(()=>controller.abort(),12000)
       try {
-        const r = await coachStatus()
-        if (!live) return
+        const r = await coachStatus(controller.signal)
+        if (!live||getToken()!==token) return
+        if(r.user?.role!=='pelatih'||!r.user?.status)throw new Error('Invalid coach session response')
         if (r.token) setSession(r.token, 'pelatih', r.user)
         setRemote(r.user); setRemoteError('')
-      } catch (e) { if (live) { setRemote(null); setRemoteError(e.message) } }
-      finally { busy = false }
+      } catch (e) { if (live&&getToken()===token) { setRemote(null);setRemoteError(sessionCheckMessage(e,controller.signal.aborted));if(sessionMustSignOut(e)){terminal=true;setExpired(true);clearSession()} } }
+      finally { clearTimeout(deadline);busy = false;controller=null }
     }
     refresh()
     const timer = setInterval(refresh, 5000)
-    return () => { live = false; clearInterval(timer) }
-  }, [])
+    return () => { live = false; clearInterval(timer);controller?.abort() }
+  }, [revision])
   const akun = coachApiEnabled ? remote : ambilAkun(getUser()?.email || '')
 
+  if(expired)return <PortalSessionState role="pelatih" expired/>
+  if(coachApiEnabled&&remoteError)return <PortalSessionState role="pelatih" message={remoteError} onRetry={()=>{setRemoteError('');setRevision(v=>v+1)}}/>
   if (akun?.status === 'aktif') return <PortalLayout roleLabel="Pelatih" menu={menu} />
 
   if(coachApiEnabled&&!akun&&!remoteError)return <PortalEntryLoading roleLabel="Pelatih"/>
