@@ -4,7 +4,7 @@
 .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] select:not([multiple]):not([size]){
  --bnr-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23667585' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
  --bnr-select-hover:color-mix(in srgb,var(--tx) 7%,var(--card));
- --bnr-select-picked:#bc4d0f;
+ --bnr-select-picked:#c65317;
  --bnr-select-accent:#ff873b;
  --bnr-select-menu:var(--card);
  --bnr-select-check:#ffffff;

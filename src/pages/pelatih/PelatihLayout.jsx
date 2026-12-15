@@ -1,4 +1,4 @@
-import BrandLogo from '../../components/BrandLogo.jsx'
+import PortalEntryLoading from '../../components/PortalEntryLoading.jsx'
 import { useEffect, useState } from 'react'
 import PortalLayout from '../../components/PortalLayout.jsx'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
@@ -49,7 +49,7 @@ export default function PelatihLayout() {
 
   if (akun?.status === 'aktif') return <PortalLayout roleLabel="Pelatih" menu={menu} />
 
-  if(coachApiEnabled&&!akun&&!remoteError)return <main className="wait-page bnr-coach-entry"><section className="bnr-coach-entry-card" role="status" aria-live="polite"><span className="bnr-coach-entry-mark" aria-hidden="true"><BrandLogo/><i/></span><h1>Memeriksa akun Anda</h1><p>Menyiapkan akses portal pelatih…</p></section></main>
+  if(coachApiEnabled&&!akun&&!remoteError)return <PortalEntryLoading roleLabel="Pelatih"/>
 
   const [ikon, judul, isi] = akun ? PESAN[akun.status] || PESAN.menunggu : ['user', 'Akun tidak ditemukan', 'Silakan login ulang atau daftar sebagai pelatih.']
   return (

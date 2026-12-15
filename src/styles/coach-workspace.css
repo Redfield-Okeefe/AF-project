@@ -110,3 +110,42 @@
 }
 @media(max-width:360px){.dash[data-portal-role=pelatih] .coach-attendance .academy-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dash[data-portal-role=pelatih] .coach-attendance .academy-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.bnr-coach-entry-mark i{animation:none}.dash .bnr-search-field,.dash .coach-quick-actions a{transition:none}}
+
+/* FM-03.9: reuse member profile layout, not an always-open form. */
+.dash[data-portal-role=pelatih] .portal-main-content .bnr-coach-bio{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1160px;margin-inline:auto}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .profile{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left;gap:16px;padding:18px}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .profile .avatar.big{width:68px;height:68px;font-size:27px;background:var(--bnr-solid-orange);color:var(--bnr-solid-ink)}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .profile .avatar-edit{width:32px;height:32px;background:var(--bnr-solid-blue);color:#fff;right:-5px;bottom:-5px}
+.bnr-coach-bio .bnr-bio-name h2{font-size:18px;margin:0;line-height:1.35}
+.bnr-coach-bio .coach-profile-count{display:grid;gap:4px}.bnr-coach-bio .coach-profile-count b{font-size:20px}.bnr-coach-bio .coach-profile-count small{color:var(--mut)}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .full-btn{width:auto;margin:0}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;min-width:0}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .detail>.card{padding:18px;border-radius:12px;min-width:0}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .detail h3{margin:0 0 14px}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .detail form{grid-column:1/-1;max-width:860px;width:100%;box-sizing:border-box}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .detail form header h3{margin:0}
+.dash[data-portal-role=pelatih] .bnr-coach-bio .dl dd{overflow-wrap:anywhere}
+.dash[data-portal-role=pelatih] .coach-attendance-complete{display:flex;align-items:center;gap:12px}
+.coach-attendance-complete>svg{color:var(--bnr-solid-green);flex:none}
+.coach-attendance-complete p{margin:4px 0 0}
+.dash[data-portal-role=pelatih] .coach-schedule .academy-detail-dialog{width:min(680px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);overflow:auto;box-shadow:0 24px 80px #0005;animation:bnr-enter .2s ease-out both}
+.coach-schedule .academy-detail-dialog::backdrop{background:#050b16a0;backdrop-filter:blur(3px)}
+.coach-schedule .academy-dialog-header{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:20px 22px 12px}
+.coach-schedule .academy-dialog-header h2{margin:5px 0;font-size:21px}
+.coach-schedule .academy-dialog-header p{margin:0;color:var(--mut);font-size:13px}
+.coach-schedule .academy-eyebrow{font-size:12px;color:var(--mut)}
+.coach-schedule .academy-dialog-close{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:var(--bg);color:var(--tx);cursor:pointer}
+.coach-schedule .academy-dialog-body{padding:8px 22px 22px;min-width:0}
+.coach-schedule .coach-schedule-form .adm-actions{justify-content:flex-end;gap:10px;flex-wrap:wrap}
+html:has(.coach-schedule .academy-detail-dialog[open]),.dash:has(.coach-schedule .academy-detail-dialog[open]) .portal-main-content{overflow:hidden}
+@media(max-width:650px){.dash[data-portal-role=pelatih] .bnr-coach-bio .detail{grid-template-columns:minmax(0,1fr)}.dash[data-portal-role=pelatih] .bnr-coach-bio .full-btn{width:100%}.dash[data-portal-role=pelatih] .bnr-coach-bio .profile{padding:14px}.coach-schedule .academy-dialog-header,.coach-schedule .academy-dialog-body{padding:14px}.coach-schedule .coach-schedule-form .adm-actions>button{flex:1;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.dash[data-portal-role=pelatih] .coach-schedule .academy-detail-dialog{animation:none}}
+
+/* FM-03.9 shared warm secondary actions; no change to public site. */
+.dash.owner-portal.bnr-hybrid[data-theme]{--bnr-secondary-bg:color-mix(in srgb,var(--bnr-solid-orange) 13%,transparent);--bnr-secondary-border:color-mix(in srgb,var(--bnr-solid-orange) 55%,var(--bd));--bnr-secondary-ink:#9a3e08}
+.dash.owner-portal.bnr-hybrid[data-theme=dark]{--bnr-secondary-ink:#ffb27d}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] :is(.abtn.ghost,.op-button:not(.primary),.btn.o,.bnr-reload,.player-detail-toggle):not(:is(.danger,.academy-danger,.academy-danger-outline,.success,.ok,.academy-success,.academy-edit)):not(:disabled){background:var(--bnr-secondary-bg)!important;border-color:var(--bnr-secondary-border)!important;color:var(--bnr-secondary-ink)!important;box-shadow:none!important}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] :is(.abtn.ghost,.op-button:not(.primary),.btn.o,.bnr-reload,.player-detail-toggle):not(:is(.danger,.academy-danger,.academy-danger-outline,.success,.ok,.academy-success,.academy-edit)):not(:disabled):hover{background:color-mix(in srgb,var(--bnr-solid-orange) 22%,transparent)!important;filter:none}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-media-tabs button:not(.active):not(:disabled){background:var(--bnr-secondary-bg)!important;border-color:var(--bnr-secondary-border)!important;color:var(--bnr-secondary-ink)!important}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .avatar-edit{background:var(--bnr-solid-orange)!important;color:var(--bnr-solid-ink)!important}
+:root[data-theme] .bnr-logout-back,:root[data-theme] .bnr-transfer-dialog .bnr-logout-back{background:#ff873b;color:#18212c}

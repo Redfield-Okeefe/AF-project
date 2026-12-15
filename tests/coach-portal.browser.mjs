@@ -33,17 +33,26 @@ export async function runCoachPortalChecks(browser,origin){
     await page.goto(origin+'/pelatih/'+route)
     await page.locator(selector).first().waitFor()
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,route+' overflow')
+    if(route==='jadwal'){
+     await page.getByRole('button',{name:'+ Tambah jadwal'}).click()
+     const dialog=page.getByRole('dialog',{name:'Tambah jadwal'})
+     await dialog.waitFor();await dialog.getByRole('button',{name:'Batal',exact:true}).click();await dialog.waitFor({state:'hidden'})
+    }
     if(route==='absensi'){
-     await page.getByLabel('Sesi',{exact:true}).selectOption('session-1')
-     await page.getByRole('heading',{name:'Daftar hadir'}).waitFor()
-     await page.getByRole('button',{name:'Hadir',exact:true}).click()
-     assert.equal(await page.getByRole('button',{name:'Hadir',exact:true}).getAttribute('aria-pressed'),'true')
+     await page.locator('.coach-step select option[value="session-1"]').waitFor({state:'attached'})
+     await page.locator('.coach-step select').selectOption('session-1')
+     await page.getByText('Absensi sudah lengkap',{exact:true}).waitFor()
+     assert.equal(await page.getByRole('heading',{name:'Daftar hadir'}).count(),0)
+     assert.equal(await page.getByRole('button',{name:'Simpan Absensi'}).count(),0)
     }
     if(route==='penilaian'){
      const search=page.getByRole('searchbox',{name:'Cari pemain',exact:true})
      await search.fill('Uji')
      await page.getByRole('button',{name:'Hapus pencarian'}).click()
      assert.equal(await search.inputValue(),'')
+    }
+    if(route==='profil'){
+     await page.getByRole('button',{name:'Ubah data pribadi'}).click();await page.getByRole('heading',{name:'Ubah data pribadi'}).waitFor();await page.getByRole('button',{name:'Batal',exact:true}).click()
     }
     if(route==='pengumuman'){
      await page.getByRole('button',{name:'Buat pengumuman'}).click()

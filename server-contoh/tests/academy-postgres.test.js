@@ -77,7 +77,9 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   await call('other','GET','/coach/sessions/'+sid+'/attendance',403);
   const roster=await call('coach','GET','/coach/sessions/'+sid+'/attendance',200);assert.deepEqual(roster.items.map(x=>x.player_id),[playerId]);
   await call('coach','PUT','/coach/sessions/'+sid+'/attendance',403,{items:[{player_id:outsiderId,status:'hadir'}]});
-  for(const status of ['hadir','izin','hadir'])await call('coach','PUT','/coach/sessions/'+sid+'/attendance',200,{items:[{player_id:playerId,status}]});
+  await call('coach','PUT','/coach/sessions/'+sid+'/attendance',200,{items:[{player_id:playerId,status:'hadir'}]});
+  await call('coach','PUT','/coach/sessions/'+sid+'/attendance',409,{items:[{player_id:playerId,status:'izin'}]});
+  await call('coach','PUT','/coach/sessions/'+sid+'/attendance',200,{items:[{player_id:playerId,status:'hadir'}]});
   assert.equal((await db.query('SELECT count(*)::int AS n FROM attendance')).rows[0].n,1);
   await call('coach','POST','/coach/sessions/'+sid+'/cancel',409);
   assert.equal((await call('player','GET','/me/attendance',200)).items[0].status,'hadir');

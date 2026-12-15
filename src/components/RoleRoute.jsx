@@ -1,3 +1,4 @@
+import PortalEntryLoading from './PortalEntryLoading.jsx'
 import {useEffect,useState} from 'react'
 import {Navigate} from 'react-router-dom'
 import {getRole,homeFor,isLoggedIn,getToken,clearSession} from '../utils/auth.js'
@@ -34,6 +35,7 @@ export default function RoleRoute({role,children}){
  const login=role==='owner'?'/login/owner':'/login'
  if(!isLoggedIn())return <Navigate to={login} replace/>
  if(mine!==role)return <Navigate to={homeFor(mine)} replace/>
+ if(remote&&verified!==token&&!error)return <PortalEntryLoading roleLabel={role==='player'?'Pemain':'Owner'}/>
  if(remote&&verified!==token)return <div className="bnr-session-page"><section className="bnr-session-card" aria-labelledby="bnr-session-title">
   <div className="bnr-session-brand"><BrandLogo/><span>B.N.R <b>ACADEMY</b></span></div>
   {error?<><div className="bnr-session-warning"><OwnerIcon name="warning" size={30}/></div><h1 id="bnr-session-title">Akses belum terverifikasi</h1><p role="alert">{error}</p><div className="bnr-session-actions"><button type="button" className="bnr-session-primary" onClick={()=>{setError('');setRevision(v=>v+1)}}>Coba lagi</button><button type="button" className="bnr-session-secondary" onClick={()=>{clearSession();setVerified('');setError('Sesi diakhiri.')}}>Kembali ke login</button></div></>:<div role="status" aria-live="polite"><div className="bnr-session-loader" aria-hidden="true"><OwnerIcon name="shield" size={28}/><span/></div><h1 id="bnr-session-title">Memeriksa sesi</h1><p>Sedang menyiapkan akses akun Anda.</p><div className="bnr-session-dots" aria-hidden="true"><i/><i/><i/></div></div>}

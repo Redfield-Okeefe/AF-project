@@ -131,10 +131,13 @@ export function createAcademyRepository(pool){
    if(!await one(db,"SELECT id FROM public.training_sessions WHERE id=$1 AND session_date+end_time<="+now,[sid]))fail(409,'Absensi dapat disimpan setelah jam sesi selesai (WIB).');
    const list=await roster(db,s),allowed=new Map(list.map(p=>[p.player_id,p]));
    if(items.some(p=>!allowed.has(p.player_id)))fail(403,'Ada pemain di luar peserta sesi.');
-   if(items.length!==list.length)fail(400,'Isi absensi seluruh peserta sesi.');
-   // No partial batch. Preserve original row ID and only update when values change.
-   for(const p of items)await db.query("INSERT INTO public.attendance(session_id,player_id,status,notes,recorded_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_id,player_id) DO UPDATE SET status=EXCLUDED.status,notes=EXCLUDED.notes,recorded_by=EXCLUDED.recorded_by,recorded_at=clock_timestamp() WHERE attendance.status IS DISTINCT FROM EXCLUDED.status OR attendance.notes IS DISTINCT FROM EXCLUDED.notes",[sid,p.player_id,p.status,p.notes,u.id]);
-   await db.query("UPDATE public.training_sessions SET status='selesai' WHERE id=$1 AND status='terjadwal'",[sid]);await audit(db,u.id,'attendance.save','training_sessions',sid,{items:items.map(p=>({player_id:p.player_id,previous:allowed.get(p.player_id).status,status:p.status}))});return {id:sid,count:items.length,status:'selesai'};
+   const pending=list.filter(p=>p.status==null),incoming=new Map(items.map(p=>[p.player_id,p]));
+   // Existing records may be echoed unchanged by an older client, but cannot be overwritten.
+   for(const p of items){const old=allowed.get(p.player_id);if(old.status!=null&&(p.status!==old.status||(p.notes||'')!==(old.notes||'')))fail(409,'Absensi pemain sudah tercatat. Muat ulang daftar hadir.');}
+   if(pending.some(p=>!incoming.has(p.player_id)))fail(400,'Isi absensi seluruh peserta yang belum tercatat.');
+   const fresh=items.filter(p=>allowed.get(p.player_id).status==null);
+   for(const p of fresh){const inserted=await db.query("INSERT INTO public.attendance(session_id,player_id,status,notes,recorded_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_id,player_id) DO NOTHING RETURNING id",[sid,p.player_id,p.status,p.notes,u.id]);if(!inserted.rowCount)fail(409,'Absensi pemain sudah tercatat. Muat ulang daftar hadir.');}
+   await db.query("UPDATE public.training_sessions SET status='selesai' WHERE id=$1 AND status='terjadwal'",[sid]);if(fresh.length)await audit(db,u.id,'attendance.save','training_sessions',sid,{items:fresh.map(p=>({player_id:p.player_id,previous:null,status:p.status}))});return {id:sid,count:fresh.length,status:'selesai'};
  });},
  async attendance(u){const args=u.role==='owner'?[]:[u.id];const filter=u.role==='owner'?'TRUE':u.role==='pemain'?'p.user_id=$1':"EXISTS(SELECT 1 FROM public.coach_assignments a WHERE a.coach_user_id=$1 AND a.class_id=s.class_id AND a.assignment_type='utama' AND "+active('a',today)+" AND "+active('a','s.session_date')+")";
    return rows(pool,"SELECT p.id AS player_id,p.full_name,s.id AS session_id,c.name AS class_name,s.title,s.session_date::text AS session_date,a.status FROM public.training_sessions s JOIN public.classes c ON c.id=s.class_id JOIN public.class_enrollments e ON e.class_id=s.class_id AND "+active('e','s.session_date')+" JOIN public.players p ON p.id=e.player_id LEFT JOIN public.attendance a ON a.player_id=p.id AND a.session_id=s.id WHERE s.status<>'dibatalkan' AND s.session_date+s.end_time<="+now+" AND "+filter+" ORDER BY s.session_date DESC,s.start_time DESC,p.full_name",args);
