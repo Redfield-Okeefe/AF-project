@@ -12,6 +12,7 @@ Sistem informasi akademi futsal berbasis web untuk website publik dan tiga porta
 | Komponen | Teknologi |
 | --- | --- |
 | Frontend | React 18, Vite 5, React Router 6, CSS |
+| Data API & formulir | TanStack Query (daftar pemain/pendaftaran), React Hook Form + Zod (dialog penolakan) |
 | Ikon dan animasi | Hugeicons, Motion |
 | Hosting frontend | Cloudflare Workers Static Assets |
 | Backend | Node.js 22+, Express, Hostless |
@@ -100,6 +101,14 @@ AF-project/
 
 Gunakan API sebagai sumber data aplikasi. Komponen tampilan tidak boleh menandai transaksi lunas atau memberi hak akses hanya berdasarkan state browser.
 
+### FM-05 — penguatan fondasi frontend
+
+- Daftar pemain dan pendaftaran Owner: 10, 20, 30, 40, 50, atau 100 data per halaman, pencarian seluruh database, filter status, urutan nama/tanggal, jumlah hasil dan navigasi halaman.
+- TanStack Query hanya dipasang pada workspace manajemen pemain; cache berada di memori, permintaan pencarian diberi debounce 300 ms, mutasi menginvalidasi daftar. Backend tetap menjadi sumber kebenaran. Perubahan pembayaran/QRIS tidak termasuk migrasi ini.
+- API Owner lama tidak memiliki metadata total. UI mempertahankan navigasi sebelumnya/berikutnya dan menandai pencarian/urutan halaman lokal sampai backend Hostless diperbarui. Setelah backend baru aktif, pencarian/urutan berlaku untuk keseluruhan hasil.
+- Dialog penolakan pendaftaran memakai React Hook Form + Zod, dimuat saat diperlukan; validasi backend tetap berlaku. Formulir lain dipertahankan untuk migrasi bertahap.
+- Impor CSS global dikonsolidasikan dalam `src/styles/app.css` dengan urutan cascade yang sama; bukan penggantian desain. Motion, Hugeicons dan Playwright dikunci pada versi yang diuji. TanStack Table tidak dibutuhkan untuk layout kartu saat ini.
+
 ## 5. Pengujian
 
 ```powershell
@@ -108,6 +117,9 @@ npm run test:otp
 npm run test:owner
 npm run test:design
 npm run build
+npx playwright install chromium
+# Dengan build fixture VITE_API_URL=https://api.example.test:
+npm run test:mobile
 ```
 
 Uji ketiga role, login/logout, akses lintas role, refresh halaman portal, form, data program, jadwal, absensi, keuangan, tema gelap/terang, dan perangkat HP/tablet/desktop. Gunakan akun dan data fiktif untuk beta. Periksa tampilan pada lebar 320, 375, 390, 430 CSS px serta desktop; tidak boleh ada scroll horizontal yang tidak diperlukan. Foto siswa, klaim prestasi dan data contoh perlu diverifikasi sebelum publikasi resmi.

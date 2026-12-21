@@ -34,7 +34,7 @@ export async function runCoachPortalChecks(browser,origin){
     await page.locator(selector).first().waitFor()
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,route+' overflow')
     if(route==='jadwal'){
-     await page.getByRole('button',{name:'+ Tambah jadwal'}).click()
+     await page.getByRole('button',{name:'Tambah jadwal',exact:true}).click()
      const dialog=page.getByRole('dialog',{name:'Tambah jadwal'})
      await dialog.waitFor();await dialog.getByRole('button',{name:'Batal',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'Ya',exact:true}).click();await dialog.waitFor({state:'hidden'})
     }

@@ -9,6 +9,7 @@ import {mountContent} from '../routes/content.routes.js';
 import {mountProfile} from '../routes/profile.routes.js';
 import {mountDashboard} from '../routes/dashboard.routes.js';
 import {mountAcademy} from '../routes/academy.routes.js';
+import {mountRegistration} from '../routes/registration.routes.js';
 import {errorHandler} from '../middleware/errorHandler.js';
 import {ApiError} from '../services/auth.service.js';
 import {jakartaDate} from '../validators/registration.validator.js';
@@ -23,13 +24,25 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   await db.query(await readFile(new URL('./academy-fixture.sql',import.meta.url),'utf8'));
   async function user(role,name){const {rows:[u]}=await db.query("INSERT INTO users(full_name,email,role,status,email_verified_at) VALUES($1,$2,$3,'aktif',now()) RETURNING id,role,session_version",[name,name+'@bnr.test',role]);if(role==='pelatih')await db.query("INSERT INTO coach_profiles(user_id,registration_review_status) VALUES($1,'aktif')",[u.id]);return u;}
   const owner=await user('owner','Owner'),coach=await user('pelatih','Coach'),other=await user('pelatih','Other'),player=await user('pemain','Player'),outsider=await user('pemain','Outsider');
-  const tokens={owner,coach,other,player,outsider};const app=express();const auth=(q,s,n)=>{const u=tokens[q.get('Authorization')];if(!u)return n(new ApiError(401,'Login'));q.user=u;n();};mountAcademy(app,auth,db);mountProfile(app,auth,db);mountDashboard(app,auth,db);mountContent(app,auth,db);mountFinance(app,auth,db);app.use(errorHandler);
+  const tokens={owner,coach,other,player,outsider};const app=express();const auth=(q,s,n)=>{const u=tokens[q.get('Authorization')];if(!u)return n(new ApiError(401,'Login'));q.user=u;n();};mountAcademy(app,auth,db);mountRegistration(app,auth,db);mountProfile(app,auth,db);mountDashboard(app,auth,db);mountContent(app,auth,db);mountFinance(app,auth,db);app.use(errorHandler);
   server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s))});
   const base='http://127.0.0.1:'+server.address().port+'/api/v1';
   async function call(role,method,path,status,body){const r=await fetch(base+path,{method,headers:{Authorization:role,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json();assert.equal(r.status,status,method+' '+path+' '+JSON.stringify(data));return data;}
   const {program:{id:pid}}=await call('owner','POST','/owner/programs',201,{name:'Junior test',min_age_years:6,max_age_years:14,weekly_sessions:2,display_fee:200000});
   async function child(u,name){const birth=(await db.query("SELECT ((clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date-interval '10 years')::date AS d")).rows[0].d;const {rows:[p]}=await db.query("INSERT INTO players(user_id,full_name,gender,birth_date,status) VALUES($1,$2,'Laki-laki',$3,'aktif') RETURNING id",[u.id,name,birth]);await db.query("INSERT INTO registrations(player_id,program_id,status) VALUES($1,$2,'diterima')",[p.id,pid]);return p.id;}
   const playerId=await child(player,'Player'),outsiderId=await child(outsider,'Outsider');
+  const page=await call('owner','GET','/owner/players?limit=1&sort=name_asc',200);
+  assert.equal(page.total,2);assert.equal(page.items[0].id,outsiderId);
+  const next=await call('owner','GET','/owner/players?limit=1&offset=1&sort=name_asc',200);
+  assert.equal(next.total,2);assert.equal(next.items[0].id,playerId);
+  assert.equal((await call('owner','GET','/owner/players?limit=1&offset=5',200)).total,2);
+  assert.equal((await call('owner','GET','/owner/players?q=Player&status=aktif',200)).total,1);
+  assert.equal((await call('owner','GET','/owner/players?q=%25',200)).total,0);
+  const registrations=await call('owner','GET','/owner/registrations?q=Junior&status=diterima&sort=name_desc&limit=1',200);
+  assert.equal(registrations.total,2);assert.equal(registrations.items[0].player_id,playerId);
+  await call('coach','GET','/owner/players?limit=1',403);
+  await call('player','GET','/owner/registrations?limit=1',403);
+
   const {program:{id:unusedProgram}}=await call('owner','POST','/owner/programs',201,{name:'Unused program'});
   const {class:{id:unusedClass}}=await call('owner','POST','/owner/classes',201,{name:'Unused class',program_id:unusedProgram,gender_category:'campuran'});
   await call('coach','DELETE','/owner/classes/'+unusedClass,403);

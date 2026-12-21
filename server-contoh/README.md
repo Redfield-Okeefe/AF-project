@@ -222,3 +222,8 @@ GitHub Actions run 48494735784: 150 backend tests lulus, termasuk unit QRIS; fix
 ### QRIS — hardening sinkronisasi
 
 GET Status memiliki timeout 4 detik per upaya dan maksimal satu retry read-only untuk gangguan sementara/not found; menggunakan Transaction ID bila tersedia. Charge tidak di-retry. Log `[midtrans]` dan `[qris-sync]` berisi kode/timing yang aman, bukan kredensial atau payload. GET pemain mengembalikan 503 jika gateway belum terkonfirmasi, pembayaran tetap menunggu. `expires_at` berasal dari expiry_time resmi (opsional; tidak memerlukan migrasi). Webhook tetap memverifikasi signature dan GET Status sebelum update database. Rekonsiliasi transaksi lama dan hasil deployment perlu diverifikasi di Hostless; jangan mengubah status manual.
+
+
+## FM-05 — daftar pemain dan pendaftaran Owner
+
+GET `/api/v1/owner/players` dan `/api/v1/owner/registrations` tetap memerlukan autentikasi Owner. Query: `limit` (1–100, default 25), `offset` (0–100000), `status` (sesuai tipe daftar), `q` (maksimum 100 karakter, pencarian literal case-insensitive), `sort` (`newest`, `oldest`, `name_asc`, `name_desc`). Respons kompatibel dengan klien lama: `{ok:true,items,total,limit,offset}`. Count dan halaman memakai snapshot SQL yang sama; tidak diperlukan migrasi database. Filter dan sorting dilakukan sebelum limit/offset serta memakai parameter SQL dan daftar urutan yang diizinkan.

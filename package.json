@@ -12,18 +12,23 @@
     "test:otp": "node --test tests/otp-contract.test.js",
     "test:design": "node --test tests/academy-preview.test.js tests/portal-date-model.test.mjs",
     "test:auth": "node --test tests/auth-contract.test.js",
-    "test:qris": "node --test tests/qris-contract.test.js"
+    "test:qris": "node --test tests/qris-contract.test.js",
+    "test:mobile": "node tests/login-mobile.browser.mjs"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "latest",
-    "@hugeicons/react": "latest",
-    "motion": "latest",
+    "@hugeicons/core-free-icons": "4.4.0",
+    "@hugeicons/react": "1.1.10",
+    "@tanstack/react-query": "5.108.9",
+    "motion": "14.9.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.2"
+    "react-hook-form": "7.94.0",
+    "react-router-dom": "^6.26.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.2",
+    "playwright": "1.56.1",
     "vite": "^5.4.8",
     "wrangler": "^4.170.0"
   }

@@ -6,6 +6,7 @@ import {runLogoutChecks} from './logout-confirmation.browser.mjs'
 import {runMobileShellChecks} from './mobile-shell.browser.mjs'
 import {runPlayerPortalChecks} from './player-portal.browser.mjs'
 import {runCoachPortalChecks,runOwnerAnnouncementChecks} from './coach-portal.browser.mjs'
+import {runPeoplePaginationChecks} from './people-pagination.browser.mjs'
 
 const origin='http://127.0.0.1:4175'
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4175','--strictPort'],{stdio:'inherit'})
@@ -15,13 +16,14 @@ try {
  let ready=false
  for(let i=0;i<60;i++){try{if((await fetch(origin+'/login')).ok){ready=true;break}}catch{}await sleep(250)}
  assert.ok(ready,'Vite preview did not start')
- browser=await chromium.launch({headless:true})
+ browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})})
  await mkdir('artifacts/login-mobile',{recursive:true})
  await runLogoutChecks(browser,origin)
  await runMobileShellChecks(browser,origin)
  await runPlayerPortalChecks(browser,origin)
  await runCoachPortalChecks(browser,origin)
  await runOwnerAnnouncementChecks(browser,origin)
+ await runPeoplePaginationChecks(browser,origin)
  for(const width of [320,360,390,430,768,1440]){
   for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height:width<=430?740:900},deviceScaleFactor:1,isMobile:width<=430,hasTouch:width<=430,reducedMotion:'reduce'})

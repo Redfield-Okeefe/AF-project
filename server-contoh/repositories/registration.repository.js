@@ -4,6 +4,15 @@ const registrationFields='r.id,r.registration_number,r.player_id,r.program_id,r.
 const registrationFrom=' FROM public.registrations r JOIN public.players p ON p.id=r.player_id JOIN public.programs pr ON pr.id=r.program_id';
 const playerFields='p.id,p.student_code,p.user_id,p.full_name,p.gender,p.birth_date::text AS birth_date,p.status,p.created_at,p.contact_email';
 const details='p.birth_place,p.school_name,p.guardian_name,p.contact_email,p.contact_phone,p.address,p.jersey_size,p.notes';
+// A single SQL statement keeps the count and page on the same database snapshot.
+const pageOrder=(sort,date)=>({newest:date+' DESC,id ASC',oldest:date+' ASC,id ASC',name_asc:'lower(full_name) ASC,id ASC',name_desc:'lower(full_name) DESC,id ASC'})[sort]||date+' DESC,id ASC';
+async function listPage(pool,{fields,from,statusColumn,searchColumns,date},{status,limit,offset,q='',sort='newest'}){
+  const order=pageOrder(sort,date);
+  const search=searchColumns.map(column=>"strpos(lower(coalesce("+column+",'')),lower($2::text))>0").join(' OR ');
+  const sql=`WITH filtered AS (SELECT ${fields}${from} WHERE ($1::text IS NULL OR ${statusColumn}=$1) AND ($2::text='' OR ${search})), paged AS (SELECT * FROM filtered ORDER BY ${order} LIMIT $3 OFFSET $4) SELECT (SELECT count(*)::int FROM filtered) AS total, COALESCE((SELECT jsonb_agg(to_jsonb(paged) ORDER BY ${order}) FROM paged),'[]'::jsonb) AS items`;
+  const {rows:[page]}=await pool.query(sql,[status,q,limit,offset]);
+  return {items:page.items,total:page.total,limit,offset};
+}
 async function tx(pool,fn){
   const client=await pool.connect();
   try {await client.query('BEGIN');const result=await fn(client);await client.query('COMMIT');return result;}
@@ -38,16 +47,16 @@ export function createRegistrationRepository(pool){
         return r;
       });
     },
-    async listRegistrations({status,limit,offset}){
-      return (await pool.query('SELECT '+registrationFields+registrationFrom+' WHERE ($1::text IS NULL OR r.status=$1) ORDER BY r.submitted_at DESC,r.id LIMIT $2 OFFSET $3',[status,limit,offset])).rows;
+    async listRegistrations(params){
+      return listPage(pool,{fields:registrationFields,from:registrationFrom,statusColumn:'r.status',searchColumns:['p.full_name','r.registration_number','pr.name'],date:'submitted_at'},params);
     },
     async registrationDetail(id){
       const r=(await pool.query('SELECT '+registrationFields+','+details+registrationFrom+' WHERE r.id=$1',[id])).rows[0];
       if(!r)throw new RegistrationError(404,'Pendaftaran tidak ditemukan.');
       return r;
     },
-    async listPlayers({status,limit,offset}){
-      return (await pool.query('SELECT '+playerFields+' FROM public.players p WHERE ($1::text IS NULL OR p.status=$1) ORDER BY p.created_at DESC,p.id LIMIT $2 OFFSET $3',[status,limit,offset])).rows;
+    async listPlayers(params){
+      return listPage(pool,{fields:playerFields,from:' FROM public.players p',statusColumn:'p.status',searchColumns:['p.full_name','p.contact_email','p.student_code'],date:'created_at'},params);
     },
     async playerDetail(id){
       const p=(await pool.query('SELECT '+playerFields+','+details+' FROM public.players p WHERE p.id=$1',[id])).rows[0];

@@ -77,5 +77,9 @@ export function validateList(query,allowedStatuses){
   if(limit<1)fail('limit minimal 1.');
   const status=query.status;
   if(status!==undefined&&!allowedStatuses.includes(status))fail('Filter status tidak valid.');
-  return {limit,offset,status:status??null};
+  const q=query.q??'';
+  if(typeof q!=='string'||q.length>100||q.includes('\0'))fail('Pencarian tidak valid.');
+  const sort=query.sort??'newest';
+  if(!['newest','oldest','name_asc','name_desc'].includes(sort))fail('Urutan data tidak valid.');
+  return {limit,offset,status:status??null,q:q.trim(),sort};
 }

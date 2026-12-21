@@ -31,7 +31,7 @@ test('validasi keputusan dan paginasi',()=>{
   assert.equal(validateReview({},'diterima'),null);
   assert.throws(()=>validateReview({},'ditolak'),{status:400});
   assert.equal(validateReview({review_note:' Alasan uji '},'ditolak'),'Alasan uji');
-  assert.deepEqual(validateList({limit:'10',offset:'0',status:'menunggu'},['menunggu']),{limit:10,offset:0,status:'menunggu'});
+  assert.deepEqual(validateList({limit:'10',offset:'0',status:'menunggu'},['menunggu']),{limit:10,offset:0,status:'menunggu',q:'',sort:'newest'});
   assert.throws(()=>validateList({limit:'101'},[]),{status:400});
   assert.throws(()=>requireId('invalid'),{status:400});
 });

@@ -1,0 +1,29 @@
+.dash.owner-portal.bnr-hybrid[data-theme] .owner-people-refined .owner-filter-card .filter-bar{
+ display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(100px,.62fr) minmax(120px,.8fr) auto;align-items:end;gap:12px;
+}
+.dash.owner-portal.bnr-hybrid .owner-people-refined .bnr-page-field{display:grid;gap:5px;min-width:0;font-size:.82rem;color:var(--mut)}
+.dash.owner-portal.bnr-hybrid .owner-people-refined .bnr-page-field select{width:100%;min-width:0;min-height:44px;margin:0}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-people-refined .bnr-search-field{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-people-refined .bnr-search-field>.bnr-search-icon{flex:0 0 34px;width:34px!important}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-people-refined .bnr-search-field>input[type=search]{flex:1 1 0;width:0!important;min-width:0!important}
+.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .owner-people-refined .bnr-search-field>.bnr-search-clear{flex:0 0 44px}
+.bnr-page-nav .bnr-page-buttons,.bnr-page-nav .bnr-page-numbers{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bnr-page-nav .bnr-page-buttons .abtn{min-height:44px;margin:0;white-space:nowrap}
+.bnr-page-nav .bnr-page-buttons .bnr-page-number{min-width:44px;padding:8px;flex:0 0 auto}
+.dash.owner-portal.bnr-hybrid .bnr-page-nav .bnr-page-number.is-current{background:var(--bnr-solid-orange,#ff873b)!important;border-color:var(--bnr-solid-orange,#ff873b)!important;color:var(--bnr-solid-ink,#18212c)!important;opacity:1;font-weight:700}
+.bnr-page-legacy{flex:0 0 100%;margin:0}
+@media(max-width:1050px){
+ .dash.owner-portal.bnr-hybrid[data-theme] .owner-people-refined .owner-filter-card .filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash.owner-portal.bnr-hybrid[data-theme] .owner-people-refined .owner-filter-card .filter-bar>.bnr-reload{grid-column:1/-1;width:100%}
+}
+@media(max-width:650px){
+ .dash.owner-portal.bnr-hybrid[data-theme] .owner-people-refined .owner-filter-card .filter-bar>.bnr-search-field,.dash.owner-portal.bnr-hybrid[data-theme] .owner-people-refined .owner-filter-card .filter-bar>select{grid-column:1/-1}
+ .bnr-page-nav .bnr-page-buttons{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bnr-page-nav .bnr-page-numbers{grid-column:1/-1;grid-row:1;justify-content:center}
+ .bnr-page-nav .bnr-page-prev{grid-column:1;grid-row:2;width:100%}
+ .bnr-page-nav .bnr-page-next{grid-column:2;grid-row:2;width:100%}
+}
+.bnr-rejection-dialog .academy-detail-dialog{width:min(520px,calc(100% - 28px))}
+.bnr-rejection-dialog textarea{width:100%;min-height:100px;resize:vertical}
+.bnr-rejection-dialog .adm-actions{display:flex;flex-wrap:wrap;gap:10px}
+.bnr-rejection-dialog .adm-actions>.abtn{flex:1;min-height:44px;white-space:normal}
