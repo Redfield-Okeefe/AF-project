@@ -42,7 +42,7 @@ export async function runFormValidationChecks(browser,origin){
    assert.deepEqual(writes[1],{path:'/api/v1/auth/coach/otp/request',body:{email:'coach@gmail.com'}})
    await page.evaluate(({key,owner})=>localStorage.setItem(key,JSON.stringify({token:'fixture.test.token',role:'owner',user:owner})),{key:'af_session_v2:'+encodeURIComponent(api),owner})
    await page.goto(origin+'/owner/akademi')
-   await page.getByRole('button',{name:'Program Kurikulum & usia'}).click()
+   await page.locator('.academy-nav button').filter({hasText:'Program'}).click()
    await page.getByRole('button',{name:'Tambah program'}).click()
    const dialog=page.getByRole('dialog',{name:'Program baru'})
    await dialog.getByLabel('Nama program').fill('Program uji')
