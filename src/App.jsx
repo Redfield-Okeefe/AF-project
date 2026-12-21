@@ -6,15 +6,15 @@ import { ThemeProvider } from './hooks/useTheme.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
-import Login from './pages/Login.jsx'
-import ForgotPassword from './pages/ForgotPassword.jsx'
 import LoginPortal from './pages/LoginPortal.jsx'
-import RegisterAkun from './pages/RegisterAkun.jsx'
 import DashboardLayout from './pages/dashboard/DashboardLayout.jsx'
 import PelatihLayout from './pages/pelatih/PelatihLayout.jsx'
 import OwnerLayout from './pages/owner/OwnerLayout.jsx'
 import {academyApiEnabled,academyWorkspaceEnabled} from './services/academy.js'
 
+const Login=lazy(()=>import('./pages/Login.jsx'))
+const ForgotPassword=lazy(()=>import('./pages/ForgotPassword.jsx'))
+const RegisterAkun=lazy(()=>import('./pages/RegisterAkun.jsx'))
 const Register=lazy(()=>import('./pages/Register.jsx'))
 const Payment=lazy(()=>import('./pages/Payment.jsx'))
 const News=lazy(()=>import('./pages/News.jsx'))
@@ -80,7 +80,7 @@ export default function App() {
         </Route>
 
         <Route path="login" element={<LoginPortal />} />
-        <Route path="login/:peran" element={<Login />} />
+        <Route path="login/:peran" element={<Suspense fallback={<LoadingState label="Menyiapkan halaman masuk…" variant="panel"/>}><Login /></Suspense>} />
 
         <Route path="dashboard" element={<RoleRoute role="player"><DashboardLayout /></RoleRoute>}>
           <Route index element={<Navigate to="ringkasan" replace />} />

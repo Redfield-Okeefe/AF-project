@@ -1,10 +1,12 @@
+import ValidatedForm from '../components/ValidatedForm.jsx'
+import {registrationSchema} from '../utils/form-validation.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import { PROGRAMS } from '../data/config.js'
 import { registerPlayer } from '../services/api.js'
 import { registrationsApiEnabled, programs, submitRegistration } from '../services/registrations.js'
-import { isOtpEmail } from '../services/otp.js'
+import { localOtpApi } from '../services/otp.js'
 
 const initial = {
   nama: '', jk: 'Laki-laki', tglLahir: '', tempatLahir: '', sekolah: '',
@@ -32,14 +34,11 @@ export default function Register() {
     return a >= 0 ? `${a} tahun` : ''
   }, [form.tglLahir])
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const submit = async () => {
     setLoading(true)
     setStatus({ type: '', msg: '' })
     try {
       if (registrationsApiEnabled) {
-        if(!isOtpEmail(form.email))throw new Error('Untuk aktivasi akun gunakan Gmail atau dummy .test pada development.')
-        if(!programId)throw new Error('Pilih program aktif dari database.')
         const r=await submitRegistration(form,programId)
         const selected=remotePrograms.find(p=>p.id===programId)
         nav('/pembayaran',{state:{nama:form.nama,program:selected?.name,email:form.email,registration:r.registration,display_fee:selected?.display_fee}})
@@ -62,7 +61,7 @@ export default function Register() {
         <Reveal as="p" anim="down" delay={100} className="sub">Lengkapi 3 langkah berikut untuk bergabung.</Reveal>
         <Reveal anim="up" className="steps"><div className="on">1 Data Pemain</div><div>2 Pembayaran</div><div>3 Selesai</div></Reveal>
 
-        <form onSubmit={submit}>
+        <ValidatedForm schema={registrationSchema(registrationsApiEnabled,localOtpApi)} values={{...form,programId}} onValid={submit}>
           <Reveal anim="left" className="sec">
             <h3><i>1</i>Data Pemain</h3>
             <label>Nama<input name="nama" value={form.nama} onChange={set} required placeholder="Nama lengkap pemain" /></label>
@@ -106,7 +105,7 @@ export default function Register() {
           <Reveal as="button" anim="zoom" className="btn big" type="submit" disabled={loading||(registrationsApiEnabled&&!programId)}>
             {loading ? 'Mengirim...' : 'Lanjut ke Pembayaran'}
           </Reveal>
-        </form>
+        </ValidatedForm>
       </div>
     </div>
   )

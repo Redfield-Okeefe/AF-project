@@ -28,7 +28,7 @@
 .dash.owner-portal.bnr-hybrid .bnr-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .bnr-editor-heading h2{font-size:22px;letter-spacing:-.025em}.bnr-editor-heading p{font-size:13px;margin:3px 0 0}
 .dash.owner-portal.bnr-hybrid .bnr-news-editor{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}
-.bnr-editor-error,.bnr-editor-footer{grid-column:1/-1}
+.bnr-editor-error,.bnr-editor-footer,.bnr-news-editor .bnr-form-validation{grid-column:1/-1}
 .dash.owner-portal.bnr-hybrid .bnr-news-editor .card{display:grid;gap:12px;margin:0;padding:18px;border-radius:10px;min-width:0}
 .bnr-editor-side{display:grid;gap:14px;min-width:0}.bnr-news-editor h3{font-size:16px;margin:0}.bnr-news-editor label{display:grid;gap:5px;min-width:0;font-size:13px;margin:0}.bnr-news-editor textarea{resize:vertical;min-height:90px}
 .dash.owner-portal.bnr-hybrid .bnr-news-editor :is(input,select,textarea){min-width:0;width:100%;max-width:100%;margin:0;border-radius:8px}

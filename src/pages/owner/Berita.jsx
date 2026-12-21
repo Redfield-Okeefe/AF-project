@@ -1,3 +1,5 @@
+import ValidatedForm from '../../components/ValidatedForm.jsx'
+import {newsSchema} from '../../utils/form-validation.js'
 import {useConfirm,ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
@@ -11,7 +13,7 @@ import { iso } from '../../services/db.js'
 import OwnerIcon from '../../components/OwnerIcon.jsx'
 import OwnerPageHeading from '../../components/OwnerPageHeading.jsx'
 import PublicationFields from '../../components/PublicationFields.jsx'
-import {scheduleError,wibLocal} from '../../utils/content-schedule.js'
+import {wibLocal} from '../../utils/content-schedule.js'
 
 const kosong = () => ({
   status:'belum_terbit', publish_at:'', judul: '', kategori: KATEGORI_BERITA[0], tanggal: iso(),
@@ -83,22 +85,8 @@ export default function KelolaBerita() {
     finally {setUploading(false);e.target.value = ''}
   }
 
-  const simpan = async (e) => {
-    e.preventDefault()
+  const simpan = async () => {
     if(saving||uploading)return
-    if (!form.judul.trim() || !form.ringkas.trim() || !form.isi.trim()) {
-      setError('Judul, ringkasan, dan isi berita wajib diisi.')
-      return
-    }
-    if (!form.tanggal || !/^\d{4}-\d{2}-\d{2}$/.test(form.tanggal) || Number.isNaN(new Date(`${form.tanggal}T00:00:00`).getTime())) {
-      setError('Tanggal berita tidak valid.')
-      return
-    }
-    if (form.gambar && !form.gambar.startsWith('data:image/') && !/^https:\/\/[^\s]+$/i.test(form.gambar)) {
-      setError('Tautan gambar harus menggunakan HTTPS atau unggah gambar dari perangkat.')
-      return
-    }
-    if(form.status==='terjadwal'){const err=scheduleError(form.publish_at);if(err){setError(err);return}}
     setSaving(true)
     setError('')
     try {
@@ -129,7 +117,7 @@ export default function KelolaBerita() {
     return (
       <div className="view active adm owner-admin-page owner-news-refined">
         <div className="bnr-editor-heading"><div><h2>{form.id?'Ubah berita':'Tulis berita'}</h2><p className="mut">Lengkapi isi dan tentukan waktu publikasi.</p></div><button type="button" className="abtn ghost" onClick={()=>setForm(null)} disabled={saving||uploading}><OwnerIcon name="arrow-left" size={16}/> Kembali</button></div>
-        <form className="bnr-news-editor" onSubmit={simpan} noValidate aria-busy={saving}>
+        <ValidatedForm className="bnr-news-editor" schema={newsSchema} values={form} onValid={simpan} noValidate aria-busy={saving}>
           {error&&<div className="alert err bnr-editor-error" role="alert">{error}</div>}
           <section className="card bnr-editor-content">
             <h3>Isi berita</h3>
@@ -143,7 +131,7 @@ export default function KelolaBerita() {
             <section className="card bnr-editor-publish"><PublicationFields mode={form.status} onMode={status=>setForm(f=>({...f,status,...(status!=='terjadwal'?{publish_at:'',tanggal:f.tanggal>wibLocal().slice(0,10)?wibLocal().slice(0,10):f.tanggal}:{})}))} at={form.publish_at} onAt={publish_at=>setForm(f=>({...f,publish_at}))} allowDraft allowSchedule={newsApiEnabled} disabled={saving||uploading}/>{form.status!=='terjadwal'&&<label>Tanggal berita<PortalDateInput type="date" value={form.tanggal} max={wibLocal().slice(0,10)} onChange={set('tanggal')}/></label>}</section>
           </aside>
           <div className="bnr-editor-footer"><ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={()=>setForm(null)} disabled={saving||uploading}>Batal</ConfirmButton><button type="submit" className="abtn" disabled={saving||uploading}>{uploading?'Menyiapkan gambar…':saving?'Menyimpan…':form.status==='terjadwal'?'Jadwalkan berita':form.status==='belum_terbit'?'Simpan draf':'Terbitkan berita'}</button></div>
-        </form>
+        </ValidatedForm>
       </div>
     )
   }

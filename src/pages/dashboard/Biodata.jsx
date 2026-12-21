@@ -1,3 +1,5 @@
+import ValidatedForm from '../../components/ValidatedForm.jsx'
+import {biodataSchema} from '../../utils/form-validation.js'
 import {ConfirmButton} from '../../components/ActionConfirmation.jsx'
 import PortalDateInput from '../../components/PortalDateInput.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -11,7 +13,6 @@ import {academy,academyApiEnabled} from '../../services/academy.js'
 import { statPemain, useDb } from '../../services/db.js'
 
 const JERSEY = ['XS', 'S', 'M', 'L', 'XL']
-const WA_RE = /^(\+62|62|0)8[0-9]{7,12}$/
 
 const hitungUmur = (tgl) => {
   const d = new Date(tgl)
@@ -82,15 +83,9 @@ export default function Biodata() {
     } catch (err) { info(err.message) }
   }
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const submit = async () => {
     setError('')
     const wa = draft.wa.replace(/[\s-]/g, '')
-    if (draft.nama.trim().length < 3) return setError('Nama minimal 3 huruf.')
-    if (wa && !WA_RE.test(wa)) return setError('Nomor WhatsApp tidak valid (contoh: 081234567890).')
-    if (draft.tglLahir && new Date(draft.tglLahir) > new Date()) return setError('Tanggal lahir tidak boleh di masa depan.')
-    if (draft.alamat.length > 250) return setError('Alamat maksimal 250 karakter.')
-
     setSaving(true)
     try {
       await simpan({ ...draft, nama: draft.nama.trim(), wa, ortu: draft.ortu.trim(), alamat: draft.alamat.trim(), sekolah: draft.sekolah.trim(), tempatLahir: draft.tempatLahir.trim() })
@@ -137,7 +132,7 @@ export default function Biodata() {
       {/* ===== Kolom kanan ===== */}
       <div className="detail">
         {edit ? (
-          <form className="card" onSubmit={submit} noValidate>
+          <ValidatedForm className="card" schema={biodataSchema} values={draft} onValid={submit} noValidate>
             <h3 ref={editHeading} tabIndex={-1}>Ubah data pribadi</h3>
             {error && <div className="alert err">{error}</div>}
 
@@ -192,7 +187,7 @@ export default function Biodata() {
               <ConfirmButton question="Batalkan perubahan yang belum disimpan?" confirmTitle="Batalkan perubahan?" type="button" className="abtn danger bnr-cancel" onClick={() => setEdit(false)} disabled={saving}>Batal</ConfirmButton>
               <button type="submit" className="abtn academy-success success" disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
             </div>
-          </form>
+          </ValidatedForm>
         ) : (
           <>
             {kontakKosong && (

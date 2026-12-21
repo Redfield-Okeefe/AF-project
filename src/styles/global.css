@@ -1757,3 +1757,8 @@ body {background:var(--bg);color:var(--tx)}
 .login input {background:#fff;color:#242126;border-color:#e7d9ce}
 @media(max-width:900px){.portal-cards{max-width:760px}.portal-card{min-height:175px}}
 @media(max-width:640px){.portal-cards{grid-template-columns:1fr;max-width:360px}.portal-card{min-height:125px;grid-template-columns:70px 1fr;text-align:left;justify-items:start;gap:16px;padding:20px}.portal-ico{width:66px;height:66px;font-size:29px;border-radius:19px}.portal-heading h1{font-size:30px}.portal-logo{margin-bottom:28px}}
+
+/* FM-05D: summary for client-side form validation */
+.bnr-form-validation{min-width:0;overflow-wrap:anywhere;grid-column:1/-1}
+.bnr-form-validation ul{margin:0;padding-inline-start:1.25em}
+.bnr-form-validation li+li{margin-top:4px}

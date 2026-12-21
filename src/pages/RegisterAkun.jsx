@@ -1,8 +1,10 @@
+import ValidatedForm from '../components/ValidatedForm.jsx'
+import {accountSchema,otpSchema} from '../utils/form-validation.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import CodeSlots from '../components/CodeSlots.jsx'
-import { isOtpEmail, localOtpApi, otpApiEnabled, validInvitation, OTP_LENGTH, normalizeEmail, requestOtp, verifyOtp } from '../services/otp.js'
+import { localOtpApi, otpApiEnabled, OTP_LENGTH, normalizeEmail, requestOtp, verifyOtp } from '../services/otp.js'
 import { otpSeconds } from '../services/otp-contract.js'
 import { homeFor, setSession } from '../utils/auth.js'
 
@@ -71,20 +73,9 @@ export default function RegisterAkun() {
     setOtpKey((k) => k + 1)
   }
 
-  const submitData = async (e) => {
-    e.preventDefault()
+  const submitData = async () => {
     setError('')
     const email = normalizeEmail(form.email)
-    if (form.nama.trim().length < 3) return setError('Nama lengkap minimal 3 huruf.')
-    if (pelatih && form.nama.trim().length > 120) return setError('Nama lengkap maksimal 120 karakter.')
-    if (!isOtpEmail(email)) return setError(localOtpApi?'Gunakan Gmail atau email dummy .test.':'Gunakan alamat Gmail pribadi.')
-    if(otpApiEnabled&&!pelatih&&!validInvitation(form.invitation))return setError('Masukkan kode undangan aktivasi dari Owner (43 karakter).')
-    if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password))
-      return setError('Password minimal 8 karakter dan mengandung huruf serta angka.')
-    if (new TextEncoder().encode(form.password).length > 72 || form.password.includes('\0')) return setError('Password maksimal 72 byte UTF-8.')
-    if (form.password !== form.ulang) return setError('Konfirmasi password tidak sama.')
-    if (pelatih && !/^(\+62|62|0)8[0-9]{7,12}$/.test(form.wa.replace(/[\s-]/g, ''))) return setError('Nomor WhatsApp tidak valid (contoh: 081234567890).')
-
     setLoading(true)
     try {
       await kirimKode()
@@ -100,7 +91,7 @@ export default function RegisterAkun() {
   const verifikasi = async (code) => {
     if (busy.current || loading || status === 'success') return
     setError('')
-    if (code.length !== OTP_LENGTH) return setError('Masukkan 6 angka kode OTP.')
+    if (!otpSchema.safeParse(code).success) return setError('Masukkan 6 angka kode OTP.')
     if (sisa === 0) {
       setError('Kode sudah kedaluwarsa. Kirim ulang kode.')
       setStatus('error')
@@ -155,7 +146,7 @@ export default function RegisterAkun() {
   if (step === 1) {
     return (
       <div className="login akun">
-        <Reveal as="form" anim="zoom" className="card" onSubmit={submitData} noValidate>
+        <ValidatedForm as={Reveal} anim="zoom" className="card" schema={accountSchema({coach:pelatih,invitationRequired:otpApiEnabled&&!pelatih,local:localOtpApi})} values={form} onValid={submitData} noValidate>
           <h2>{pelatih ? 'Daftar Pelatih' : 'Buat Akun'}</h2>
           
           <p className="sub">
@@ -193,7 +184,7 @@ export default function RegisterAkun() {
               ? <Link to="/daftar-akun">Daftar sebagai pemain/orang tua</Link>
               : <Link to="/daftar-akun?peran=pelatih">Daftar sebagai pelatih</Link>}
           </p>
-        </Reveal>
+        </ValidatedForm>
       </div>
     )
   }

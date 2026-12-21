@@ -52,6 +52,8 @@ jobs:
         run: npm run test:academy-db
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
+      - name: FM-05D form schema and resolver tests
+        run: node --test tests/fm05d-validation.test.js
       - name: Frontend OTP contract tests
         run: npm run test:otp
       - name: Frontend design preview tests

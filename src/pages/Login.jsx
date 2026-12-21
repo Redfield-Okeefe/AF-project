@@ -1,3 +1,5 @@
+import ValidatedForm from '../components/ValidatedForm.jsx'
+import {loginSchema} from '../utils/form-validation.js'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo.jsx'
@@ -36,17 +38,15 @@ export default function Login() {
   useEffect(() => { setError('') }, [peran])
   if (!cfg) return <Navigate to="/login" replace />
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const submit = async (data) => {
     if(loading)return
     setLoading(true)
     setError('')
     try {
       // Ambil nilai nyata dari input, bukan hanya state: browser autofill bisa
       // memperbarui DOM tanpa memicu onChange React.
-      const data = new FormData(e.currentTarget)
-      const email = String(data.get('email') || '').trim().toLowerCase()
-      const password = String(data.get('password') || '')
+      const email = String(data.email || '').trim().toLowerCase()
+      const password = String(data.password || '')
       const res = await loginUser({ email, password, peran: cfg.role })
       const role = res.role
       if (role !== cfg.role) throw new Error('Role akun tidak sesuai dengan portal.')
@@ -62,7 +62,7 @@ export default function Login() {
   return (
     <div className="login auth-login-page bnr-auth-v2" data-role={peran}>
       <LoginNavigation to="/login" label="Semua portal"/>
-      <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><form key={peran} className="card auth-login-card bnr-enter" onSubmit={submit} aria-busy={loading} aria-labelledby="bnr-login-title">
+      <div className="bnr-auth-shell"><aside className="bnr-auth-aside"><div className="bnr-auth-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div><div><span>PORTAL {peran.toUpperCase()}</span><h1>{peran==='owner'?'Kelola akademi dalam satu tempat.':peran==='pelatih'?'Fokus pada perkembangan pemain.':'Siap untuk latihan berikutnya?'}</h1><p>{peran==='owner'?'Pantau kegiatan, anggota dan keuangan akademi.':peran==='pelatih'?'Atur jadwal, kehadiran dan penilaian.':'Lihat jadwal, perkembangan dan tagihan latihan.'}</p></div><small>B.N.R Futsal Academy</small></aside><ValidatedForm key={peran} className="card auth-login-card bnr-enter" schema={loginSchema} readValues={el=>Object.fromEntries(new FormData(el))} onValid={submit} aria-busy={loading} aria-labelledby="bnr-login-title">
         <div className="bnr-auth-mobile-brand"><BrandLogo/><strong>B.N.R ACADEMY</strong></div>
         <div className="bnr-auth-intro">
           <div className="auth-login-mark" aria-hidden="true"><OwnerIcon name={peran === 'owner' ? 'shield' : peran === 'pelatih' ? 'whistle' : 'jersey'} size={25} strokeWidth={1.7}/></div>
@@ -80,7 +80,7 @@ export default function Login() {
         <button className="btn big auth-login-submit" type="submit" disabled={loading || !BACKEND}>{loading?<span className="bnr-spinner" aria-hidden="true"/>:<OwnerIcon name="log-in" size={19}/>} {loading ? 'Memproses…' : 'Masuk ke Portal'}</button>
         {BACKEND && <p className="foot"><Link to={'/lupa-password/'+peran}>Lupa password?</Link></p>}
         {cfg.daftar && <p className="foot">{cfg.daftar.teks} <Link to={cfg.daftar.to}>{cfg.daftar.aksi}</Link></p>}
-      </form></div>
+      </ValidatedForm></div>
     </div>
   )
 }
