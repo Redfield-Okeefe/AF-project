@@ -33,8 +33,8 @@ test('Fase 4–6 real PostgreSQL: owner/coach/player HTTP, transactions, conflic
   const playerId=await child(player,'Player'),outsiderId=await child(outsider,'Outsider');
   const page=await call('owner','GET','/owner/players?limit=1&sort=name_asc',200);
   assert.equal(page.total,2);assert.equal(page.items[0].id,outsiderId);
-  const next=await call('owner','GET','/owner/players?limit=1&offset=1&sort=name_asc',200);
-  assert.equal(next.total,2);assert.equal(next.items[0].id,playerId);
+  const playersNextPage=await call('owner','GET','/owner/players?limit=1&offset=1&sort=name_asc',200);
+  assert.equal(playersNextPage.total,2);assert.equal(playersNextPage.items[0].id,playerId);
   assert.equal((await call('owner','GET','/owner/players?limit=1&offset=5',200)).total,2);
   assert.equal((await call('owner','GET','/owner/players?q=Player&status=aktif',200)).total,1);
   assert.equal((await call('owner','GET','/owner/players?q=%25',200)).total,0);
