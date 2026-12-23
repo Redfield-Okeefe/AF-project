@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {readDashboard} from '../academy/OperationalDashboard.jsx'
+import {readDashboard} from '../../services/dashboard.js'
 import {academyApiEnabled,academyWorkspaceEnabled} from '../../services/academy.js'
 import PortalLayout from '../../components/PortalLayout.jsx'
 import { daftarPelatih, daftarPemain, useDb } from '../../services/db.js'

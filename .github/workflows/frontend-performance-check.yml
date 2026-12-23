@@ -1,0 +1,32 @@
+name: Frontend performance and accessibility checks
+on:
+  pull_request:
+    branches: [main]
+    paths: ['src/**','public/**','tests/**','package*.json','lighthouserc.cjs','.github/workflows/frontend-performance-check.yml']
+  push:
+    branches: [main]
+    paths: ['src/**','public/**','tests/**','package*.json','lighthouserc.cjs','.github/workflows/frontend-performance-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      VITE_API_URL: 'http://127.0.0.1:4177'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/responsive-image.test.js
+      - run: npm run build
+      - name: Lighthouse CI (public pages, local fixture)
+        run: npm run test:perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-fixture-reports
+          path: artifacts/lighthouse/

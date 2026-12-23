@@ -13,7 +13,8 @@
     "test:design": "node --test tests/academy-preview.test.js tests/portal-date-model.test.mjs",
     "test:auth": "node --test tests/auth-contract.test.js",
     "test:qris": "node --test tests/qris-contract.test.js",
-    "test:mobile": "node tests/login-mobile.browser.mjs"
+    "test:mobile": "node tests/login-mobile.browser.mjs",
+    "test:perf": "lhci autorun"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "4.4.0",
@@ -27,7 +28,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@lhci/cli": "0.18.0",
     "@vitejs/plugin-react": "^4.3.2",
+    "axe-core": "4.14.1",
     "playwright": "1.56.1",
     "vite": "^5.4.8",
     "wrangler": "^4.170.0"

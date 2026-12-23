@@ -13,9 +13,13 @@
 @import "./portal-topbar-2026.css";
 @import "./bnr-hybrid.css";
 @import "./bnr-workspace-polish.css";
-@import "./player-portal.css";
-@import "./portal-controls.css";
-@import "./portal-date-picker.css";
-@import "./portal-select.css";
-@import "./coach-workspace.css";
-@import "./mobile-workspace.css";
+/* Public/login controls remain available before the protected portal chunk loads. */
+@media(max-width:900px){
+ :root[data-theme] .nav .nav-theme-toggle,
+ :root[data-theme] :is(.bnr-auth-v2,.bnr-portal-v2) .bnr-login-theme .theme-toggle{
+  border-radius:50%!important;aspect-ratio:1/1
+ }
+}
+
+/* Accessible brand accent on light backgrounds (small logo wordmark text). */
+:root[data-theme="light"] :is(.nav,.footer-brand) .logo b,:root[data-theme="light"] .bnr-portal-v2 .portal-logo b{color:#a6430b}

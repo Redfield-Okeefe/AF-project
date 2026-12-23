@@ -33,6 +33,7 @@ export async function runCoachPortalChecks(browser,origin){
     await page.goto(origin+'/pelatih/'+route)
     await page.locator(selector).first().waitFor()
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,route+' overflow')
+    if(route==='beranda'){assert.ok((await page.locator('.op-agenda').boundingBox()).y<(await page.locator('.op-toolbar').boundingBox()).y,'coach agenda before aggregate metrics')}
     if(route==='jadwal'){
      await page.getByRole('button',{name:'Tambah jadwal',exact:true}).click()
      const dialog=page.getByRole('dialog',{name:'Tambah jadwal'})
