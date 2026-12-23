@@ -4,7 +4,7 @@ const base=import.meta.env.VITE_API_URL
 export const registrationsApiEnabled=Boolean(base)
 const get=(path,auth=false)=>apiRequest(base,path,{method:'GET',token:auth?getToken():undefined})
 const post=(path,body,auth=false)=>apiRequest(base,path,{body,token:auth?getToken():undefined})
-export const programs=()=>get('/api/v1/programs').then(data=>{if(!Array.isArray(data.items))throw new Error('Respons program tidak valid.');return data})
+export const programs=()=>get('/api/v1/programs')
 export const submitRegistration=(f,programId)=>post('/api/v1/registrations',{full_name:f.nama,gender:f.jk,birth_date:f.tglLahir,birth_place:f.tempatLahir,school_name:f.sekolah,contact_email:f.email,contact_phone:f.wa,guardian_name:f.ortu,address:f.alamat,jersey_size:f.jersey,notes:f.catatan,program_id:programId})
 const list=(kind,{limit=25,offset=0,status='',q='',sort='newest'}={},signal)=>{
  const params=new URLSearchParams({limit:String(limit),offset:String(offset),q,sort})

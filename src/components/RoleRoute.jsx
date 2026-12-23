@@ -1,4 +1,3 @@
-import '../styles/portal.css'
 import PortalEntryLoading from './PortalEntryLoading.jsx'
 import {useEffect,useState} from 'react'
 import {Navigate} from 'react-router-dom'

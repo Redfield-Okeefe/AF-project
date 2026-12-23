@@ -20,6 +20,7 @@ export default function News() {
   const [tampil, setTampil] = useState(PER_HALAMAN)
 
   useEffect(() => {
+    document.title = 'Berita & Artikel — ArenaFutsal Academy'
     listNews()
       .then(setSemua)
       .catch((e) => setError(e.message))

@@ -2,7 +2,6 @@ import {useConfirm} from '../../components/ActionConfirmation.jsx'
 import PortalSearchInput from '../../components/PortalSearchInput.jsx'
 import LoadingState from '../../components/LoadingState.jsx'
 import {useState,lazy,Suspense} from 'react'
-import {useSearchParams} from 'react-router-dom'
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
 import {usePeopleList} from './usePeopleList.js'
 import PeoplePagination,{PeopleListControls} from '../../components/PeoplePagination.jsx'
@@ -11,9 +10,7 @@ import AkunPemainApi from './AkunPemainApi.jsx'
 import {registrations,registrationDetail,reviewRegistration,invitePlayer} from '../../services/registrations.js'
 const RejectRegistrationDialog=lazy(()=>import('./RejectRegistrationDialog.jsx'))
 export default function RegistrasiApi(){
- const [params,setParams]=useSearchParams()
- const tab=params.get('tab')==='registrasi'?'registrasi':'pemain'
- const setTab=value=>setParams(prev=>{const next=new URLSearchParams(prev);if(value==='registrasi')next.set('tab','registrasi');else next.delete('tab');return next})
+ const [tab,setTab]=useState('pemain')
  const [client]=useState(()=>new QueryClient({defaultOptions:{queries:{staleTime:15000,gcTime:60000,retry:false,refetchOnWindowFocus:false}}}))
  return <QueryClientProvider client={client}><div className="view active adm owner-admin-page owner-people-refined"><OwnerPageHeading icon="players" title="Manajemen pemain" description="Kelola status pemain, pendaftaran dan undangan aktivasi."/><div className="tabs bnr-segment-tabs" role="group" aria-label="Jenis data pemain"><button type="button" className={tab==='pemain'?'on':''} aria-pressed={tab==='pemain'} onClick={()=>setTab('pemain')}>Daftar pemain</button><button type="button" className={tab==='registrasi'?'on':''} aria-pressed={tab==='registrasi'} onClick={()=>setTab('registrasi')}>Pendaftaran &amp; undangan</button></div>{tab==='pemain'?<AkunPemainApi/>:<PendaftaranApi/>}</div></QueryClientProvider>
 }

@@ -89,8 +89,9 @@ export default function Gallery() {
   return (
     <section className="w bnr-gallery-page">
       <header className="bnr-gallery-heading">
-        <h2>Galeri</h2>
-        <p className="sub">Momen latihan, pertandingan, dan kebersamaan di lapangan.</p>
+        <span className="bnr-gallery-eyebrow">GALERI AKTIVITAS</span>
+        <h2>Gallery</h2>
+        <p className="sub">Jelajahi momen latihan, pertandingan, dan kebersamaan melalui galeri bergaya Masonry.</p>
         <div className="bnr-gallery-meta">
           {uploaded.length === 0 && <p className="bnr-gallery-note">Foto olahraga sementara berasal dari Pexels sebagai ilustrasi desain; belum merupakan dokumentasi resmi B.N.R Academy.</p>}
         </div>

@@ -79,8 +79,3 @@
 @media(max-width:360px){.player-period-controls{grid-template-columns:minmax(0,1fr)}.player-home-panel{padding:12px}.player-home-links{padding:0}}
 
 @media(max-width:900px){.dash[data-portal-role="pemain"] .topbar .portal-header-actions .theme-toggle{min-width:44px;min-height:44px}.dash[data-portal-role="pemain"] .topbar .bnr-player-profile{min-width:44px;min-height:44px;justify-content:center}.dash[data-portal-role="pemain"].owner-portal.bnr-hybrid .topbar{grid-template-columns:44px minmax(0,1fr) auto!important}.dash[data-portal-role="pemain"].owner-portal.bnr-hybrid .topbar>.burger{width:44px!important;height:44px!important}}
-
-/* Readable metadata and direct links to development and billing. */
-.dash[data-portal-role="pemain"] .player-home .player-row-meta,
-.dash[data-portal-role="pemain"] .player-home .player-home-links small{font-size:13px;line-height:1.5}
-.dash[data-portal-role="pemain"] .player-home .player-home-heading>a{min-height:44px}

@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import './Masonry.css';
-import { thumbnailUrl, thumbnailSrcSet } from '../utils/responsive-image.js';
 
 const ROOT = 'masonry';
 const ITEM = 'masonry__item';
@@ -886,9 +885,7 @@ const Masonry = ({
               <img
                 className={IMAGE}
                 loading={index < 4 ? 'eager' : 'lazy'}
-                src={thumbnailUrl(item.img,640)}
-                srcSet={thumbnailSrcSet(item.img)}
-                sizes={item.img ? Math.ceil(tile.w)+'px' : undefined}
+                src={item.img}
                 alt={item.alt ?? item.title ?? ''}
                 draggable={false}
                 decoding="async"

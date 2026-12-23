@@ -21,33 +21,3 @@
 
 /* Shared Owner tokens for all three portal roots. */
 .dash.owner-portal .operational-dashboard.view.active,:root[data-theme="dark"] .dash.owner-portal .operational-dashboard.view.active{--op-accent:var(--ac);--op-card:var(--card);--op-text:var(--tx);--op-muted:var(--mut);--op-line:var(--bd);--op-track:var(--owner-track);--op-hero:var(--owner-welcome-a)}
-
-/* Keep actionable work above aggregate data (DOM order is keyboard order). */
-.dash .operational-dashboard .op-hero{background:var(--op-card);padding:16px 20px;border-radius:12px}
-.dash .operational-dashboard .op-hero h2{margin:0;font-size:clamp(22px,2.3vw,30px);overflow-wrap:anywhere}
-.dash .operational-dashboard .op-attention{border:1px solid var(--op-line);border-left:3px solid var(--op-accent);border-radius:10px;background:var(--op-card);padding:12px 16px}
-.op-attention h3{font-size:15px;margin:0 0 8px}
-.op-attention>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 12px}
-.op-attention a{display:flex;align-items:center;gap:9px;min-height:44px;border:1px solid var(--op-line);border-radius:8px;padding:8px 10px;color:var(--op-text);text-decoration:none;font-size:13px;min-width:0}
-.op-attention a span{flex:1;overflow-wrap:anywhere}
-.op-attention a svg{color:var(--op-accent);flex:none}
-.op-attention a:hover{background:var(--op-track)}
-.dash .operational-dashboard .op-controls .op-button{min-height:44px}
-.dash .operational-dashboard .op-export{background:transparent;border-style:solid;box-shadow:none}
-@media(max-width:600px){
- .dash .operational-dashboard .op-hero{padding:12px;gap:4px}
- .dash .operational-dashboard .op-hero h2{font-size:22px}
- .dash .operational-dashboard .op-hero p{font-size:12px}
- .dash .operational-dashboard .op-hero .owner-live-clock{width:auto;padding:0;border:0;background:transparent}
- .dash .operational-dashboard .op-toolbar{padding:12px;gap:8px}
- .dash .operational-dashboard .op-toolbar p{font-size:12px}
- .dash .operational-dashboard .op-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end}
- .dash .operational-dashboard .op-controls label{min-width:0;grid-column:1}
- .dash .operational-dashboard .op-controls .op-export{grid-column:1/-1;justify-self:start;min-height:44px;padding:8px 10px}
- .dash .operational-dashboard .op-attention{padding:10px}
- .dash .operational-dashboard .op-kpi{padding:10px;min-height:78px}
-}
-
-.dash.owner-portal[data-portal-role="owner"] .operational-dashboard .op-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
-.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .operational-dashboard .op-export{color:var(--op-text);background:transparent;border-color:var(--op-line);box-shadow:none}
-@media(max-width:600px){.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .operational-dashboard .op-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}}

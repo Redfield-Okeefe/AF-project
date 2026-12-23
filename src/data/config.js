@@ -1,12 +1,10 @@
-const officialWhatsApp = String(import.meta.env?.VITE_PUBLIC_WHATSAPP || '').trim()
-const officialInstagram = String(import.meta.env?.VITE_PUBLIC_INSTAGRAM || '').trim().replace(/^@/, '')
 export const SITE = {
   name: 'B.N.R Futsal',
   // Awali 62, tanpa 0 / tanda +
-  waNumber: /^62[1-9][0-9]{7,12}$/.test(officialWhatsApp) ? officialWhatsApp : '',
+  waNumber: '6281234567890',
   waMessage: 'Halo Min, Saya Ingin menanyakan Info Pendaftaran nya!',
-  instagramUrl: /^[a-zA-Z0-9._]{1,30}$/.test(officialInstagram) ? 'https://www.instagram.com/'+officialInstagram+'/' : '',
-  instagramHandle: officialInstagram ? '@'+officialInstagram : '',
+  instagramUrl: 'https://instagram.com/username_anda',
+  instagramHandle: '@arenafutsal.academy',
 }
 
 export const STATS = [

@@ -7,9 +7,9 @@ import OwnerIcon from './OwnerIcon.jsx'
 const links = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/pendaftaran', label: 'Pendaftaran' },
-  { to: '/gallery', label: 'Galeri' },
+  { to: '/gallery', label: 'Gallery' },
   { to: '/berita', label: 'Berita' },
-  { to: '/contact', label: 'Kontak' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 export default function Navbar() {

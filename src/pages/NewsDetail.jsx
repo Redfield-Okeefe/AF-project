@@ -20,7 +20,8 @@ export default function NewsDetail() {
   }, [slug])
 
   useEffect(() => {
-    if (berita) document.title = `${berita.judul} — B.N.R Futsal Academy`
+    if (berita) document.title = `${berita.judul} — ArenaFutsal Academy`
+    return () => { document.title = 'ArenaFutsal Academy' }
   }, [berita])
 
   if(error)return <div className="w" role="alert">{error}</div>
