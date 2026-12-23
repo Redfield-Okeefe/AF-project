@@ -5,13 +5,13 @@ import Navbar from './components/Navbar.jsx'
 import { ThemeProvider } from './hooks/useTheme.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
-import RoleRoute from './components/RoleRoute.jsx'
-import LoginPortal from './pages/LoginPortal.jsx'
-import DashboardLayout from './pages/dashboard/DashboardLayout.jsx'
-import PelatihLayout from './pages/pelatih/PelatihLayout.jsx'
-import OwnerLayout from './pages/owner/OwnerLayout.jsx'
 import {academyApiEnabled,academyWorkspaceEnabled} from './services/academy.js'
 
+const RoleRoute=lazy(()=>import('./components/RoleRoute.jsx'))
+const LoginPortal=lazy(()=>import('./pages/LoginPortal.jsx'))
+const DashboardLayout=lazy(()=>import('./pages/dashboard/DashboardLayout.jsx'))
+const PelatihLayout=lazy(()=>import('./pages/pelatih/PelatihLayout.jsx'))
+const OwnerLayout=lazy(()=>import('./pages/owner/OwnerLayout.jsx'))
 const Login=lazy(()=>import('./pages/Login.jsx'))
 const ForgotPassword=lazy(()=>import('./pages/ForgotPassword.jsx'))
 const RegisterAkun=lazy(()=>import('./pages/RegisterAkun.jsx'))
@@ -43,10 +43,13 @@ const Announcements=lazy(()=>import('./pages/academy/Content.jsx').then(m=>({def
 const PlayerAttendance=lazy(()=>import('./pages/dashboard/PlayerTraining.jsx').then(m=>({default:m.PlayerAttendance})))
 const PlayerProgress=lazy(()=>import('./pages/dashboard/PlayerTraining.jsx').then(m=>({default:m.PlayerProgress})))
 
+const pageTitles = { '/':'Beranda', '/pendaftaran':'Pendaftaran', '/pembayaran':'Pembayaran', '/berita':'Berita & Artikel', '/gallery':'Galeri', '/contact':'Kontak', '/login':'Portal Login', '/daftar-akun':'Daftar Akun' }
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    const title=pageTitles[pathname] || (pathname.startsWith('/owner')?'Portal Owner':pathname.startsWith('/pelatih')?'Portal Pelatih':pathname.startsWith('/dashboard')?'Portal Pemain':pathname.startsWith('/login/')?'Masuk':pathname.startsWith('/lupa-password/')?'Lupa Password':pathname.startsWith('/berita/')?'Berita & Artikel':'BNR Academy')
+    document.title=title+' — B.N.R Futsal Academy'
   }, [pathname])
   return null
 }
@@ -66,7 +69,7 @@ export default function App() {
     <ThemeProvider>
       <>
       <ScrollToTop />
-      <Routes>
+      <Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
           <Route path="pendaftaran" element={<Register />} />
@@ -119,7 +122,7 @@ export default function App() {
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      </Routes></Suspense>
       </>
     </ThemeProvider>
   )

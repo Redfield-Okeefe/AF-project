@@ -1,0 +1,7 @@
+/* Route-lazy portal styles; keep original override order. */
+@import "./player-portal.css";
+@import "./portal-controls.css";
+@import "./portal-date-picker.css";
+@import "./portal-select.css";
+@import "./coach-workspace.css";
+@import "./mobile-workspace.css";

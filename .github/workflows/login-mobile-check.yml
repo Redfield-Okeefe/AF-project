@@ -11,6 +11,14 @@ on:
       - 'vite.config.js'
       - 'index.html'
       - 'public/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'public/**'
+      - '.github/workflows/login-mobile-check.yml'
   workflow_dispatch:
 permissions:
   contents: read
