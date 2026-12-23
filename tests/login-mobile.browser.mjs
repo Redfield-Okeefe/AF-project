@@ -51,6 +51,8 @@ try {
       const back=await page.locator('.bnr-login-back').boundingBox()
       const toggle=await page.locator('.bnr-login-theme button').boundingBox()
       assert.ok(back.height>=44&&toggle.height>=44&&toggle.width>=44,name+' small navigation targets')
+      assert.ok(Math.abs(toggle.width-toggle.height)<1,name+' theme toggle dimensions')
+      assert.equal(await page.locator('.bnr-login-theme button').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'50%',name+' round theme button')
       assert.ok(back.x+back.width<=toggle.x+1,name+' navigation controls overlap')
       assert.equal(await page.locator('.bnr-login-navigation').evaluate(el=>getComputedStyle(el).position),'static')
       if(role){

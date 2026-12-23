@@ -1,8 +1,8 @@
 // The public media API already provides a bounded, newest-first collection.
-export const GALLERY_PAGE_SIZES = Object.freeze([12, 24, 48])
+export const GALLERY_PAGE_SIZE = 12
 
-export function galleryPage(items, requestedPage, requestedSize) {
-  const size = GALLERY_PAGE_SIZES.includes(requestedSize) ? requestedSize : GALLERY_PAGE_SIZES[0]
+export function galleryPage(items, requestedPage) {
+  const size = GALLERY_PAGE_SIZE
   const total = items.length
   const maxPage = Math.max(1, Math.ceil(total / size))
   const page = Math.max(1, Math.min(maxPage, Number.isFinite(requestedPage) ? Math.trunc(requestedPage) : 1))

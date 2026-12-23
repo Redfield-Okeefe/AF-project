@@ -47,7 +47,12 @@ export async function runGalleryPaginationChecks(browser,origin){
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false)
    }
    await assertView(1,12,12,1)
-   assert.equal(await size.inputValue(),'12')
+   assert.equal(await size.count(),0,'gallery must not show a page size selector')
+   if(width<=900){
+    const toggle=page.locator('.nav-theme-toggle')
+    assert.equal(await toggle.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'50%')
+    const b=await toggle.boundingBox(); assert.ok(Math.abs(b.width-b.height)<1)
+   }
    assert.equal(await prev.isDisabled(),true)
    assert.equal(await next.isDisabled(),false)
    // The browser must not start fetching images from other pages.
@@ -78,14 +83,6 @@ export async function runGalleryPaginationChecks(browser,origin){
    await nav.getByRole('button',{name:'Halaman 7',exact:true}).click()
    await assertView(73,80,8,7)
    assert.equal(await next.isDisabled(),true)
-   await size.selectOption('24')
-   await assertView(1,24,24,1)
-   await next.click()
-   await assertView(25,48,24,2)
-   await size.selectOption('48')
-   await assertView(1,48,48,1)
-   await next.click()
-   await assertView(49,80,32,2)
    assert.equal(requests,initialRequests,'pagination must not refetch the bounded gallery API')
 
    // A removal in another tab can shorten the collection; keep a valid page.
@@ -96,7 +93,6 @@ export async function runGalleryPaginationChecks(browser,origin){
    assert.equal(await next.isDisabled(),true)
    // No uploaded images: preserve the existing labelled fallback.
    photos=[]
-   await size.selectOption('12')
    await page.evaluate(()=>window.dispatchEvent(new Event('bnr-media-updated')))
    await range.getByText('1–12 dari 18 foto',{exact:true}).waitFor()
    await page.getByText(/Foto olahraga sementara berasal dari Pexels/).waitFor()

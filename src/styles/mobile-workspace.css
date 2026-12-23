@@ -129,3 +129,10 @@ html:has(.bnr-action-confirm[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .dash.bnr-hybrid .bnr-menu-line,.dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] :is(.sidebar,.overlay),.bnr-action-confirm,.bnr-action-confirm-buttons button{transition:none!important;animation:none!important}
 }
+
+/* Keep theme controls circular on mobile without changing the menu or profile controls. */
+@media(max-width:900px){
+ :root[data-theme] .nav .nav-theme-toggle,
+ :root[data-theme] :is(.bnr-auth-v2,.bnr-portal-v2) .bnr-login-theme .theme-toggle,
+ .dash.owner-portal.bnr-hybrid[data-theme][data-portal-role] .topbar :is(.theme-toggle,.owner-theme-icon-btn){border-radius:50%!important;aspect-ratio:1/1}
+}
