@@ -58,7 +58,7 @@ export async function runCoachPortalChecks(browser,origin){
      await page.getByRole('button',{name:'Buat pengumuman'}).click()
      const dialog=page.getByRole('dialog',{name:'Buat pengumuman'})
      await dialog.waitFor()
-     await dialog.getByLabel('Kelas tujuan',{exact:true}).selectOption(klass.id)
+     await dialog.locator('label').filter({hasText:'Kelas tujuan'}).locator('select').selectOption(klass.id)
      await dialog.getByLabel('Judul',{exact:true}).fill('   ')
      await dialog.getByLabel('Isi',{exact:true}).fill('Informasi uji')
      await dialog.getByRole('button',{name:'Terbitkan pengumuman',exact:true}).click()
