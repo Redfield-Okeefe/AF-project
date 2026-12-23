@@ -8,6 +8,7 @@ import {runPlayerPortalChecks} from './player-portal.browser.mjs'
 import {runCoachPortalChecks,runOwnerAnnouncementChecks} from './coach-portal.browser.mjs'
 import {runPeoplePaginationChecks} from './people-pagination.browser.mjs'
 import {runFormValidationChecks} from './fm05d-forms.browser.mjs'
+import {runGalleryPaginationChecks} from './gallery-pagination.browser.mjs'
 
 const origin='http://127.0.0.1:4175'
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4175','--strictPort'],{stdio:'inherit'})
@@ -19,6 +20,7 @@ try {
  assert.ok(ready,'Vite preview did not start')
  browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})})
  await mkdir('artifacts/login-mobile',{recursive:true})
+ await runGalleryPaginationChecks(browser,origin)
  await runFormValidationChecks(browser,origin)
  await runLogoutChecks(browser,origin)
  await runMobileShellChecks(browser,origin)

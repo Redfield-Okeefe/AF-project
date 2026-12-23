@@ -1,6 +1,8 @@
 import LoadingState from '../components/LoadingState.jsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Masonry from '../components/Masonry.jsx'
+import GalleryPagination from '../components/GalleryPagination.jsx'
+import {galleryPage, GALLERY_PAGE_SIZES} from '../utils/gallery-pagination.js'
 import { GALLERY } from '../data/config.js'
 import { GALLERY_PHOTOS } from '../data/galleryPhotos.js'
 import { listGalleryMedia, subscribeMedia } from '../services/media.js'
@@ -25,6 +27,10 @@ export default function Gallery() {
   const [uploaded, setUploaded] = useState([])
   const [isLoadingMedia, setIsLoadingMedia] = useState(true)
   const [mediaError,setMediaError] = useState('')
+  const [page,setPage] = useState(1)
+  const [pageSize,setPageSize] = useState(GALLERY_PAGE_SIZES[0])
+  const resultsRef = useRef(null)
+  const scrollToResults = useRef(false)
   useEffect(() => {
     const update = () => setScreenWidth(window.innerWidth)
     window.addEventListener('resize', update, { passive: true })
@@ -57,7 +63,32 @@ export default function Gallery() {
       url: original ? undefined : photo.url
     }
   }), [])
-  const items = uploaded.length > 0 ? uploaded.map(photo => ({ ...photo, id: photo.id, img: photo.img, title: photo.title, description: photo.description || 'Dokumentasi B.N.R Academy', alt: photo.alt || photo.title, width: photo.width, height: photo.height })) : examples
+  const items = useMemo(() => uploaded.length > 0 ? uploaded.map(photo => ({ ...photo, id: photo.id, img: photo.img, title: photo.title, description: photo.description || 'Dokumentasi B.N.R Academy', alt: photo.alt || photo.title, width: photo.width, height: photo.height })) : examples, [uploaded,examples])
+  const view = useMemo(() => galleryPage(items,page,pageSize),[items,page,pageSize])
+  // A cross-tab upload/removal can change the number of available pages.
+  // Clamp rather than showing a blank page; no extra backend request is needed.
+  useEffect(() => {
+    if (page !== view.page) setPage(view.page)
+  },[page,view.page])
+  useEffect(() => {
+    if (!scrollToResults.current) return
+    scrollToResults.current = false
+    resultsRef.current?.focus({preventScroll:true})
+    resultsRef.current?.scrollIntoView({block:'start',behavior:'instant'})
+  },[view.page,view.size])
+
+  const changePage = next => {
+    if(next===view.page || next<1 || next>view.maxPage) return
+    scrollToResults.current = true
+    setPage(next)
+  }
+  const changeSize = event => {
+    setPageSize(Number(event.target.value))
+    setPage(1)
+  }
+  // Recreate the layout only when the visible photo IDs change, so its
+  // per-page drag order, animation ghosts and lightbox cannot leak between pages.
+  const masonryKey = JSON.stringify([view.page,view.size,view.items.map(item=>item.id)])
 
   const mobile = screenWidth <= 760
   return (
@@ -73,17 +104,27 @@ export default function Gallery() {
       {mediaError && <p className="bnr-gallery-note" role="status">Belum dapat memuat foto terbaru: {mediaError}</p>}
       {isLoadingMedia && <LoadingState label="Menyiapkan galeri foto…"/>}
       <div className="bnr-gallery-toolbar">
-        <span className="bnr-gallery-toolbar-label">Tampilan foto</span>
-        <div className="bnr-gallery-color-options" role="group" aria-label="Pilihan warna Gallery">
-          <button type="button" aria-pressed={colorMode === 'mono'} onClick={() => setColorMode('mono')}>Hitam Putih</button>
-          <button type="button" aria-pressed={colorMode === 'color'} onClick={() => setColorMode('color')}>Warna Asli</button>
+        <label className="bnr-gallery-page-size">
+          <span>Tampilkan</span>
+          <select aria-label="Jumlah foto per halaman" value={pageSize} onChange={changeSize}>
+            {GALLERY_PAGE_SIZES.map(size=><option key={size} value={size}>{size} foto</option>)}
+          </select>
+        </label>
+        <div className="bnr-gallery-color-field">
+          <span className="bnr-gallery-toolbar-label">Tampilan foto</span>
+          <div className="bnr-gallery-color-options" role="group" aria-label="Pilihan warna Gallery">
+            <button type="button" aria-pressed={colorMode === 'mono'} onClick={() => setColorMode('mono')}>Hitam Putih</button>
+            <button type="button" aria-pressed={colorMode === 'color'} onClick={() => setColorMode('color')}>Warna Asli</button>
+          </div>
         </div>
       </div>
+      <div className="bnr-gallery-results" ref={resultsRef} tabIndex={-1} role="region" aria-label="Daftar foto galeri">
       <Masonry
+        key={masonryKey}
         className="bnr-gallery-masonry"
         colorMode={colorMode}
         onColorModeChange={setColorMode}
-        items={items}
+        items={view.items}
         columns={columnsFor(screenWidth)}
         columnWidth={220}
         gap={mobile ? 10 : 16}
@@ -99,6 +140,8 @@ export default function Gallery() {
         lightbox
         draggable={!mobile}
       />
+      </div>
+      <GalleryPagination view={view} onPageChange={changePage}/>
     </section>
   )
 }

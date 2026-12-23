@@ -53,7 +53,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
       - name: FM-05D form schema and resolver tests
-        run: node --test tests/fm05d-validation.test.js
+        run: node --test tests/fm05d-validation.test.js tests/gallery-pagination.test.js
       - name: Frontend OTP contract tests
         run: npm run test:otp
       - name: Frontend design preview tests
