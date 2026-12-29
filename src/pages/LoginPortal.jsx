@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
@@ -13,7 +14,7 @@ const KARTU = [
 ]
 
 export default function LoginPortal() {
-
+  useEffect(() => { document.title = `Portal Login — ${SITE.name} Academy` }, [])
 
   return (
     <div className="portal bnr-portal-v2">
@@ -23,7 +24,7 @@ export default function LoginPortal() {
           <BrandLogo className="logo-img big" />B.N.R <b>ACADEMY</b>
         </Reveal>
 
-        <div className="portal-heading"><h1>Selamat datang kembali</h1><p>Pilih peran untuk masuk ke akun Anda.</p></div>
+        <div className="portal-heading"><span className="portal-eyebrow">PORTAL AKADEMI</span><h1>Selamat datang kembali</h1><p>Pilih peran untuk masuk ke akun Anda.</p></div>
         <div className="portal-cards">
           {KARTU.map((k, i) => (
             <Reveal key={k.to} as={Link} to={k.to} anim="up" delay={i * 100} className="portal-card" data-role={k.judul.toLowerCase()}>

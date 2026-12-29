@@ -5,7 +5,6 @@ import './HeroWall.css'
 export default function HeroWall({items=[],onMotionChange}){
   const ref=useRef(null)
   const [active,setActive]=useState(false)
-  const [motion,setMotion]=useState(true)
   const columns=useMemo(()=>heroColumns(items),[items])
   useEffect(()=>{
     const el=ref.current
@@ -18,7 +17,7 @@ export default function HeroWall({items=[],onMotionChange}){
     document.addEventListener('visibilitychange',update)
     return ()=>{io?.disconnect();document.removeEventListener('visibilitychange',update)}
   },[])
-  const running=active&&motion
+  const running=active
   useEffect(()=>{onMotionChange?.(running)},[running,onMotionChange])
   return <>
     <div ref={ref} className="hero-bg bnr-photo-wall" aria-hidden="true" data-running={running}>
@@ -34,6 +33,5 @@ export default function HeroWall({items=[],onMotionChange}){
         </div>)}
       </div>
     </div>
-    {columns.length>0&&<button type="button" className="bnr-wall-motion" aria-pressed={!motion} onClick={()=>setMotion(x=>!x)}>{motion?'Jeda animasi':'Putar animasi'}</button>}
   </>
 }

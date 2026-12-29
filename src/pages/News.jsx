@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import { KATEGORI_BERITA } from '../data/config.js'
-import {usePublicNews} from '../hooks/usePublicContent.js'
-import { fmtTanggal } from '../utils/format.js'
+import { listNews } from '../services/news.js'
+import {publicArticles} from '../utils/public-content.js'
+import { coverStyle, fmtTanggal } from '../utils/format.js'
 
 const KATEGORI_PUBLIK=KATEGORI_BERITA.filter(k=>k!=='Pengumuman')
-
 const PER_HALAMAN = 7 // 1 berita utama + 6 kartu
 
 export default function News() {
@@ -15,9 +15,19 @@ export default function News() {
   const kategoriUrl = params.get('kategori') || ''
   const q = params.get('q') || ''
 
-  const {data:semua=[],isPending:loading,error,refetch}=usePublicNews()
+  const [semua, setSemua] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [cari, setCari] = useState(q)
   const [tampil, setTampil] = useState(PER_HALAMAN)
+
+  useEffect(() => {
+    document.title = 'Berita & Artikel — B.N.R Futsal Academy'
+    listNews()
+      .then(publicArticles).then(setSemua)
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false))
+  }, [])
 
   // kolom pencarian -> ?q= (ditunda 300 ms supaya tidak update tiap ketukan)
   useEffect(() => {
@@ -57,9 +67,9 @@ export default function News() {
   const reset = () => { setCari(''); pilihKategori('') }
 
   return (
-    <div className="w bnr-news-page">
-      <h1>Berita &amp; Artikel</h1>
-      <Reveal as="p" anim="down" delay={100} className="sub">Kabar terbaru seputar kegiatan latihan, prestasi tim, dan kegiatan akademi kami.</Reveal>
+    <div className="w">
+      <Reveal as="h2" anim="down">Berita &amp; Artikel</Reveal>
+      <Reveal as="p" anim="down" delay={100} className="sub">Kabar terbaru seputar kegiatan latihan, prestasi tim, dan informasi penting dari akademi kami.</Reveal>
 
       <div className="news-tools">
         <div className="filters">
@@ -77,7 +87,7 @@ export default function News() {
       </div>
 
       {loading && <LoadingState label="Menyiapkan berita…"/>}
-      {error && <div className="alert err" role="alert">Berita belum dapat dimuat. <button type="button" className="linkbtn" onClick={()=>refetch()}>Coba lagi</button></div>}
+      {error && <div className="alert err">{error}</div>}
 
       {!loading && !error && !utama && (
         <div className="news-empty">
@@ -88,7 +98,7 @@ export default function News() {
 
       {utama && (
         <Reveal key={`${kategoriAktif}-${kata}-${utama.id}`} as={Link} to={`/berita/${utama.slug}`} anim="up" className="card news-featured">
-          <div className="ncover big" >{utama.gambar?<img src={utama.gambar} alt="" decoding="async"/>:<span aria-hidden="true">BNR</span>}</div>
+          <div className="ncover big" style={coverStyle(utama)}>{!utama.gambar && utama.emoji}</div>
           <div className="nbody">
             <span className="ntag">{utama.kategori}</span>
             <h3>{utama.judul}</h3>
@@ -102,7 +112,7 @@ export default function News() {
       <div className="news-grid">
         {lainnya.map((b, i) => (
           <Reveal key={b.id} as={Link} to={`/berita/${b.slug}`} anim={['left', 'up', 'right'][i % 3]} delay={(i % 3) * 100} className="card ncard">
-            <div className="ncover">{b.gambar?<img src={b.gambar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">BNR</span>}</div>
+            <div className="ncover" style={coverStyle(b)}>{!b.gambar && b.emoji}</div>
             <div className="nbody">
               <span className="ntag">{b.kategori}</span>
               <h3>{b.judul}</h3>

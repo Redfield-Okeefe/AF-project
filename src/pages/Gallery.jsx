@@ -15,7 +15,7 @@ function columnsFor(width) {
 
 export default function Gallery() {
   const [screenWidth, setScreenWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1200)
-  const [colorMode, setColorMode] = useState('color')
+  const [colorMode, setColorMode] = useState('mono')
   const {items,illustrative,isPending:isLoadingMedia,error:mediaError}=usePublicGallery()
   const [page,setPage] = useState(1)
   const resultsRef = useRef(null)
@@ -52,8 +52,9 @@ export default function Gallery() {
   return (
     <section className="w bnr-gallery-page">
       <header className="bnr-gallery-heading">
-        <h1>Galeri</h1>
-        <p className="sub">Jelajahi momen latihan, pertandingan, dan kebersamaan.</p>
+        <span className="bnr-gallery-eyebrow">GALERI AKTIVITAS</span>
+        <h2>Gallery</h2>
+        <p className="sub">Jelajahi momen latihan, pertandingan, dan kebersamaan melalui galeri bergaya Masonry.</p>
         <div className="bnr-gallery-meta">
           {illustrative && !isLoadingMedia && <p className="bnr-gallery-note">Foto olahraga sementara berasal dari Pexels sebagai ilustrasi desain; belum merupakan dokumentasi resmi B.N.R Academy.</p>}
         </div>
@@ -87,7 +88,7 @@ export default function Gallery() {
         blurToFocus={!mobile}
         revealOnScroll
         hoverEffect={mobile ? 'none' : 'zoom'}
-        captions="always"
+        captions={mobile ? 'always' : 'hover'}
         lightbox
         draggable={!mobile}
       />

@@ -66,9 +66,9 @@ export default function Register() {
   return (
     <div className="w">
       <div className="form">
-        <h1>Pendaftaran Pemain</h1>
+        <Reveal as="h2" anim="down">Pendaftaran Pemain</Reveal>
         <Reveal as="p" anim="down" delay={100} className="sub">Lengkapi data calon pemain. Pendaftaran akan ditinjau oleh pengelola akademi.</Reveal>
-        <ol className="steps bnr-register-steps"><li className="on" aria-current="step">1 Pendaftaran</li><li>2 Peninjauan</li><li>3 Aktivasi</li></ol>
+        <Reveal anim="up" className="steps"><div className="on" aria-current="step">1 Pendaftaran</div><div>2 Peninjauan</div><div>3 Aktivasi</div></Reveal>
         <p className="bnr-muted-note">Semua isian wajib diisi, kecuali catatan. Umur dihitung otomatis.</p>
 
         <ValidatedForm schema={registrationSchema(registrationsApiEnabled,localOtpApi)} values={{...form,programId}} onValid={submit}>
