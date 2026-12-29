@@ -80,12 +80,12 @@ export default function Gallery() {
         columnWidth={220}
         gap={mobile ? 10 : 16}
         radius={mobile ? 13 : 18}
-        animateFrom="none"
+        animateFrom="bottom"
         stagger={mobile ? 0.025 : 0.04}
         duration={mobile ? 0.4 : 0.55}
         bounce={0.08}
         blurToFocus={!mobile}
-        revealOnScroll={false}
+        revealOnScroll
         hoverEffect={mobile ? 'none' : 'zoom'}
         captions="always"
         lightbox

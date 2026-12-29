@@ -15,6 +15,10 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
      const headers={'access-control-allow-origin':'*'}
      if(path.startsWith('/fixture/'))return route.fulfill({body:pixel,contentType:'image/png',headers})
      if(path==='/media/gallery'){requests++;return route.fulfill({headers,json:{items:photos}})}
+     if(path==='/api/v1/public/news'||path.startsWith('/api/v1/public/news/')){
+      const articles=[{id:'1',slug:'internal-notice',category:'Pengumuman',title:'Pengumuman fixture',date:'2026-12-29',summary:'Internal',content:'Internal'},{id:'2',slug:'match',category:'Prestasi',title:'Prestasi fixture',date:'2026-12-29',summary:'Prestasi',content:'Kegiatan'}]
+      return route.fulfill({headers,json:path.endsWith('/news')?{items:articles}:{item:articles.find(x=>path.endsWith('/'+x.slug))}})
+     }
      if(path==='/api/v1/programs')return route.fulfill({headers,json:{items:[{id:'program-fixture',name:'Junior',min_age_years:6,max_age_years:9,weekly_sessions:2}]}})
      return route.fulfill({headers,json:{items:[],item:null}})
     })
@@ -22,12 +26,12 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     page.on('pageerror',e=>errors.push(e.message))
     await page.goto(origin+'/')
     await page.getByRole('heading',{name:'Wujudkan Bakat Futsal Anak Anda'}).waitFor()
-    await page.waitForFunction(()=>document.querySelectorAll('.bnr-photo-tile').length===12)
+    await page.waitForFunction(()=>new Set([...document.querySelectorAll('.bnr-photo-tile img')].map(img=>img.src)).size===12)
     await page.getByRole('heading',{name:'Junior',exact:true}).waitFor()
     assert.equal(await page.locator('.hero-visual .float').count(),2)
     if(width<=960){const toggle=await page.locator('.nav-theme-toggle').boundingBox();assert.ok(toggle.width>=43.5&&Math.abs(toggle.width-toggle.height)<1)}
     assert.equal(await page.locator('.hero-visual .ball-logo').count(),1)
-    assert.equal(await page.locator('.bnr-photo-tile').first().evaluate(e=>getComputedStyle(e).animationName),'none')
+    assert.equal(await page.locator('.bnr-photo-track').first().evaluate(e=>getComputedStyle(e).animationName),'none')
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false)
     await page.locator('.hero .cta a[href="/gallery"]').click()
     await page.getByRole('heading',{name:'Galeri',exact:true}).waitFor()
@@ -48,6 +52,11 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false)
     await page.goto(origin+'/berita')
     await page.getByRole('heading',{name:'Berita & Artikel',exact:true}).waitFor()
+    await page.getByRole('heading',{name:'Prestasi fixture'}).waitFor()
+    assert.equal(await page.getByRole('button',{name:'Pengumuman',exact:true}).count(),0)
+    assert.equal(await page.getByText('Pengumuman fixture').count(),0)
+    await page.goto(origin+'/berita/internal-notice')
+    await page.getByRole('heading',{name:'Berita tidak ditemukan'}).waitFor()
     assert.match(await page.title(),/B\.N\.R Futsal Academy/)
     assert.deepEqual(errors,[])
     console.log('PASS public refinement',width,theme)

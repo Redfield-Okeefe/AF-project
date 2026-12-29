@@ -4,7 +4,7 @@ import {GALLERY} from '../data/config.js'
 import {GALLERY_PHOTOS} from '../data/galleryPhotos.js'
 import {programs} from '../services/registrations.js'
 import {listNews} from '../services/news.js'
-import {resolveGallery} from '../utils/public-content.js'
+import {resolveGallery,publicArticles} from '../utils/public-content.js'
 
 export const galleryKey=['public','gallery']
 const examples=GALLERY_PHOTOS.map((p,i)=>{
@@ -23,5 +23,5 @@ export function usePublicPrograms(){
   return useQuery({queryKey:['public','programs'],queryFn:async()=>{const result=await programs();return Array.isArray(result.items)?result.items:[]}})
 }
 export function usePublicNews(){
-  return useQuery({queryKey:['public','news'],queryFn:()=>listNews()})
+  return useQuery({queryKey:['public','news'],queryFn:()=>listNews().then(publicArticles)})
 }

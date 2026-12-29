@@ -30,3 +30,17 @@ export function publicTitle(path) {
   const title=titles[path]||(path.startsWith('/berita/')?'Artikel':path.startsWith('/login/')?'Masuk':path.startsWith('/lupa-password/')?'Lupa Password':'Portal Akademi')
   return title+' — B.N.R Futsal Academy'
 }
+
+// Only the public presentation is filtered. Owner management retains every category.
+export const isPublicArticle = article => Boolean(article) && String(article.kategori||'').trim().toLowerCase()!=='pengumuman'
+export const publicArticles = items => Array.isArray(items)?items.filter(isPublicArticle):[]
+// A full identical copy of each column makes the CSS loop seamless.
+export function heroColumns(items=[],count=4,rows=8) {
+  const photos=heroPhotos(items,12)
+  if(!photos.length)return []
+  return Array.from({length:count},(_,col)=>{
+    const source=photos.filter((_,i)=>i%count===col)
+    const pool=source.length?source:photos
+    return Array.from({length:rows},(_,i)=>pool[(i+col)%pool.length])
+  })
+}

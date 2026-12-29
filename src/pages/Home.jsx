@@ -11,6 +11,7 @@ import OwnerIcon from '../components/OwnerIcon.jsx'
 
 export default function Home(){
   const [homePhoto,setHomePhoto]=useState(null)
+  const [heroMotion,setHeroMotion]=useState(false)
   const gallery=usePublicGallery()
   const program=usePublicPrograms()
   const news=usePublicNews()
@@ -22,8 +23,8 @@ export default function Home(){
     return ()=>{active=false;unsubscribe()}
   },[])
   return <>
-    <section className="hero bnr-public-hero">
-      <HeroWall items={gallery.items}/>
+    <section className="hero bnr-public-hero" data-hero-running={heroMotion}>
+      <HeroWall items={gallery.items} onMotionChange={setHeroMotion}/>
       <div className="hero-in">
         <div className="hero-text">
           <span className="tag"><i className="dot"/> Pendaftaran Pemain</span>
@@ -71,10 +72,10 @@ export default function Home(){
         ['ball','Aktivasi akun','Gunakan undangan aktivasi untuk mengakses portal pemain.']
       ].map(([icon,title,desc])=><li key={title}><OwnerIcon name={icon} size={24}/><div><h3>{title}</h3><p>{desc}</p></div></li>)}</ol>
     </div></section>
-    <section className="w bnr-editorial-section bnr-home-news">
-      <div className="bnr-section-heading"><div><h2>Berita Terbaru</h2><p className="sub">Kegiatan dan pengumuman akademi.</p></div><Link className="bnr-text-link" to="/berita">Semua berita →</Link></div>
+    {news.data?.length>0&&<section className="w bnr-editorial-section bnr-home-news">
+      <div className="bnr-section-heading"><div><h2>Berita Terbaru</h2><p className="sub">Kegiatan dan prestasi akademi.</p></div><Link className="bnr-text-link" to="/berita">Semua berita →</Link></div>
       {news.isPending?<p role="status" className="mut">Memuat berita…</p>:news.isError?<p className="mut">Berita belum dapat dimuat.</p>:news.data?.length?<div className="bnr-home-news-list">{news.data.slice(0,3).map(b=><Link key={b.id} to={'/berita/'+b.slug}><small>{fmtTanggal(b.tanggal)} · {b.kategori}</small><h3>{b.judul}</h3><p>{b.ringkas}</p></Link>)}</div>:<p className="mut">Belum ada berita yang dipublikasikan.</p>}
-    </section>
+    </section>}
     <section className="w academy-cta bnr-public-cta"><div className="academy-cta-inner"><div><h2>Siap bergabung bersama BNR?</h2><p>Temukan program latihan yang sesuai dan mulai perjalanan futsalmu.</p></div><div className="academy-cta-actions"><Link className="btn lg" to="/pendaftaran">Mulai Pendaftaran →</Link><Link className="btn lg o" to="/login">Masuk Portal</Link></div></div></section>
   </>
 }

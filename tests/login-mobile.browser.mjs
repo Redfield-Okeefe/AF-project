@@ -8,6 +8,7 @@ import {runPlayerPortalChecks} from './player-portal.browser.mjs'
 import {runCoachPortalChecks,runOwnerAnnouncementChecks} from './coach-portal.browser.mjs'
 import {runPeoplePaginationChecks} from './people-pagination.browser.mjs'
 import {runFormValidationChecks} from './fm05d-forms.browser.mjs'
+import {runPublicMotionChecks} from './public-motion.browser.mjs'
 import {runPublicRefinementChecks} from './public-refinement.browser.mjs'
 import {runGalleryPaginationChecks} from './gallery-pagination.browser.mjs'
 
@@ -21,6 +22,7 @@ try {
  assert.ok(ready,'Vite preview did not start')
  browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})})
  await mkdir('artifacts/login-mobile',{recursive:true})
+ await runPublicMotionChecks(browser,origin)
  await runPublicRefinementChecks(browser,origin)
  await runGalleryPaginationChecks(browser,origin)
  await runFormValidationChecks(browser,origin)

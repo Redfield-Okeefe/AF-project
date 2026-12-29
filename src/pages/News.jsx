@@ -6,6 +6,8 @@ import { KATEGORI_BERITA } from '../data/config.js'
 import {usePublicNews} from '../hooks/usePublicContent.js'
 import { fmtTanggal } from '../utils/format.js'
 
+const KATEGORI_PUBLIK=KATEGORI_BERITA.filter(k=>k!=='Pengumuman')
+
 const PER_HALAMAN = 7 // 1 berita utama + 6 kartu
 
 export default function News() {
@@ -33,7 +35,7 @@ export default function News() {
   // filter berubah -> mulai lagi dari halaman pertama
   useEffect(() => { setTampil(PER_HALAMAN) }, [kategoriUrl, q])
 
-  const kategoriAktif = KATEGORI_BERITA.find((k) => k.toLowerCase() === kategoriUrl.toLowerCase()) || ''
+  const kategoriAktif = KATEGORI_PUBLIK.find((k) => k.toLowerCase() === kategoriUrl.toLowerCase()) || ''
 
   const pilihKategori = (k) =>
     setParams((prev) => {
@@ -57,11 +59,11 @@ export default function News() {
   return (
     <div className="w bnr-news-page">
       <h1>Berita &amp; Artikel</h1>
-      <Reveal as="p" anim="down" delay={100} className="sub">Kabar terbaru seputar kegiatan latihan, prestasi tim, dan informasi penting dari akademi kami.</Reveal>
+      <Reveal as="p" anim="down" delay={100} className="sub">Kabar terbaru seputar kegiatan latihan, prestasi tim, dan kegiatan akademi kami.</Reveal>
 
       <div className="news-tools">
         <div className="filters">
-          {['Semua', ...KATEGORI_BERITA].map((k) => {
+          {['Semua', ...KATEGORI_PUBLIK].map((k) => {
             const on = k === 'Semua' ? !kategoriAktif : k === kategoriAktif
             return (
               <button key={k} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => pilihKategori(k === 'Semua' ? '' : k)}>{k}</button>

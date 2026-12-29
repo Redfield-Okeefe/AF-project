@@ -12,7 +12,7 @@
 .bnr-public-page .hero .hero-visual{max-width:430px}
 .bnr-public-page .hero .ball-card{background:none!important;box-shadow:none!important;animation:none!important;transform:none!important}
 .bnr-public-page .hero .ball-card .ball-logo{width:82%;max-height:90%;filter:drop-shadow(0 10px 16px #0003)}
-.bnr-public-page .hero .float{animation:none;border-radius:10px;border:1px solid var(--bd);box-shadow:0 5px 18px #0002}
+.bnr-public-page .hero .float{border-radius:10px;border:1px solid var(--bd);box-shadow:0 5px 18px #0002}
 .bnr-hero-credit{display:block;color:var(--mut);margin-top:18px;font-size:12px}
 .bnr-hero-credit a{color:inherit;text-decoration:underline}
 .bnr-public-page h1:not(.hero h1){font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1.16;margin:0 0 10px}
