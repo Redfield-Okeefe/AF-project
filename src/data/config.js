@@ -1,10 +1,10 @@
 export const SITE = {
   name: 'B.N.R Futsal',
   // Awali 62, tanpa 0 / tanda +
-  waNumber: '6281234567890',
+  waNumber: '',
   waMessage: 'Halo Min, Saya Ingin menanyakan Info Pendaftaran nya!',
-  instagramUrl: 'https://instagram.com/username_anda',
-  instagramHandle: '@arenafutsal.academy',
+  instagramUrl: '',
+  instagramHandle: '',
 }
 
 export const STATS = [

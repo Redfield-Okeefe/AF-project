@@ -7,9 +7,9 @@ import OwnerIcon from './OwnerIcon.jsx'
 const links = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/pendaftaran', label: 'Pendaftaran' },
-  { to: '/gallery', label: 'Gallery' },
+  { to: '/gallery', label: 'Galeri' },
   { to: '/berita', label: 'Berita' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/contact', label: 'Kontak' },
 ]
 
 export default function Navbar() {
@@ -36,7 +36,7 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <nav className="nav" aria-label="Navigasi utama">
+    <nav className="nav bnr-public-nav" aria-label="Navigasi utama">
       <Link className="logo" to="/" onClick={close}><BrandLogo /><span className="nama-bnr">B.N.R</span> <b>ACADEMY</b></Link>
 
       <div id="menu-publik" className={`menu${open ? ' open' : ''}`}>
@@ -45,12 +45,12 @@ export default function Navbar() {
             {l.label}
           </NavLink>
         ))}
-        <Link className="mobile-login-link" to="/login" onClick={close}><span>Login</span><OwnerIcon name="arrow" size={19} /></Link>
+        <Link className="mobile-login-link" to="/login" onClick={close}><span>Masuk</span><OwnerIcon name="arrow" size={19} /></Link>
       </div>
 
       <div className="nav-right">
         <ThemeToggle className="nav-theme-toggle" />
-        <Link className="btn" to="/login" onClick={close}>Login</Link>
+        <Link className="btn" to="/login" onClick={close}>Masuk</Link>
         <button className="burger" aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open} aria-controls="menu-publik" onClick={() => setOpen(!open)}><OwnerIcon name={open ? 'close' : 'menu'} size={22}/></button>
       </div>
     </nav>

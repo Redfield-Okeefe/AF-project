@@ -23,7 +23,7 @@ export default function Payment() {
     if (!state?.nama) return <Navigate to="/pendaftaran" replace />
 
     // Payment integration is deferred to Phase 10; never prompt transfers to demo accounts in API mode.
-    if(registrationsApiEnabled) return <div className="w"><div className="form"><Reveal anim="zoom" className="card done"><h2>Pendaftaran diterima sistem</h2><p className="sub">{state.nama} · {state.program}</p><p>Nomor pendaftaran: <b>{state.registration?.registration_number||'Tidak tersedia'}</b></p><div className="alert">Pembayaran pendaftaran belum tersedia. Jangan melakukan transfer. Owner akan meninjau pendaftaran dan memberikan undangan aktivasi.</div><Link className="btn lg" to="/daftar-akun">Buat akun setelah mendapat undangan</Link><p className="foot"><Link to="/">Kembali ke Beranda</Link></p></Reveal></div></div>
+    if(registrationsApiEnabled) return <div className="w"><div className="form"><Reveal anim="zoom" className="card done"><h2>Pendaftaran diterima sistem</h2><p className="sub">{state.nama} · {state.program}</p><p>Nomor pendaftaran: <b>{state.registration?.registration_number||'Tidak tersedia'}</b></p><div className="alert">Pendaftaran menunggu peninjauan pengelola akademi. Informasi pembayaran manual dan undangan aktivasi akan diberikan sesuai proses akademi. Jangan melakukan transfer sebelum mendapat instruksi resmi.</div><Link className="btn lg" to="/daftar-akun">Buat akun setelah mendapat undangan</Link><p className="foot"><Link to="/">Kembali ke Beranda</Link></p></Reveal></div></div>
 
     const total = PROGRAMS.find((p) => p.title === state.program)?.fee ?? 0
     const list = PAYMENT_METHODS[tab]

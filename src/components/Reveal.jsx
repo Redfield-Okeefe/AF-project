@@ -10,6 +10,7 @@ export default function Reveal({ as: Tag = 'div', anim = 'up', delay = 0, classN
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(true); return }
     const io = new IntersectionObserver(
       ([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect() } },
       { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }

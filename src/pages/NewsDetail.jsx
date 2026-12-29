@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import { getNews, listNews, paragraf } from '../services/news.js'
-import { coverStyle, fmtTanggal } from '../utils/format.js'
+import { fmtTanggal } from '../utils/format.js'
 
 export default function NewsDetail() {
   const { slug } = useParams()
@@ -20,8 +20,8 @@ export default function NewsDetail() {
   }, [slug])
 
   useEffect(() => {
-    if (berita) document.title = `${berita.judul} — ArenaFutsal Academy`
-    return () => { document.title = 'ArenaFutsal Academy' }
+    if (berita) document.title = `${berita.judul} — B.N.R Futsal Academy`
+
   }, [berita])
 
   if(error)return <div className="w" role="alert">{error}</div>
@@ -51,7 +51,7 @@ export default function NewsDetail() {
           <span className="ntag">{berita.kategori}</span>
           <h1>{berita.judul}</h1>
           <small className="mut">{fmtTanggal(berita.tanggal)}</small>
-          <div className="ncover big article-cover" style={coverStyle(berita)}>{!berita.gambar && berita.emoji}</div>
+          <div className="ncover big article-cover" >{berita.gambar?<img src={berita.gambar} alt={berita.judul} decoding="async"/>:<span aria-hidden="true">BNR</span>}</div>
         </Reveal>
 
         <div className="article-body">
@@ -70,7 +70,7 @@ export default function NewsDetail() {
           <div className="news-grid">
             {terkait.map((b) => (
               <Link key={b.id} to={`/berita/${b.slug}`} className="card ncard in">
-                <div className="ncover" style={coverStyle(b)}>{!b.gambar && b.emoji}</div>
+                <div className="ncover" >{b.gambar?<img src={b.gambar} alt="" loading="lazy" decoding="async"/>:<span aria-hidden="true">BNR</span>}</div>
                 <div className="nbody">
                   <span className="ntag">{b.kategori}</span>
                   <h3>{b.judul}</h3>

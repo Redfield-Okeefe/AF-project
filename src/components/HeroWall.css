@@ -1,0 +1,18 @@
+.hero.bnr-public-hero .bnr-photo-wall{overflow:hidden;pointer-events:none;isolation:isolate}
+.bnr-photo-plane{position:absolute;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;inset:-10% -8% -16% 17%;transform:rotate(-7deg) scale(1.06);align-content:center}
+.bnr-photo-tile{min-width:0;aspect-ratio:1.65;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--card) 70%,var(--bd));animation:bnr-wall-drift 18s ease-in-out infinite alternate;animation-delay:calc(var(--tile-order) * -1.6s);animation-play-state:paused}
+.bnr-photo-tile img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.8)}
+.bnr-photo-wall[data-running="true"] .bnr-photo-tile{animation-play-state:running}
+@keyframes bnr-wall-drift{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.hero.bnr-public-hero .bnr-photo-wall::after{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 18%,color-mix(in srgb,var(--bg) 94%,transparent) 38%,color-mix(in srgb,var(--bg) 46%,transparent) 63%,color-mix(in srgb,var(--bg) 18%,transparent) 100%)}
+:root[data-theme="dark"] .hero.bnr-public-hero .bnr-photo-wall::after{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 18%,color-mix(in srgb,var(--bg) 95%,transparent) 38%,color-mix(in srgb,var(--bg) 65%,transparent) 70%,color-mix(in srgb,var(--bg) 45%,transparent))}
+.bnr-wall-motion{position:absolute;bottom:16px;right:20px;z-index:3;border:1px solid var(--bd);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--tx);font-size:12px;cursor:pointer}
+@media(max-width:960px),(prefers-reduced-motion:reduce){
+ .bnr-photo-tile{animation:none!important}
+ .bnr-wall-motion{display:none}
+}
+@media(max-width:760px){
+ .bnr-photo-tile:nth-child(n+7){display:none}
+ .bnr-photo-plane{grid-template-columns:repeat(3,minmax(0,1fr));inset:36% -28% -16%;gap:10px;transform:rotate(-8deg);align-content:center}
+ .hero.bnr-public-hero .bnr-photo-wall::after,:root[data-theme="dark"] .hero.bnr-public-hero .bnr-photo-wall::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 37%,color-mix(in srgb,var(--bg) 83%,transparent) 56%,color-mix(in srgb,var(--bg) 45%,transparent) 100%)}
+}

@@ -1,15 +1,20 @@
 import LoadingState from './components/LoadingState.jsx'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import { ThemeProvider } from './hooks/useTheme.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
+import {subscribeMedia} from './services/media.js'
+import {galleryKey} from './hooks/usePublicContent.js'
+import {publicTitle} from './utils/public-content.js'
+import './styles/public-refinement.css'
 import RoleRoute from './components/RoleRoute.jsx'
 import LoginPortal from './pages/LoginPortal.jsx'
-import DashboardLayout from './pages/dashboard/DashboardLayout.jsx'
-import PelatihLayout from './pages/pelatih/PelatihLayout.jsx'
-import OwnerLayout from './pages/owner/OwnerLayout.jsx'
+const DashboardLayout=lazy(()=>import('./pages/dashboard/DashboardLayout.jsx'))
+const PelatihLayout=lazy(()=>import('./pages/pelatih/PelatihLayout.jsx'))
+const OwnerLayout=lazy(()=>import('./pages/owner/OwnerLayout.jsx'))
 import {academyApiEnabled,academyWorkspaceEnabled} from './services/academy.js'
 
 const Login=lazy(()=>import('./pages/Login.jsx'))
@@ -47,17 +52,20 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title=publicTitle(pathname)
   }, [pathname])
   return null
 }
 
 function PublicLayout() {
+  const [client]=useState(()=>new QueryClient({defaultOptions:{queries:{staleTime:30000,gcTime:300000,retry:1}}}))
+  useEffect(()=>subscribeMedia(()=>client.invalidateQueries({queryKey:galleryKey})),[client])
   return (
-    <>
+    <QueryClientProvider client={client}>
       <Navbar />
-      <main className="page"><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet /></Suspense></main>
+      <main className="page bnr-public-page" id="public-main"><Suspense fallback={<LoadingState label="Menyiapkan halaman…" variant="panel"/>}><Outlet /></Suspense></main>
       <Footer />
-    </>
+    </QueryClientProvider>
   )
 }
 
@@ -82,7 +90,7 @@ export default function App() {
         <Route path="login" element={<LoginPortal />} />
         <Route path="login/:peran" element={<Suspense fallback={<LoadingState label="Menyiapkan halaman masuk…" variant="panel"/>}><Login /></Suspense>} />
 
-        <Route path="dashboard" element={<RoleRoute role="player"><DashboardLayout /></RoleRoute>}>
+        <Route path="dashboard" element={<RoleRoute role="player"><Suspense fallback={<LoadingState label="Menyiapkan portal…" variant="panel"/>}><DashboardLayout /></Suspense></RoleRoute>}>
           <Route index element={<Navigate to="ringkasan" replace />} />
           <Route path="ringkasan" element={<PemainRingkasan />} />
           <Route path="biodata" element={<Biodata />} />
@@ -93,7 +101,7 @@ export default function App() {
           {academyApiEnabled&&<Route path="kehadiran" element={<PlayerAttendance/>}/>}
         </Route>
 
-        <Route path="pelatih" element={<RoleRoute role="pelatih"><PelatihLayout /></RoleRoute>}>
+        <Route path="pelatih" element={<RoleRoute role="pelatih"><Suspense fallback={<LoadingState label="Menyiapkan portal…" variant="panel"/>}><PelatihLayout /></Suspense></RoleRoute>}>
           <Route index element={<Navigate to="beranda" replace />} />
           <Route path="beranda" element={<PelatihBeranda />} />
           <Route path="jadwal" element={<PelatihJadwal />} />
@@ -103,7 +111,7 @@ export default function App() {
           <Route path="profil" element={<PelatihProfil />} />
         </Route>
 
-        <Route path="owner" element={<RoleRoute role="owner"><OwnerLayout /></RoleRoute>}>
+        <Route path="owner" element={<RoleRoute role="owner"><Suspense fallback={<LoadingState label="Menyiapkan portal…" variant="panel"/>}><OwnerLayout /></Suspense></RoleRoute>}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<OwnerRingkasan />} />
           <Route path="ringkasan" element={<Navigate to="/owner/dashboard" replace />} />

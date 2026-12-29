@@ -1,63 +1,30 @@
-import { useEffect, useMemo, useState } from 'react'
-import DriftWall from './DriftWall.jsx'
-import { GALLERY } from '../data/config.js'
+import {useEffect,useRef,useState} from 'react'
+import {heroPhotos} from '../utils/public-content.js'
+import './HeroWall.css'
 
-/* Latar bergerak untuk hero Beranda.
-   Foto diambil dari GALLERY (config.js). Kalau "image" kosong, dibuat
-   kartu gradien otomatis, jadi tetap tampil bagus tanpa foto. */
-
-const svgTile = (title, gradient) => {
-  const [a = '#2563eb', b = '#7c3aed'] = gradient.match(/#[0-9a-f]{6}/gi) || []
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
-    `<rect width="600" height="400" fill="url(#g)"/>` +
-    `<text x="300" y="190" font-size="84" text-anchor="middle">⚽</text>` +
-    `<text x="300" y="285" font-size="30" font-weight="700" font-family="sans-serif" fill="#fff" text-anchor="middle">${title.replace(/&/g, '&amp;')}</text></svg>`
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-}
-
-const ukuran = () => {
-  const w = typeof window === 'undefined' ? 1200 : window.innerWidth
-  if (w < 560) return { columns: 3, tileWidth: 120, tileHeight: 82, gap: 12 }
-  if (w < 900) return { columns: 4, tileWidth: 160, tileHeight: 106, gap: 14 }
-  return { columns: 5, tileWidth: 200, tileHeight: 132, gap: 18 }
-}
-
-export default function HeroWall() {
-  const [size, setSize] = useState(ukuran)
-  useEffect(() => {
-    const onResize = () => setSize((s) => {
-      const n = ukuran()
-      return n.columns === s.columns ? s : n
-    })
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-
-  const items = useMemo(() => {
-    const dasar = GALLERY.map((g) => ({ title: g.title, image: g.image || svgTile(g.title, g.gradient || '') }))
-    // gandakan dengan urutan berbeda supaya kolom tidak terlihat berulang
-    return [...dasar, ...dasar.slice(3), ...dasar.slice(0, 3)]
-  }, [])
-
-  return (
-    <div className="hero-bg" aria-hidden="true">
-      <DriftWall
-        decorative
-        items={items}
-        {...size}
-        tilt={size.columns === 3 ? 9 : 16}
-        turn={size.columns === 3 ? -8 : -14}
-        perspective={1200}
-        depth={120}
-        speed={size.columns === 3 ? 21 : 34}
-        parallax={size.columns === 3 ? 0 : 0.5}
-        lift={48}
-        fade={0.45}
-        dim={0.62}
-        overlayColor="var(--bg)"
-      />
+export default function HeroWall({items=[]}){
+  const ref=useRef(null)
+  const [active,setActive]=useState(false)
+  const [motion,setMotion]=useState(true)
+  const photos=heroPhotos(items,12)
+  useEffect(()=>{
+    const el=ref.current
+    if(!el||!('IntersectionObserver' in window))return
+    let intersecting=false
+    const update=()=>setActive(intersecting&&!document.hidden)
+    const io=new IntersectionObserver(([entry])=>{intersecting=entry.isIntersecting;update()})
+    io.observe(el)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{io.disconnect();document.removeEventListener('visibilitychange',update)}
+  },[])
+  return <>
+    <div ref={ref} className="hero-bg bnr-photo-wall" aria-hidden="true" data-running={active&&motion?'true':'false'}>
+      <div className="bnr-photo-plane">
+        {photos.map((photo,i)=><div className="bnr-photo-tile" key={photo.id+photo.img} style={{'--tile-order':i}}>
+          <img src={photo.img} alt="" decoding="async" loading={i<6?'eager':'lazy'} onError={e=>{e.currentTarget.style.visibility='hidden'}}/>
+        </div>)}
+      </div>
     </div>
-  )
+    {photos.length>0&&<button type="button" className="bnr-wall-motion" aria-pressed={!motion} onClick={()=>setMotion(x=>!x)}>{motion?'Jeda animasi':'Putar animasi'}</button>}
+  </>
 }

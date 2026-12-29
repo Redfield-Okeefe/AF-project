@@ -845,7 +845,10 @@ const Masonry = ({
   useEffect(() => {
     if (!openId) return undefined;
     const onKey = event => {
-      if (event.key === 'Escape') closeBox();
+      if (event.key === 'Tab') {
+        const focusable=Array.from(boxRef.current?.querySelectorAll('button:not([disabled]),a[href]')||[]);
+        if(focusable.length){const first=focusable[0],last=focusable.at(-1),current=document.activeElement;if(event.shiftKey&&(current===first||!focusable.includes(current))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(current===last||!focusable.includes(current))){event.preventDefault();first.focus()}}
+      } else if (event.key === 'Escape') closeBox();
       else if (event.key === 'ArrowRight') stepBox(1);
       else if (event.key === 'ArrowLeft') stepBox(-1);
     };
@@ -989,7 +992,7 @@ const Masonry = ({
                 {openItem.description && <span className={BOX_MUTED}>{openItem.description}</span>}
                 {openItem.url && (
                   <a href={openItem.url} target="_blank" rel="noopener noreferrer">
-                    Open
+                    Sumber foto
                     <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} strokeWidth={2} />
                   </a>
                 )}
@@ -1000,7 +1003,7 @@ const Masonry = ({
               className={BOX_CLOSE}
               data-box-fade=""
               data-box-close=""
-              aria-label="Close"
+              aria-label="Tutup"
               onClick={closeBox}
             >
               <HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} />
@@ -1011,7 +1014,7 @@ const Masonry = ({
                   type="button"
                   className={BOX_PREV}
                   data-box-fade=""
-                  aria-label="Previous"
+                  aria-label="Foto sebelumnya"
                   onClick={() => stepBox(-1)}
                 >
                   <HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} />
@@ -1020,7 +1023,7 @@ const Masonry = ({
                   type="button"
                   className={BOX_NEXT}
                   data-box-fade=""
-                  aria-label="Next"
+                  aria-label="Foto berikutnya"
                   onClick={() => stepBox(1)}
                 >
                   <HugeiconsIcon icon={ArrowRight01Icon} size={20} strokeWidth={2} />

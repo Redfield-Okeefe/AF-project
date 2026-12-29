@@ -1,126 +1,80 @@
-import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import { getHomeMedia, subscribeMedia } from '../services/media.js'
+import {Link} from 'react-router-dom'
+import {useEffect,useState} from 'react'
+import {getHomeMedia,subscribeMedia} from '../services/media.js'
+import {usePublicGallery,usePublicPrograms,usePublicNews} from '../hooks/usePublicContent.js'
+import {programDetails,heroPhotos} from '../utils/public-content.js'
+import {fmtTanggal} from '../utils/format.js'
 import './HomeMedia.css'
-import Reveal from '../components/Reveal.jsx'
 import HeroWall from '../components/HeroWall.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import OwnerIcon from '../components/OwnerIcon.jsx'
-import { STATS, FEATURES, PROGRAMS } from '../data/config.js'
 
-const dirs = ['left', 'up', 'right']
-const featureIcons = ['award', 'trend', 'stadium']
-const programIcons = ['sprout', 'target', 'zap']
-
-export default function Home() {
-  const [homePhoto,setHomePhoto] = useState(null)
-  useEffect(() => {
+export default function Home(){
+  const [homePhoto,setHomePhoto]=useState(null)
+  const gallery=usePublicGallery()
+  const program=usePublicPrograms()
+  const news=usePublicNews()
+  useEffect(()=>{
     let active=true
     const refresh=()=>getHomeMedia().then(item=>{if(active)setHomePhoto(item)}).catch(()=>{})
     refresh()
     const unsubscribe=subscribeMedia(refresh)
     return ()=>{active=false;unsubscribe()}
   },[])
-  return (
-    <>
-      <div className="hero bnr-public-hero">
-        <HeroWall />
-        <div className="hero-in">
-          <Reveal anim="left" className="hero-text">
-            <span className="tag"><i className="dot" /> Pendaftaran Dibuka</span>
-            <h1>Wujudkan Bakat <span>Futsal</span> Anak Anda</h1>
-            <p className="lead">Akademi futsal dengan pelatih berlisensi, kurikulum terstruktur, dan suasana latihan yang seru untuk semua usia.</p>
-            <div className="cta">
-              <Link className="btn lg" to="/pendaftaran">Daftar Sekarang →</Link>
-              <Link className="btn lg o" to="/contact">Hubungi Kami</Link>
-            </div>
-            <div className="stats">
-              {STATS.map((s) => (
-                <div key={s.label}><b>{s.value}</b><small>{s.label}</small></div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal anim="right" delay={150} className="hero-visual">
-            <div className="ball-card"><BrandLogo className="ball-logo" /></div>
-            <div className="float f1"><em><OwnerIcon name="award" size={21}/></em><div><b>Juara Turnamen</b><small>50+ trofi diraih</small></div></div>
-            <div className="float f2"><em><OwnerIcon name="sparkles" size={21}/></em><div><b>Pelatih Berlisensi</b><small>12 pelatih</small></div></div>
-          </Reveal>
+  return <>
+    <section className="hero bnr-public-hero">
+      <HeroWall items={gallery.items}/>
+      <div className="hero-in">
+        <div className="hero-text">
+          <span className="tag"><i className="dot"/> Pendaftaran Pemain</span>
+          <h1>Wujudkan Bakat <span>Futsal</span> Anak Anda</h1>
+          <p className="lead">Program latihan terstruktur untuk mengembangkan potensi pemain muda, keterampilan, dan kerja sama tim.</p>
+          <div className="cta"><Link className="btn lg" to="/pendaftaran">Daftar Sekarang <span aria-hidden="true">→</span></Link><Link className="btn lg o" to="/gallery">Lihat Galeri</Link></div>
+          {gallery.illustrative&&!gallery.isPending&&<small className="bnr-hero-credit">Foto latar ilustrasi · <Link to="/gallery">Lihat galeri</Link></small>}
+        </div>
+        <div className="hero-visual">
+          <div className="ball-card"><BrandLogo className="ball-logo" fetchPriority="high"/></div>
+          <div className="float f1"><em><OwnerIcon name="award" size={21}/></em><div><b>Program Latihan</b><small>Teknik &amp; kerja sama</small></div></div>
+          <div className="float f2"><em><OwnerIcon name="sparkles" size={21}/></em><div><b>Pembinaan Pemain</b><small>Pengembangan potensi</small></div></div>
         </div>
       </div>
-
-      {homePhoto?.img && <section className="w home-media-feature" aria-label="Sorotan foto Akademi">
-        <div className="home-media-feature-grid">
-          <img src={homePhoto.img} alt={homePhoto.title || 'Kegiatan B.N.R Academy'} decoding="async"/>
-          <div className="home-media-feature-copy">
-            <span className="section-eyebrow">SOROTAN AKADEMI</span>
-            <h2>{homePhoto.title || 'Sorotan Akademi'}</h2>
-            {homePhoto.description && <p>{homePhoto.description}</p>}
-          </div>
+    </section>
+    <section className="w bnr-public-programs bnr-editorial-section" aria-labelledby="program-title">
+      <div className="bnr-section-heading"><div><h2 id="program-title">Program Latihan</h2><p className="sub">Pilih program sesuai usia dan tujuan.</p></div><Link className="bnr-text-link" to="/pendaftaran">Pendaftaran →</Link></div>
+      {program.isPending?<p role="status" className="mut">Memuat program latihan…</p>:program.isError?<p role="status" className="mut">Program belum bisa dimuat. <button className="linkbtn" onClick={()=>program.refetch()}>Coba lagi</button></p>:!program.data?.length?<p className="mut">Belum ada program aktif.</p>:
+        <div className="bnr-program-list">{program.data.map(p=><article className="bnr-program-item" key={p.id}>
+          <div className="bnr-program-info"><h3>{p.name}</h3>{p.description&&<p>{p.description}</p>}<div className="bnr-program-meta">{programDetails(p).map(d=><span key={d}>{d}</span>)}</div></div>
+          <Link className="bnr-text-link" to={'/pendaftaran?program='+encodeURIComponent(p.id)} aria-label={'Daftar program '+p.name}>Pilih program →</Link>
+        </article>)}</div>}
+    </section>
+    <section className="bnr-about-section">
+      <div className="w bnr-editorial-section bnr-about-grid">
+        <div className="bnr-about-image">
+          {homePhoto?.img?<img src={homePhoto.img} alt={homePhoto.title||'Sorotan BNR Academy'} loading="lazy" decoding="async"/>:<BrandLogo className="bnr-about-logo"/>}
         </div>
-      </section>}
-
-      <div className="w bnr-public-section">
-        <span className="section-eyebrow">KEUNGGULAN KAMI</span>
-        <Reveal as="h2" anim="down">Mengapa Memilih Kami?</Reveal>
-        <Reveal as="p" anim="down" delay={100} className="sub">Tiga alasan orang tua mempercayakan putranya kepada kami.</Reveal>
-        <div className="grid">
-          {FEATURES.map((f, i) => (
-            <Reveal key={f.title} anim={dirs[i % 3]} delay={i * 120} className="card">
-              <div className="ic"><OwnerIcon name={featureIcons[i]} size={27}/></div>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </Reveal>
-          ))}
+        <div><h2>Tentang BNR Academy</h2><p className="sub">Tempat pemain muda berlatih, membangun karakter, dan berkembang melalui futsal.</p>
+          {homePhoto?.title&&<h3>{homePhoto.title}</h3>}{homePhoto?.description&&<p>{homePhoto.description}</p>}
+          <ul className="bnr-about-list"><li><OwnerIcon name="target" size={21}/> Latihan teknik dan taktik</li><li><OwnerIcon name="trend" size={21}/> Perkembangan bertahap</li><li><OwnerIcon name="stadium" size={21}/> Kerja sama dan disiplin</li></ul>
         </div>
       </div>
-
-      <div className="alt bnr-public-programs">
-        <div className="w">
-          <span className="section-eyebrow">PILIH KELASMU</span>
-          <Reveal as="h2" anim="down">Program Latihan</Reveal>
-          <Reveal as="p" anim="down" delay={100} className="sub">Pilih program sesuai usia dan tujuan.</Reveal>
-          <div className="grid">
-            {PROGRAMS.map((p, i) => (
-              <Reveal key={p.title} anim="zoom" delay={i * 120} className="card">
-                <div className="ic"><OwnerIcon name={programIcons[i]} size={27}/></div>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-                <span className="price">{p.freq}</span>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <section className="journey-section bnr-public-journey">
-        <div className="w">
-          <Reveal as="div" anim="up" className="section-heading">
-            <span className="section-eyebrow">PERJALANAN DI AKADEMI</span>
-            <h2>Mulai perjalanan futsalmu di sini</h2>
-            <p className="sub">Proses yang jelas dari pendaftaran hingga mengikuti latihan bersama tim.</p>
-          </Reveal>
-          <div className="journey-grid">
-            {[
-              { n: '01', icon: 'file-check', title: 'Daftar Online', text: 'Isi formulir pendaftaran dan lengkapi informasi calon pemain.' },
-              { n: '02', icon: 'check-circle', title: 'Konfirmasi', text: 'Ikuti tahapan konfirmasi dan pembayaran sesuai informasi akademi.' },
-              { n: '03', icon: 'ball', title: 'Mulai Berlatih', text: 'Akses portal pemain untuk melihat jadwal dan pengumuman.' },
-            ].map((step, i) => (
-              <Reveal key={step.n} anim="up" delay={i * 100} className="journey-card">
-                <span className="journey-number">{step.n}</span>
-                <span className="journey-icon" aria-hidden="true"><OwnerIcon name={step.icon} size={30}/></span>
-                <h3>{step.title}</h3><p>{step.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="w academy-cta bnr-public-cta">
-        <div className="academy-cta-inner">
-          <div><span className="section-eyebrow">BERGABUNG BERSAMA KAMI</span><h2>Siap menjadi bagian dari tim?</h2><p>Temukan program latihan yang sesuai dan mulai mengembangkan potensimu di lapangan.</p></div>
-          <div className="academy-cta-actions"><Link className="btn lg" to="/pendaftaran">Mulai Pendaftaran →</Link><Link className="btn lg o" to="/login">Masuk Portal</Link></div>
-        </div>
-      </section>
-    </>
-  )
+    </section>
+    <section className="w bnr-editorial-section">
+      <div className="bnr-section-heading"><div><h2>Galeri Kegiatan</h2><p className="sub">Momen latihan, pertandingan, dan kebersamaan.</p></div><Link to="/gallery" className="bnr-text-link">Lihat semua →</Link></div>
+      <div className="bnr-home-gallery">{heroPhotos(gallery.items,4).map(photo=><Link to="/gallery" key={photo.id} className="bnr-home-photo"><img src={photo.img} alt={photo.alt} loading="lazy" decoding="async"/><span>{photo.title}</span></Link>)}</div>
+      {gallery.illustrative&&!gallery.isPending&&<p className="bnr-muted-note">Foto ilustrasi dari Pexels, bukan dokumentasi resmi akademi.</p>}
+    </section>
+    <section className="bnr-join-section"><div className="w bnr-editorial-section">
+      <h2>Cara Bergabung</h2>
+      <ol className="bnr-join-steps">{[
+        ['file-check','Daftar','Lengkapi data dan pilih program latihan.'],
+        ['check-circle','Peninjauan','Pengelola meninjau pendaftaran dan memberi informasi berikutnya.'],
+        ['ball','Aktivasi akun','Gunakan undangan aktivasi untuk mengakses portal pemain.']
+      ].map(([icon,title,desc])=><li key={title}><OwnerIcon name={icon} size={24}/><div><h3>{title}</h3><p>{desc}</p></div></li>)}</ol>
+    </div></section>
+    <section className="w bnr-editorial-section bnr-home-news">
+      <div className="bnr-section-heading"><div><h2>Berita Terbaru</h2><p className="sub">Kegiatan dan pengumuman akademi.</p></div><Link className="bnr-text-link" to="/berita">Semua berita →</Link></div>
+      {news.isPending?<p role="status" className="mut">Memuat berita…</p>:news.isError?<p className="mut">Berita belum dapat dimuat.</p>:news.data?.length?<div className="bnr-home-news-list">{news.data.slice(0,3).map(b=><Link key={b.id} to={'/berita/'+b.slug}><small>{fmtTanggal(b.tanggal)} · {b.kategori}</small><h3>{b.judul}</h3><p>{b.ringkas}</p></Link>)}</div>:<p className="mut">Belum ada berita yang dipublikasikan.</p>}
+    </section>
+    <section className="w academy-cta bnr-public-cta"><div className="academy-cta-inner"><div><h2>Siap bergabung bersama BNR?</h2><p>Temukan program latihan yang sesuai dan mulai perjalanan futsalmu.</p></div><div className="academy-cta-actions"><Link className="btn lg" to="/pendaftaran">Mulai Pendaftaran →</Link><Link className="btn lg o" to="/login">Masuk Portal</Link></div></div></section>
+  </>
 }

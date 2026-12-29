@@ -68,7 +68,7 @@ export async function runGalleryPaginationChecks(browser,origin){
    await results.getByRole('button',{name:'Foto uji 13',exact:true}).click()
    const dialog=page.getByRole('dialog',{name:'Foto uji 13',exact:true})
    await dialog.waitFor()
-   await dialog.getByRole('button',{name:'Next',exact:true}).click()
+   await dialog.getByRole('button',{name:'Foto berikutnya',exact:true}).click()
    await page.getByRole('dialog',{name:'Foto uji 14',exact:true}).waitFor()
    await page.keyboard.press('Escape')
    await page.getByRole('dialog',{name:'Foto uji 14',exact:true}).waitFor({state:'hidden'})
