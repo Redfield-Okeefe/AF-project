@@ -11,6 +11,8 @@
  --pub-warning:#946012;--pub-warning-soft:#fff4db;
  --pub-info:#285fa1;--pub-info-soft:#eaf2ff;
  --pub-social-green:#16784a;
+ --pub-footer-bg:#19283b;--pub-footer-text:#f2f6fd;--pub-footer-muted:#c6d1e0;
+ --pub-footer-accent:#ff9b60;--pub-footer-line:#536176;--pub-footer-stripe:#ff873b;
 }
 :root[data-theme='dark']{
  --pub-bg:#0d1521;--pub-surface:#1b2a3c;--pub-subtle:#142033;
@@ -23,6 +25,8 @@
  --pub-warning:#fac672;--pub-warning-soft:#3c3021;
  --pub-info:#91c2ff;--pub-info-soft:#1e314b;
  --pub-social-green:#18794e;
+ --pub-footer-bg:#101b2a;--pub-footer-text:#f2f6fd;--pub-footer-muted:#c6d1e0;
+ --pub-footer-accent:#ff9b60;--pub-footer-line:#536176;--pub-footer-stripe:#ff873b;
 }
 :root[data-theme] :is(.bnr-public-page,.bnr-public-nav,.site-footer,.bnr-auth-v2,.bnr-portal-v2){
  --bg:var(--pub-bg);--bg2:var(--pub-subtle);--card:var(--pub-surface);
@@ -90,3 +94,23 @@
 :root[data-theme] .bnr-auth-v2 .bnr-auth-aside span{color:#ffad75}
 /* Match the higher-specificity legacy mobile login link rule. */
 :root[data-theme] .login.bnr-auth-v2 .auth-login-card .foot a{color:var(--pub-accent)!important}
+
+/* Brand-colored footer in both modes; retain the existing content and grid. */
+:root[data-theme] .site-footer{
+ --tx:var(--pub-footer-text);--mut:var(--pub-footer-muted);
+ --ac:var(--pub-footer-accent);--bd:var(--pub-footer-line);
+ background:var(--pub-footer-bg);color:var(--pub-footer-text);
+ border-top:3px solid var(--pub-footer-stripe);
+}
+:root[data-theme] .site-footer .footer-brand .logo,
+:root[data-theme] .site-footer .footer-brand .logo .nama-bnr,
+:root[data-theme] .site-footer .footer-links>b{color:var(--pub-footer-text)}
+:root[data-theme] .site-footer .footer-brand .logo b{color:var(--pub-footer-accent)}
+:root[data-theme] .site-footer .footer-brand p,
+:root[data-theme] .site-footer .footer-links a,
+:root[data-theme] .site-footer .footer-bottom{color:var(--pub-footer-muted)}
+:root[data-theme] .site-footer .footer-bottom{border-color:var(--pub-footer-line)}
+:root[data-theme] .site-footer .footer-links a:hover{
+ color:var(--pub-footer-accent);text-decoration:underline;text-underline-offset:3px;
+}
+:root[data-theme] .site-footer a:focus-visible{outline-color:var(--pub-footer-accent)!important}

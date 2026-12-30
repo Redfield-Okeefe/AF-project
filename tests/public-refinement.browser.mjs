@@ -31,6 +31,20 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.waitForFunction(()=>new Set([...document.querySelectorAll('.bnr-photo-tile img')].map(img=>img.src)).size===12)
     await page.getByRole('heading',{name:'Junior',exact:true}).waitFor({state:'attached'})
     const palette=theme==='light'?{action:'ff873b',accent:'a54110',control:'7a879b',text:'253044',muted:'536176'}:{action:'ff9b60',accent:'ff985c',control:'71839a',text:'f2f6fd',muted:'b0bfd3'}
+    assert.equal(await computed(page,'.site-footer','backgroundColor'),rgb(theme==='light'?'19283b':'101b2a'))
+    assert.equal(await computed(page,'.site-footer','borderTopColor'),rgb('ff873b'))
+    assert.equal(await computed(page,'.footer-brand .nama-bnr','color'),rgb('f2f6fd'))
+    assert.equal(await computed(page,'.footer-brand .logo b','color'),rgb('ff9b60'))
+    assert.equal(await computed(page,'.footer-links a','color'),rgb('c6d1e0'))
+    assert.equal(await computed(page,'.footer-bottom','color'),rgb('c6d1e0'))
+    for(const path of ['/','/berita','/gallery','/pendaftaran','/contact','/login']){
+     assert.equal(await page.locator('.footer-links a[href="'+path+'"]').count(),1)
+    }
+    if(width>=768){
+     await page.locator('.footer-links a').first().hover()
+     assert.equal(await computed(page,'.footer-links a','color'),rgb('ff9b60'))
+     await page.mouse.move(0,0)
+    }
     assert.equal(await computed(page,'.hero .cta .btn:not(.o)','backgroundColor'),rgb(palette.action))
     assert.equal(await computed(page,'.section-eyebrow','color'),rgb(palette.accent))
     assert.equal(await computed(page,'.hero .cta .btn:not(.o)','color'),rgb('18212c'))
