@@ -49,3 +49,50 @@
  }
  .bnr-public-page :is(input,select,textarea){font-size:max(16px,1em)}
 }
+
+/* Desktop fluid layout. Width and outer gutters are separate: a capped .w
+   must never lose inner space because viewport-relative padding grows.
+   These rules intentionally do not target the authenticated portal shells. */
+@media(min-width:961px){
+ :is(.bnr-public-page,.bnr-public-nav,.site-footer){
+  --bnr-desktop-content:clamp(1120px,75vw,1800px);
+  --bnr-desktop-hero:clamp(1280px,80vw,1920px);
+ }
+ .bnr-public-page .w{
+  width:min(90%,var(--bnr-desktop-content));
+  max-width:none;
+  padding-inline:0;
+  margin-inline:auto;
+ }
+ .bnr-public-page .bnr-gallery-page{
+  max-width:1600px!important;
+  padding-inline:0!important;
+ }
+ .site-footer :is(.footer-content,.footer-bottom){
+  width:min(100%,var(--bnr-desktop-content));
+  max-width:none;
+ }
+ .bnr-public-page .hero.bnr-public-hero .hero-in{
+  max-width:var(--bnr-desktop-hero);
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+ }
+ .bnr-public-page .hero.bnr-public-hero{
+  min-height:clamp(570px,76vh,900px);
+  padding-block:clamp(48px,7vh,110px);
+ }
+ .bnr-public-page .hero .hero-visual{max-width:clamp(430px,27vw,560px)}
+ .bnr-public-page .academy-cta-inner>div:first-child{min-width:0}
+ .bnr-public-page .academy-cta-actions{flex-shrink:1}
+}
+@media(min-width:1600px){
+ .bnr-public-page .hero.bnr-public-hero .hero-text h1{font-size:clamp(80px,4.5vw,100px)}
+ .bnr-public-page .hero .lead{font-size:clamp(19px,1.05vw,22px)}
+ .bnr-public-page .w h2{font-size:clamp(42px,2.25vw,48px)}
+}
+@media(min-width:2000px){
+ /* Keep the navigation aligned with the wide content instead of
+    scattering controls across an ultra-wide desktop or zoomed-out window. */
+ .bnr-public-nav.nav{
+  padding-inline:max(5%,calc((100% - var(--bnr-desktop-hero))/2));
+ }
+}

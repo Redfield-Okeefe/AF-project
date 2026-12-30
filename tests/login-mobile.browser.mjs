@@ -10,6 +10,7 @@ import {runPeoplePaginationChecks} from './people-pagination.browser.mjs'
 import {runFormValidationChecks} from './fm05d-forms.browser.mjs'
 import {runPublicMotionChecks} from './public-motion.browser.mjs'
 import {runPublicRefinementChecks} from './public-refinement.browser.mjs'
+import {runPublicDesktopScaleChecks} from './public-desktop-scale.browser.mjs'
 import {runGalleryPaginationChecks} from './gallery-pagination.browser.mjs'
 
 const origin='http://127.0.0.1:4175'
@@ -24,6 +25,7 @@ try {
  await mkdir('artifacts/login-mobile',{recursive:true})
  await runPublicMotionChecks(browser,origin)
  await runPublicRefinementChecks(browser,origin)
+ await runPublicDesktopScaleChecks(browser,origin)
  await runGalleryPaginationChecks(browser,origin)
  await runFormValidationChecks(browser,origin)
  await runLogoutChecks(browser,origin)
