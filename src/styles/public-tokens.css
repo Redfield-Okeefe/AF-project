@@ -1,0 +1,92 @@
+/* BNR public color system. Only --pub-* are global; legacy aliases are
+   scoped to public shells so authenticated dashboards keep their palettes. */
+:root[data-theme='light']{
+ --pub-bg:#f8f9fc;--pub-surface:#fff;--pub-subtle:#f0f3f8;
+ --pub-text:#253044;--pub-muted:#536176;--pub-border:#e0e6ef;--pub-control:#7a879b;
+ --pub-action:#ff873b;--pub-action-hover:#ff9b59;--pub-on-action:#18212c;
+ --pub-accent:#a54110;--pub-display-accent:#c25114;--pub-accent-soft:#fce9dc;
+ --pub-focus:#a54110;--pub-disabled:#e8ecf2;--pub-disabled-ink:#657388;
+ --pub-success:#16784a;--pub-success-soft:#e6f5ed;
+ --pub-danger:#b42318;--pub-danger-soft:#fff0f1;
+ --pub-warning:#946012;--pub-warning-soft:#fff4db;
+ --pub-info:#285fa1;--pub-info-soft:#eaf2ff;
+ --pub-social-green:#16784a;
+}
+:root[data-theme='dark']{
+ --pub-bg:#0d1521;--pub-surface:#1b2a3c;--pub-subtle:#142033;
+ --pub-text:#f2f6fd;--pub-muted:#b0bfd3;--pub-border:#35465b;--pub-control:#71839a;
+ --pub-action:#ff9b60;--pub-action-hover:#ffb380;--pub-on-action:#18212c;
+ --pub-accent:#ff985c;--pub-display-accent:#ff985c;--pub-accent-soft:#3c2e28;
+ --pub-focus:#ff985c;--pub-disabled:#26364a;--pub-disabled-ink:#a6b5c8;
+ --pub-success:#82d8a6;--pub-success-soft:#19352c;
+ --pub-danger:#ff9ba3;--pub-danger-soft:#42252e;
+ --pub-warning:#fac672;--pub-warning-soft:#3c3021;
+ --pub-info:#91c2ff;--pub-info-soft:#1e314b;
+ --pub-social-green:#18794e;
+}
+:root[data-theme] :is(.bnr-public-page,.bnr-public-nav,.site-footer,.bnr-auth-v2,.bnr-portal-v2){
+ --bg:var(--pub-bg);--bg2:var(--pub-subtle);--card:var(--pub-surface);
+ --tx:var(--pub-text);--mut:var(--pub-muted);--bd:var(--pub-border);
+ --ok:var(--pub-success);--warn:var(--pub-warning);--info:var(--pub-info);
+ --bnr-field-surface:var(--pub-subtle);
+}
+/* Brand/action fills and small foreground accents are separate roles. */
+:root[data-theme] :is(.bnr-public-page,.bnr-public-nav,.bnr-auth-v2,.bnr-portal-v2) .btn:not(.o):not(.wa):not(.ghost):not(.danger):not(:disabled),
+:root[data-theme] .bnr-public-page :is(.tabs,.filters) button.on,
+:root[data-theme] .bnr-public-page :is(.steps .on,.sec h3 i,.bnr-gallery-color-options button[aria-pressed="true"],.bnr-gallery-page-buttons button[aria-current="page"]){
+ background:var(--pub-action)!important;color:var(--pub-on-action)!important;border-color:var(--pub-action)!important;
+}
+:root[data-theme] :is(.bnr-public-page,.bnr-public-nav,.bnr-auth-v2,.bnr-portal-v2) .btn:not(.o):not(.wa):not(.ghost):not(.danger):not(:disabled):hover{
+ background:var(--pub-action-hover)!important;border-color:var(--pub-action-hover)!important;
+}
+:root[data-theme] .bnr-public-page :is(.section-eyebrow,.bnr-gallery-eyebrow,.more,.foot a,.linkbtn,.price,.ntag),
+:root[data-theme] :is(.bnr-auth-v2,.bnr-portal-v2) :is(.portal-eyebrow,.foot a,.linkbtn,.auth-login-eyebrow),
+:root[data-theme] :is(.bnr-public-nav,.site-footer) :is(.menu a:hover,.footer-links a:hover){
+ color:var(--pub-accent);
+}
+:root[data-theme] .bnr-public-page :is(.ntag,.price){background:var(--pub-accent-soft);color:var(--pub-accent)}
+:root[data-theme] .bnr-public-page .hero-text h1>span{color:var(--pub-display-accent)}
+/* Preserve logo colors and decorative/photo overlays. */
+:root[data-theme] .bnr-public-page :is(.news-featured,.ncard,.ct .card,.sec){border-color:var(--pub-border)!important}
+:root[data-theme] .bnr-public-page .btn.o:not(:disabled){border-color:var(--pub-control)!important;color:var(--pub-text)!important}
+:root[data-theme] .bnr-public-page .btn.o:not(:disabled):hover{border-color:var(--pub-focus)!important}
+:root[data-theme] .bnr-public-page .btn.wa{background:var(--pub-social-green);color:#fff;border-color:var(--pub-social-green)}
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2,.bnr-portal-v2) :is(.btn,button):disabled{
+ color:var(--pub-disabled-ink)!important;background:var(--pub-disabled)!important;border-color:var(--pub-border)!important;opacity:1;cursor:not-allowed;
+}
+/* Actual input boundaries, not decorative card borders. */
+:root[data-theme] .bnr-public-page :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),
+:root[data-theme] .bnr-auth-v2 .auth-input-wrap{
+ border-color:var(--pub-control)!important;color:var(--pub-text);
+}
+:root[data-theme] .bnr-public-page :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):not(:disabled){
+ background:var(--pub-bg);
+}
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2) :is(input,textarea)::placeholder{color:var(--pub-muted)!important;opacity:1}
+:root[data-theme] .bnr-public-page :is(input,select,textarea):is(:disabled,[readonly]){
+ background:var(--pub-subtle)!important;color:var(--pub-muted);
+}
+:root[data-theme] .bnr-public-page :is(input,select,textarea)[aria-invalid="true"]{border-color:var(--pub-danger)!important}
+:root[data-theme] .bnr-auth-v2 .auth-input-wrap input{border:0!important}
+:root[data-theme] .bnr-auth-v2 .auth-input-wrap:focus-within{border-color:var(--pub-focus)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pub-focus) 18%,transparent)}
+:root[data-theme] :is(.bnr-public-page,.bnr-public-nav,.site-footer,.bnr-auth-v2,.bnr-portal-v2) :is(a,button,input,select,textarea):focus-visible{
+ outline:2px solid var(--pub-focus)!important;outline-offset:3px;
+}
+:root[data-theme] .bnr-auth-v2 .auth-input-wrap input:focus-visible{outline:none!important}
+:root[data-theme] .bnr-public-page .bnr-gallery-page-buttons button:not(:disabled):not([aria-current="page"]):hover{color:var(--pub-accent);border-color:var(--pub-focus)}
+:root[data-theme] .bnr-public-page .bnr-gallery-results:focus-visible{outline-color:var(--pub-focus)}
+/* The lightbox is always a dark media surface and lives in a body portal. */
+:root[data-theme] .masonry-lightbox:has(.masonry-lightbox__color-controls) .masonry-lightbox__color-controls button[aria-pressed="true"]{background:#ff9b60;color:#18212c}
+:root[data-theme] .masonry-lightbox:has(.masonry-lightbox__color-controls) :is(a,button):focus-visible{outline:2px solid #ffad75;outline-offset:3px}
+/* Semantic surfaces: status must be identifiable in text as well as color. */
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2) .alert{background:var(--pub-info-soft);color:var(--pub-info);border:1px solid var(--pub-info)}
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2) .alert.ok{background:var(--pub-success-soft);color:var(--pub-success);border-color:var(--pub-success)}
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2) .alert.err{background:var(--pub-danger-soft);color:var(--pub-danger);border-color:var(--pub-danger)}
+:root[data-theme] :is(.bnr-public-page,.bnr-auth-v2) .alert.warn{background:var(--pub-warning-soft);color:var(--pub-warning);border-color:var(--pub-warning)}
+/* Preserve the intentionally dark brand panel in both themes. */
+:root[data-theme] .bnr-auth-v2 .bnr-auth-aside{background:#152335;color:#f4f7fc}
+:root[data-theme] .bnr-auth-v2 .bnr-auth-aside :is(h1,strong){color:#f4f7fc}
+:root[data-theme] .bnr-auth-v2 .bnr-auth-aside :is(p,small){color:#bac8d9}
+:root[data-theme] .bnr-auth-v2 .bnr-auth-aside span{color:#ffad75}
+/* Match the higher-specificity legacy mobile login link rule. */
+:root[data-theme] .login.bnr-auth-v2 .auth-login-card .foot a{color:var(--pub-accent)!important}

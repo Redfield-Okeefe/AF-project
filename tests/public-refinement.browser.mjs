@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+const rgb=(h)=>'rgb('+h.match(/../g).map(x=>parseInt(x,16)).join(', ')+')'
+const computed=(page,selector,prop)=>page.locator(selector).first().evaluate((e,p)=>getComputedStyle(e)[p],prop)
 const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9fcAAAAASUVORK5CYII=','base64')
 export async function runPublicRefinementChecks(browser,origin,api='https://api.example.test'){
  for(const width of [320,390,768,1440]){
@@ -28,6 +30,10 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.getByRole('heading',{name:'Wujudkan Bakat Futsal Anak Anda'}).waitFor()
     await page.waitForFunction(()=>new Set([...document.querySelectorAll('.bnr-photo-tile img')].map(img=>img.src)).size===12)
     await page.getByRole('heading',{name:'Junior',exact:true}).waitFor({state:'attached'})
+    const palette=theme==='light'?{action:'ff873b',accent:'a54110',control:'7a879b',text:'253044',muted:'536176'}:{action:'ff9b60',accent:'ff985c',control:'71839a',text:'f2f6fd',muted:'b0bfd3'}
+    assert.equal(await computed(page,'.hero .cta .btn:not(.o)','backgroundColor'),rgb(palette.action))
+    assert.equal(await computed(page,'.section-eyebrow','color'),rgb(palette.accent))
+    assert.equal(await computed(page,'.hero .cta .btn:not(.o)','color'),rgb('18212c'))
     assert.equal(await page.getByRole('heading',{name:'Mengapa Memilih Kami?'}).count(),1)
     assert.equal(await page.locator('.bnr-public-journey .journey-card').count(),3)
     assert.equal(await page.getByRole('button',{name:/Jeda animasi|Putar animasi/}).count(),0)
@@ -39,6 +45,10 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.locator('.hero .cta a[href="/gallery"]').click()
     await page.getByRole('heading',{name:'Gallery',exact:true}).waitFor()
     await page.getByText('1–12 dari 15 foto',{exact:true}).waitFor()
+    assert.equal(await page.getByRole('button',{name:'Warna Asli',exact:true}).getAttribute('aria-pressed'),'true')
+    await page.getByRole('button',{name:'Hitam Putih',exact:true}).click()
+    assert.equal(await page.locator('.bnr-gallery-masonry').getAttribute('data-color-mode'),'mono')
+    await page.getByRole('button',{name:'Warna Asli',exact:true}).click()
     assert.equal(requests,1,'shared cache should not fetch again on route change')
     await page.getByRole('button',{name:'Berikutnya',exact:true}).click()
     await page.getByText('13–15 dari 15 foto',{exact:true}).waitFor()
@@ -49,6 +59,8 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.getByRole('heading',{name:'Pendaftaran Pemain',exact:true}).waitFor()
     await page.getByRole('option',{name:/Junior/}).waitFor({state:'attached'})
     assert.equal(await page.getByRole('button',{name:'Kirim Pendaftaran'}).isDisabled(),true)
+    assert.equal(await computed(page,'main input[placeholder="Nama lengkap pemain"]','borderTopColor'),rgb(palette.control))
+    assert.equal(await computed(page,'.steps .on','backgroundColor'),rgb(palette.action))
     await page.goto(origin+'/contact')
     await page.getByRole('heading',{name:'Kontak',exact:true}).waitFor()
     assert.equal(await page.locator('a[href*="username_anda"],a[href*="6281234567890"]').count(),0)
@@ -60,6 +72,8 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.goto(origin+'/berita')
     await page.getByRole('heading',{name:'Berita & Artikel',exact:true}).waitFor()
     await page.getByRole('heading',{name:'Prestasi fixture'}).waitFor()
+    assert.equal(await computed(page,'.ntag','color'),rgb(palette.accent))
+    assert.equal(await computed(page,'.more','color'),rgb(palette.accent))
     assert.equal(await page.getByRole('button',{name:'Pengumuman',exact:true}).count(),1)
     await page.getByRole('button',{name:'Pengumuman',exact:true}).click()
     await page.getByRole('heading',{name:'Pengumuman fixture'}).waitFor()
@@ -67,6 +81,16 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     await page.getByRole('link',{name:/Pengumuman fixture/}).click()
     await page.getByRole('heading',{name:'Pengumuman fixture',exact:true}).waitFor()
     assert.match(await page.title(),/B\.N\.R Futsal Academy/)
+    for(const [path,heading] of [['/login','Selamat datang kembali'],['/login/pemain','Masuk sebagai Pemain'],['/login/owner','Masuk sebagai Owner'],['/login/pelatih','Masuk sebagai Pelatih']]){
+     await page.goto(origin+path)
+     await page.getByRole('heading',{name:heading,exact:true}).waitFor()
+     if(path!=='/login'){
+      assert.equal(await computed(page,'.auth-login-submit','backgroundColor'),rgb(palette.action))
+      assert.equal(await computed(page,'.auth-input-wrap','borderTopColor'),rgb(palette.control))
+      assert.equal(await computed(page,'.auth-login-card .foot a','color'),rgb(palette.accent))
+     }
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false)
+    }
     assert.deepEqual(errors,[])
     console.log('PASS public refinement',width,theme)
    }finally{await ctx.close()}

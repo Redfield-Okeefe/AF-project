@@ -15,7 +15,7 @@ function columnsFor(width) {
 
 export default function Gallery() {
   const [screenWidth, setScreenWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1200)
-  const [colorMode, setColorMode] = useState('mono')
+  const [colorMode, setColorMode] = useState('color')
   const {items,illustrative,isPending:isLoadingMedia,error:mediaError}=usePublicGallery()
   const [page,setPage] = useState(1)
   const resultsRef = useRef(null)
