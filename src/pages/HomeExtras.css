@@ -10,8 +10,8 @@
 .bnr-public-page .bnr-preview-note{margin:16px 0 0}
 .bnr-public-page .bnr-home-faq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,5vw,64px);align-items:start}
 .bnr-public-page .bnr-faq-intro .sub{margin-bottom:16px;max-width:38ch}
-.bnr-public-page .bnr-extra-text-link,.bnr-public-page .bnr-faq-answer a,.bnr-public-page .bnr-program-link{color:var(--pub-accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
-.bnr-public-page .bnr-extra-text-link,.bnr-public-page .bnr-program-link{display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.bnr-public-page .bnr-extra-text-link,.bnr-public-page .bnr-faq-answer a{color:var(--pub-accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.bnr-public-page .bnr-extra-text-link{display:inline-flex;gap:6px;align-items:center;min-height:44px}
 .bnr-public-page .bnr-faq-list{border-top:1px solid var(--pub-border);min-width:0}
 .bnr-public-page .bnr-faq-list details{border-bottom:1px solid var(--pub-border)}
 .bnr-public-page .bnr-faq-list summary{cursor:pointer;list-style:none;min-height:58px;padding:16px 3px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--pub-text);font-size:15px;font-weight:650;line-height:1.5}
@@ -23,7 +23,6 @@
 .bnr-public-page .bnr-faq-list details[open] .bnr-faq-indicator:after{transform:rotate(0)}
 .bnr-public-page .bnr-faq-list details[open] summary{color:var(--pub-accent)}
 .bnr-public-page .bnr-faq-answer{font-size:15px;line-height:1.7;padding:0 32px 20px 3px;color:var(--pub-muted)}
-.bnr-public-page .bnr-program-link{display:flex;width:fit-content;margin:9px auto 0;justify-content:center}
 .bnr-public-page #program-latihan{scroll-margin-top:100px}
 .bnr-public-page .bnr-coach-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
 .bnr-public-page .bnr-coach-preview{border:1px solid var(--pub-border);background:var(--pub-surface);border-radius:12px;overflow:hidden;min-width:0}

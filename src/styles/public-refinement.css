@@ -36,3 +36,16 @@
  :root[data-theme] .nav.bnr-public-nav .nav-right .nav-theme-toggle{border-radius:50%!important;aspect-ratio:1}
  .nav.bnr-public-nav .logo{max-width:calc(100% - 104px)}
 }
+
+/* A sticky public header must stay in the viewport while its mobile menu is open. */
+@media(max-width:960px){
+ .nav.bnr-public-nav{top:env(safe-area-inset-top,0px)}
+ .nav.bnr-public-nav .menu{
+  max-height:calc(100vh - 68px - env(safe-area-inset-top,0px));
+  max-height:calc(100dvh - 68px - env(safe-area-inset-top,0px));
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:max(17px,env(safe-area-inset-bottom,0px));
+ }
+ .bnr-public-page :is(input,select,textarea){font-size:max(16px,1em)}
+}

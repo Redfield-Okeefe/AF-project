@@ -18,22 +18,39 @@ export default function Navbar() {
   const close = () => setOpen(false)
   // Tutup menu seluler saat navigasi berubah.
   useEffect(() => { setOpen(false) }, [location.pathname])
-  // Escape closes the mobile navigation. Prevent background page scroll while open.
+  // Keep the viewport at 1x on mobile public routes. Restore the original
+  // viewport when leaving the public shell or switching to desktop.
+  useEffect(() => {
+    const viewport=document.querySelector('meta[name="viewport"]')
+    if(!viewport)return
+    const original=viewport.getAttribute('content')
+    const mobile=window.matchMedia('(max-width: 960px)')
+    const sync=()=>viewport.setAttribute('content',mobile.matches?original+', minimum-scale=1, maximum-scale=1':original)
+    sync()
+    mobile.addEventListener?.('change', sync)
+    return ()=>{mobile.removeEventListener?.('change',sync);viewport.setAttribute('content',original)}
+  },[])
+  // Lock the document scrolling element, not body: body overflow creates
+  // a new sticky scroll container and sends the header above the viewport.
   useEffect(() => {
     if (!open) return
-    const onKeyDown = (event) => { if (event.key === 'Escape') setOpen(false) }
-    const prevOverflow = document.body.style.overflow
-    const media = window.matchMedia('(max-width: 960px)')
-    const setLock = () => { document.body.style.overflow = media.matches ? 'hidden' : prevOverflow }
-    setLock()
-    document.addEventListener('keydown', onKeyDown)
-    media.addEventListener?.('change', setLock)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      media.removeEventListener?.('change', setLock)
-      document.body.style.overflow = prevOverflow
+    const root=document.documentElement
+    const prevOverflow=root.style.overflowY
+    const media=window.matchMedia('(max-width: 960px)')
+    const onKeyDown=event=>{if(event.key==='Escape')setOpen(false)}
+    const sync=()=>{
+      if(media.matches)root.style.overflowY='hidden'
+      else {root.style.overflowY=prevOverflow;setOpen(false)}
     }
-  }, [open])
+    sync()
+    document.addEventListener('keydown',onKeyDown)
+    media.addEventListener?.('change',sync)
+    return ()=>{
+      document.removeEventListener('keydown',onKeyDown)
+      media.removeEventListener?.('change',sync)
+      root.style.overflowY=prevOverflow
+    }
+  },[open])
 
   return (
     <nav className="nav bnr-public-nav" aria-label="Navigasi utama">

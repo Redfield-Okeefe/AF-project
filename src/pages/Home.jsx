@@ -85,8 +85,7 @@ export default function Home() {
                 <div className="ic"><OwnerIcon name={programIcons[i % programIcons.length]} size={27}/></div>
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
-                {programDetails(p).length>0&&<span className="price">{programDetails(p).join(' · ')}</span>}
-                <Link className="bnr-program-link" to={'/pendaftaran?program='+encodeURIComponent(p.id)}>Pilih program <span aria-hidden="true">→</span></Link>
+                <span className="price">{programDetails(p).join(' · ')}</span>
               </Reveal>
             ))}
           </div>
