@@ -49,3 +49,37 @@
  }
  .bnr-public-page :is(input,select,textarea){font-size:max(16px,1em)}
 }
+
+/* Desktop wide viewport refinement: no browser zoom interception or DPR scaling.
+   Keep the accepted layout at ordinary widths and expand only on wide screens. */
+@media (min-width: 1600px) {
+ .bnr-public-page .hero.bnr-public-hero .hero-in {
+  max-width: clamp(1280px, 80vw, 1920px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+ }
+ .bnr-public-page .hero.bnr-public-hero .hero-visual {
+  max-width: clamp(430px, 27vw, 620px);
+ }
+ .bnr-public-page .hero.bnr-public-hero .hero-text h1 {
+  font-size: clamp(80px, 4.6vw, 108px);
+ }
+ .bnr-public-page .hero.bnr-public-hero .lead {
+  font-size: clamp(19px, 1.15vw, 25px);
+ }
+ .bnr-public-page .hero.bnr-public-hero {
+  min-height: clamp(650px, 76vh, 1000px);
+ }
+ .bnr-public-page :is(.bnr-public-section.w, .bnr-public-programs > .w, .bnr-public-journey > .w, .bnr-home-gallery.w, .bnr-home-faq.w, .academy-cta.w) {
+  width: min(88%, 1600px);
+  max-width: none;
+  margin-inline: auto;
+ }
+ .bnr-public-page :is(.bnr-public-section, .bnr-public-programs) .grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+ }
+}
+@media (min-width: 961px) {
+ .bnr-public-page .hero.bnr-public-hero .hero-in > * { min-width: 0; }
+ .bnr-public-page .hero.bnr-public-hero .cta { flex-wrap: wrap; }
+}
