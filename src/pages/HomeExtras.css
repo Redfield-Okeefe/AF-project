@@ -1,0 +1,41 @@
+/* Additive sections only; leave existing hero, footer and portal layout intact. */
+.bnr-public-page .bnr-extra-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}
+.bnr-public-page .bnr-extra-heading .sub{margin:0;max-width:54ch}
+.bnr-public-page .bnr-extra-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0}
+.bnr-public-page .bnr-gallery-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.bnr-public-page .bnr-preview-photo{margin:0;min-width:0}
+.bnr-public-page .bnr-preview-image{aspect-ratio:4/3;overflow:hidden;border-radius:11px;background:var(--pub-subtle);border:1px solid var(--pub-border)}
+.bnr-public-page .bnr-preview-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.bnr-public-page .bnr-preview-photo figcaption{margin:10px 0 0;color:var(--pub-text);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.bnr-public-page .bnr-preview-note{margin:16px 0 0}
+.bnr-public-page .bnr-home-faq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,5vw,64px);align-items:start}
+.bnr-public-page .bnr-faq-intro .sub{margin-bottom:16px;max-width:38ch}
+.bnr-public-page .bnr-extra-text-link,.bnr-public-page .bnr-faq-answer a,.bnr-public-page .bnr-program-link{color:var(--pub-accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.bnr-public-page .bnr-extra-text-link,.bnr-public-page .bnr-program-link{display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.bnr-public-page .bnr-faq-list{border-top:1px solid var(--pub-border);min-width:0}
+.bnr-public-page .bnr-faq-list details{border-bottom:1px solid var(--pub-border)}
+.bnr-public-page .bnr-faq-list summary{cursor:pointer;list-style:none;min-height:58px;padding:16px 3px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--pub-text);font-size:15px;font-weight:650;line-height:1.5}
+.bnr-public-page .bnr-faq-list summary::-webkit-details-marker{display:none}
+.bnr-public-page .bnr-faq-list summary:focus-visible{outline:2px solid var(--pub-focus);outline-offset:3px;border-radius:4px}
+.bnr-public-page .bnr-faq-indicator{width:20px;height:20px;flex:none;position:relative;color:var(--pub-accent)}
+.bnr-public-page .bnr-faq-indicator:before,.bnr-public-page .bnr-faq-indicator:after{content:"";position:absolute;top:9px;left:3px;width:14px;height:2px;background:currentColor;border-radius:1px}
+.bnr-public-page .bnr-faq-indicator:after{transform:rotate(90deg);transition:transform .18s ease}
+.bnr-public-page .bnr-faq-list details[open] .bnr-faq-indicator:after{transform:rotate(0)}
+.bnr-public-page .bnr-faq-list details[open] summary{color:var(--pub-accent)}
+.bnr-public-page .bnr-faq-answer{font-size:15px;line-height:1.7;padding:0 32px 20px 3px;color:var(--pub-muted)}
+.bnr-public-page .bnr-program-link{display:flex;width:fit-content;margin:9px auto 0;justify-content:center}
+.bnr-public-page #program-latihan{scroll-margin-top:100px}
+.bnr-public-page .bnr-coach-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.bnr-public-page .bnr-coach-preview{border:1px solid var(--pub-border);background:var(--pub-surface);border-radius:12px;overflow:hidden;min-width:0}
+.bnr-public-page .bnr-coach-preview img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.bnr-public-page .bnr-coach-preview>div{padding:18px;overflow-wrap:anywhere}
+.bnr-public-page .bnr-coach-preview p{color:var(--pub-muted);margin-top:8px}
+@media(hover:hover){.bnr-public-page .bnr-preview-photo:hover img{transform:scale(1.035)}}
+@media(max-width:760px){
+ .bnr-public-page .bnr-extra-heading{align-items:flex-start;flex-direction:column;gap:14px}
+ .bnr-public-page .bnr-gallery-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}
+ .bnr-public-page .bnr-home-faq{grid-template-columns:minmax(0,1fr);gap:22px}
+ .bnr-public-page .bnr-coach-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+@media(max-width:360px){.bnr-public-page .bnr-coach-preview-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bnr-public-page .bnr-preview-image img,.bnr-public-page .bnr-faq-indicator:after{transition:none;transform:none}.bnr-public-page .bnr-preview-photo:hover img{transform:none}.bnr-public-page .bnr-faq-indicator:after{transform:rotate(90deg)}}

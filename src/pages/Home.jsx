@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getHomeMedia, subscribeMedia } from '../services/media.js'
 import './HomeMedia.css'
+import './HomeExtras.css'
+import {GalleryPreview,CoachPreview,HomeFAQ} from '../components/HomePublicExtras.jsx'
 import Reveal from '../components/Reveal.jsx'
 import HeroWall from '../components/HeroWall.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
@@ -72,7 +74,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="alt bnr-public-programs">
+      <div id="program-latihan" className="alt bnr-public-programs">
         <div className="w">
           <span className="section-eyebrow">PILIH KELASMU</span>
           <Reveal as="h2" anim="down">Program Latihan</Reveal>
@@ -83,7 +85,8 @@ export default function Home() {
                 <div className="ic"><OwnerIcon name={programIcons[i % programIcons.length]} size={27}/></div>
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
-                <span className="price">{programDetails(p).join(' · ')}</span>
+                {programDetails(p).length>0&&<span className="price">{programDetails(p).join(' · ')}</span>}
+                <Link className="bnr-program-link" to={'/pendaftaran?program='+encodeURIComponent(p.id)}>Pilih program <span aria-hidden="true">→</span></Link>
               </Reveal>
             ))}
           </div>
@@ -112,6 +115,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <GalleryPreview gallery={gallery}/>
+      <CoachPreview/>
+      <HomeFAQ/>
       <section className="w academy-cta bnr-public-cta">
         <div className="academy-cta-inner">
           <div><span className="section-eyebrow">BERGABUNG BERSAMA KAMI</span><h2>Siap menjadi bagian dari tim?</h2><p>Temukan program latihan yang sesuai dan mulai mengembangkan potensimu di lapangan.</p></div>

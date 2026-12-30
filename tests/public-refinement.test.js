@@ -40,3 +40,10 @@ test('continuous wall uses only gallery photos, all columns filled even with one
  assert.ok(heroColumns(sample.slice(0,1)).every(c=>c.every(x=>x.id===0)))
  assert.deepEqual(heroColumns([]),[])
 })
+
+test('public coach profiles are opt-in, unique and omit private fields',async()=>{
+ const {publicCoachProfiles}=await import('../src/utils/public-content.js')
+ const result=publicCoachProfiles([{id:1,name:'Private',email:'private@example.test'},{id:2,published:true,name:' Approved ',photo:'https://example.test/photo.jpg',email:'secret@example.test',license:'Verified'},{id:2,published:true,name:'Duplicate'},{id:3,published:true,name:'Other',photo:'javascript:alert(1)'}])
+ assert.deepEqual(result,[{id:'2',name:'Approved',role:'',license:'Verified',bio:'',photo:'https://example.test/photo.jpg'},{id:'3',name:'Other',role:'',license:'',bio:'',photo:''}])
+ assert.deepEqual(publicCoachProfiles(),[])
+})

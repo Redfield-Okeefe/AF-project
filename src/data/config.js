@@ -108,3 +108,6 @@ export const BERITA = [
     ],
   },
 ]
+// Public coaching profiles are curated separately from private account records.
+// Add only approved entries: {id, published:true, name, role, license, bio, photo}.
+export const PUBLIC_COACHES = []

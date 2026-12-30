@@ -41,3 +41,11 @@ export function heroColumns(items=[],count=4,rows=8) {
     return Array.from({length:rows},(_,i)=>pool[(i+col)%pool.length])
   })
 }
+
+// Only explicitly approved editorial profiles, never private user/account data.
+export function publicCoachProfiles(profiles=[]) {
+  if(!Array.isArray(profiles))return []
+  const clean=v=>typeof v==='string'?v.trim():''
+  const seen=new Set()
+  return profiles.filter(p=>p?.published===true&&p.id!=null&&clean(p.name)&&!seen.has(String(p.id))&&seen.add(String(p.id))).map(p=>({id:String(p.id),name:clean(p.name),role:clean(p.role),license:clean(p.license),bio:clean(p.bio),photo:/^(https:\/\/|\/(?!\/))/i.test(clean(p.photo))?clean(p.photo):''}))
+}
