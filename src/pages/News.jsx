@@ -4,10 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import { KATEGORI_BERITA } from '../data/config.js'
 import { listNews } from '../services/news.js'
-import {publicArticles} from '../utils/public-content.js'
 import { coverStyle, fmtTanggal } from '../utils/format.js'
 
-const KATEGORI_PUBLIK=KATEGORI_BERITA.filter(k=>k!=='Pengumuman')
 const PER_HALAMAN = 7 // 1 berita utama + 6 kartu
 
 export default function News() {
@@ -24,7 +22,7 @@ export default function News() {
   useEffect(() => {
     document.title = 'Berita & Artikel — B.N.R Futsal Academy'
     listNews()
-      .then(publicArticles).then(setSemua)
+      .then(setSemua)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
   }, [])
@@ -45,7 +43,7 @@ export default function News() {
   // filter berubah -> mulai lagi dari halaman pertama
   useEffect(() => { setTampil(PER_HALAMAN) }, [kategoriUrl, q])
 
-  const kategoriAktif = KATEGORI_PUBLIK.find((k) => k.toLowerCase() === kategoriUrl.toLowerCase()) || ''
+  const kategoriAktif = KATEGORI_BERITA.find((k) => k.toLowerCase() === kategoriUrl.toLowerCase()) || ''
 
   const pilihKategori = (k) =>
     setParams((prev) => {
@@ -73,7 +71,7 @@ export default function News() {
 
       <div className="news-tools">
         <div className="filters">
-          {['Semua', ...KATEGORI_PUBLIK].map((k) => {
+          {['Semua', ...KATEGORI_BERITA].map((k) => {
             const on = k === 'Semua' ? !kategoriAktif : k === kategoriAktif
             return (
               <button key={k} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => pilihKategori(k === 'Semua' ? '' : k)}>{k}</button>

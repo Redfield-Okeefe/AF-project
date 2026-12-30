@@ -14,9 +14,6 @@
 .bnr-hero-credit{display:block;color:var(--mut);margin-top:18px;font-size:12px}
 .bnr-hero-credit a{color:inherit;text-decoration:underline}
 .bnr-muted-note{font-size:13px;color:var(--mut);line-height:1.6}
-.bnr-contact-empty{max-width:620px;border-top:1px solid var(--bd);padding:24px 0;line-height:1.6}
-.bnr-contact-empty h2{font-size:clamp(20px,3vw,27px);margin-bottom:8px}
-.bnr-contact-empty p{color:var(--mut);margin-bottom:22px}
 .bnr-public-nav .nav-theme-toggle{border-radius:50%!important}
 .bnr-public-nav a:focus-visible,.bnr-public-page :is(a,button,input,select,textarea):focus-visible,.site-footer a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media(max-width:960px){

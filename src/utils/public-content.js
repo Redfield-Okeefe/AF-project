@@ -31,9 +31,6 @@ export function publicTitle(path) {
   return title+' — B.N.R Futsal Academy'
 }
 
-// Only the public presentation is filtered. Owner management retains every category.
-export const isPublicArticle = article => Boolean(article) && String(article.kategori||'').trim().toLowerCase()!=='pengumuman'
-export const publicArticles = items => Array.isArray(items)?items.filter(isPublicArticle):[]
 // A full identical copy of each column makes the CSS loop seamless.
 export function heroColumns(items=[],count=4,rows=8) {
   const photos=heroPhotos(items,12)

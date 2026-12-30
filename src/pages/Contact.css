@@ -1,0 +1,9 @@
+/* Match the original contact cards while leaving unconfigured channels non-interactive. */
+.bnr-contact-page .ct .bnr-contact-unavailable {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  color:var(--tx);
+  cursor:default;
+}
+.bnr-contact-page .ct .card > div:last-child {min-width:0;overflow-wrap:anywhere}

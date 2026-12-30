@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Reveal from '../components/Reveal.jsx'
 import { getNews, listNews, paragraf } from '../services/news.js'
-import {isPublicArticle,publicArticles} from '../utils/public-content.js'
 import { coverStyle, fmtTanggal } from '../utils/format.js'
 
 export default function NewsDetail() {
@@ -15,8 +14,8 @@ export default function NewsDetail() {
   useEffect(() => {
     let batal = false
     setBerita(undefined);setError('')
-    getNews(slug).then((b) => { if (!batal) setBerita(isPublicArticle(b)?b:null) }).catch(e=>{if(!batal)setError(e.message)})
-    listNews().then((l) => { if (!batal) setLain(publicArticles(l)) }).catch(() => {})
+    getNews(slug).then((b) => { if (!batal) setBerita(b) }).catch(e=>{if(!batal)setError(e.message)})
+    listNews().then((l) => { if (!batal) setLain(l) }).catch(() => {})
     return () => { batal = true }
   }, [slug])
 

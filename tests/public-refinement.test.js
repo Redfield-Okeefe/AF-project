@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {resolveGallery,heroPhotos,programDetails,publicTitle,officialContacts,heroColumns,publicArticles,isPublicArticle} from '../src/utils/public-content.js'
+import {resolveGallery,heroPhotos,programDetails,publicTitle,officialContacts,heroColumns} from '../src/utils/public-content.js'
 test('owner photos replace illustrations; invalid photos never become tiles',()=>{
  const actual=[{id:1,img:'https://example.com/a.jpg',title:'A'}, {id:2,img:''}]
  const result=resolveGallery(actual,[])
@@ -32,12 +32,6 @@ test('thumbnail URL uses small illustration and preserves actual media source',(
  assert.equal(heroPhotos([original])[0].img,original.img)
 })
 
-test('public news excludes announcements without mutating internal news',()=>{
- const source=[{id:1,kategori:' Pengumuman '},{id:2,kategori:'Prestasi'},{id:3,kategori:'PENGUMUMAN'}]
- assert.deepEqual(publicArticles(source).map(x=>x.id),[2])
- assert.equal(source.length,3)
- assert.equal(isPublicArticle(null),false)
-})
 test('continuous wall uses only gallery photos, all columns filled even with one photo',()=>{
  const sample=Array.from({length:12},(_,i)=>({id:i,img:'https://example.com/'+i+'.jpg'}))
  const columns=heroColumns(sample)
