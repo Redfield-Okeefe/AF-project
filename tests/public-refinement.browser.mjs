@@ -42,6 +42,8 @@ export async function runPublicRefinementChecks(browser,origin,api='https://api.
     }
     if(width>=768){
      await page.locator('.footer-links a').first().hover()
+     // Hover colors transition; wait for the intended style, not an intermediate frame.
+     await page.waitForFunction(expected=>getComputedStyle(document.querySelector('.footer-links a')).color===expected,rgb('ff9b60'))
      assert.equal(await computed(page,'.footer-links a','color'),rgb('ff9b60'))
      await page.mouse.move(0,0)
     }
